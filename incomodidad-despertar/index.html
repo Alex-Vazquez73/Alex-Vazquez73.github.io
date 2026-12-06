@@ -1,5 +1,22 @@
 <!doctype html>
-<html lang="es">
+<!--
+  plantilla_ensayo_app.html — la plantilla común de los ensayos interactivos
+  del Archivo (Fase 2, 2026-12-06). NO se edita el HTML de salida a mano:
+  el contenido vive en el *_app.md de cada pieza y en su .md original, y
+  construir_app_ensayo.py rellena los huecos {{…}} de aquí.
+
+  Cómo funciona la página:
+  - Todas las pantallas (entrada, un tema por tramo, referencias) se
+    escriben en el HTML. Sin JavaScript se leen una tras otra, como una
+    página larga: nada queda escondido para siempre.
+  - Con JavaScript, la app despega las pantallas y deja en <main> solo la
+    activa, según el #hash. Así el botón «atrás» funciona, cada tema tiene
+    su enlace, y el buzón (/comentarios.js) sabe qué tema se está leyendo:
+    busca el título en main h2/h3.
+  - Lo que el lector elige (temas vistos, respuestas) se guarda en su
+    navegador (localStorage, clave av-app-<pieza>:…). No se manda a nadie.
+-->
+<html lang="es" class="c-fil">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La incomodidad, ¿precio del despertar?</title>
@@ -281,141 +298,580 @@ li::marker{color:var(--lamp);}
 .cat b{color:var(--ink);font-weight:500;}
 .cat:hover{color:var(--ink);}
 .cat:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
+
+/* ══ la app de ensayo (común a todo el archivo) ═════════════════════════ */
+.k{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--ink-soft);margin:0 0 .95rem;display:flex;
+  align-items:center;gap:.55rem;flex-wrap:wrap;font-weight:400;}
+/* la marca «Borrador de Claude»: solo existe mientras Alex revisa */
+.tag{display:none;font-family:"IBM Plex Mono",monospace;font-size:.56rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-soft);border:1px dashed var(--ink-soft);
+  border-radius:2px;padding:.12rem .45rem;line-height:1.4;font-style:normal;font-weight:400;}
+.borrador .tag{display:inline-block;}
+.aviso-borrador{display:none;}
+.borrador .aviso-borrador{display:block;margin:4.6rem 0 0;padding:1rem 1.15rem;
+  border:1px dashed var(--ink-soft);border-radius:2px;font-family:"IBM Plex Mono",monospace;
+  font-size:.72rem;line-height:1.7;color:var(--ink-soft);}
+.borrador .aviso-borrador strong{color:var(--ink);font-weight:500;}
+.borrador #p-inicio .cover{padding-top:2.6rem;}
+
+/* ── entrada ── */
+.pregunta{margin:3.2rem 0 2.6rem;}
+.pregunta blockquote{margin:0 0 .9rem;font-size:clamp(1.55rem,5.6vw,2.15rem);line-height:1.22;
+  letter-spacing:-.01em;text-wrap:balance;}
+.fuente{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.06em;color:var(--ink-soft);margin:0;}
+.treinta{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
+  border-radius:2px;padding:1.35rem 1.3rem .6rem;margin:0 0 1.2rem;}
+.treinta p{margin:0 0 1rem;}
+.progreso{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.08em;color:var(--ink-soft);
+  margin:-.3rem 0 1.1rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;}
+.progreso[hidden]{display:none;}
+.progreso button{font:inherit;color:var(--ink-soft);background:none;border:0;border-bottom:1px dotted var(--ink-soft);
+  padding:.3rem 0;cursor:pointer;}
+.progreso button:hover{color:var(--ink);}
+.temas{list-style:none;margin:0 0 2.2rem;padding:0;display:grid;gap:.7rem;}
+.temas li{margin:0;padding:0;}
+.tema-btn{display:grid;grid-template-columns:2.3rem 1fr;gap:.15rem .6rem;height:100%;
+  padding:1rem 1.05rem .95rem;background:var(--surface);border:1px solid var(--rule);border-radius:2px;
+  text-decoration:none;color:inherit;transition:border-color .2s,box-shadow .2s;}
+.tema-btn:hover{border-color:var(--ink-soft);}
+.tema-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-btn .rn{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.08em;color:var(--lamp);padding-top:.3rem;}
+.tema-btn .nm{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;line-height:1.25;font-weight:400;}
+.tema-btn .ds{grid-column:2;font-size:.97rem;line-height:1.45;color:var(--ink-soft);font-style:italic;}
+.tema-btn .meta{grid-column:2;display:flex;gap:.9rem;margin-top:.4rem;font-family:"IBM Plex Mono",monospace;
+  font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-btn .ok{display:none;color:var(--ink);}
+.tema-btn .ok i{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--c);margin-right:.35rem;}
+.tema-btn.visto{box-shadow:inset 2px 0 0 var(--c);}
+.tema-btn.visto .ok{display:inline;}
+.acciones{display:flex;flex-wrap:wrap;gap:.65rem;margin:0 0 1rem;}
+.btn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.9rem;padding:.55rem 1.05rem;
+  background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:2px;
+  font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+  text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s;}
+.btn:hover{border-color:var(--ink-soft);}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.btn.principal{color:var(--lamp);border-color:var(--lamp);background:var(--lamp-glow);}
+.btn small{font-size:inherit;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;}
+
+/* ── el texto íntegro, plegado ── */
+details.original{margin:1.6rem 0 2.6rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+details.original>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.65rem;
+  min-height:3.1rem;padding:.55rem 0;font-family:"IBM Plex Mono",monospace;font-size:.7rem;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);}
+details.original>summary::-webkit-details-marker{display:none;}
+details.original>summary:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+details.original>summary .fl{display:inline-block;transition:transform .2s;}
+details.original[open]>summary .fl{transform:rotate(90deg);}
+details.original>summary .min{margin-left:auto;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;}
+details.original>summary .plegar{display:none;}
+details.original[open]>summary .plegar{display:inline;}
+details.original[open]>summary .abrir{display:none;}
+details.original .texto{padding:.8rem 0 1.4rem;}
+details.original h3.sub-tramo{scroll-margin-top:1.5rem;}
+/* lo que el .md trae entre el título y el primer tramo (la firma, un enlace al mapa) */
+.cab-extra p{font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.04em;color:var(--ink-soft);margin:0 0 .9rem;}
+.cab-extra a{color:var(--lamp);}
+details.original .texto>:first-child{margin-top:.6rem;}
+#p-inicio details.original .texto{font-size:.97em;}
+
+/* ── un tema ── */
+.tema-nav{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:0 0 2.4rem;
+  font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-nav a{display:inline-flex;align-items:center;min-height:2.6rem;min-width:2.6rem;justify-content:center;
+  padding:0 .7rem;border:1px solid var(--rule);border-radius:2px;color:var(--ink-soft);text-decoration:none;background:var(--surface);}
+.tema-nav a:hover{color:var(--ink);border-color:var(--ink-soft);}
+.tema-nav a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-nav .cuenta{margin-right:auto;padding-left:.35rem;line-height:1.5;}
+.tema-nav .en-rec{display:none;color:var(--lamp);}
+.recorriendo .tema-nav .en-rec{display:inline;}
+.tema-nav .en-rec::before{content:" · ";}
+.tema-nav [aria-disabled="true"]{opacity:.35;pointer-events:none;}
+.pantalla.tema{padding-top:5rem;}
+.tema .eyebrow{margin:0 0 1.2rem;}
+h2.titulo{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:clamp(1.95rem,6.6vw,2.7rem);
+  line-height:1.1;letter-spacing:-.016em;margin:0 0 2.2rem;text-wrap:balance;}
+h2.titulo:focus{outline:none;}
+.capa{margin:0 0 1rem;}
+.idea{font-family:"Fraunces",Georgia,serif;font-weight:300;font-size:1.36rem;line-height:1.38;
+  margin:0 0 1.5rem;text-wrap:pretty;}
+.puntos{margin:0 0 1.2rem;}
+.puntos li{margin:0 0 .7rem;}
+.tema-pie{display:grid;gap:.6rem;margin:3rem 0 0;padding-top:1.6rem;border-top:1px solid var(--rule);}
+.tema-pie a{display:flex;flex-direction:column;gap:.2rem;padding:.85rem 1rem;border:1px solid var(--rule);
+  border-radius:2px;background:var(--surface);text-decoration:none;color:var(--ink);}
+.tema-pie a:hover{border-color:var(--ink-soft);}
+.tema-pie a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-pie a span{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-pie a b{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.08rem;}
+.tema-pie a.sig-rec{display:none;border-color:var(--lamp);}
+.tema-pie a.sig-rec span{color:var(--lamp);}
+.recorriendo .tema-pie a.sig-rec{display:flex;}
+
+/* ── interactivos (catálogo cerrado) ── */
+.ix{background:var(--surface);border:1px solid var(--rule);border-radius:2px;padding:1.3rem 1.2rem 1.15rem;margin:2.4rem 0;}
+.ix-preg{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.22rem;line-height:1.35;margin:0 0 1.15rem;text-wrap:pretty;}
+.ops{display:grid;gap:.55rem;}
+.op{display:block;width:100%;text-align:left;font:inherit;font-size:1.02rem;line-height:1.4;color:var(--ink);
+  background:var(--ground);border:1px solid var(--rule);border-radius:2px;padding:.75rem .95rem;min-height:3rem;cursor:pointer;
+  transition:border-color .2s,box-shadow .2s;}
+.op:hover{border-color:var(--ink-soft);}
+.op:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.op[aria-pressed="true"]{border-color:var(--lamp);box-shadow:inset 3px 0 0 var(--lamp);}
+.op .marca-op{display:none;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;margin-left:.5rem;color:var(--ink-soft);}
+.op[aria-pressed="true"] .tu{display:inline;}
+.ix-pregunta.respondida .op.correcta{border-color:var(--c);box-shadow:inset 3px 0 0 var(--c);}
+.ix-pregunta.respondida .op.correcta .bien{display:inline;color:var(--ink);}
+.resp{margin-top:1.25rem;padding-top:1.15rem;border-top:1px solid var(--rule);}
+.resp[hidden],.r[hidden],.veredicto[hidden]{display:none;}
+.resp p{margin:0 0 .9rem;}
+.resp .r{margin:0 0 .4rem;}
+blockquote.cita{margin:.2rem 0 .5rem;padding-left:1.1rem;font-size:1.12rem;line-height:1.48;}
+.cita-pie{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.07em;color:var(--ink-soft);
+  margin:0 0 1rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;}
+/* dentro de un duelo o una respuesta, «.lado p» y «.resp p» le ganarían */
+.ix p.cita-pie{font-size:.64rem;line-height:1.5;margin:0 0 1rem;}
+.en-contexto{font:inherit;letter-spacing:inherit;color:var(--lamp);background:none;border:0;padding:.35rem 0;cursor:pointer;
+  border-bottom:1px dotted var(--lamp);}
+.en-contexto:hover{color:var(--ink);}
+.ix-cita{background:none;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);border-radius:0;padding:1.6rem 0 .6rem;}
+.ix-cita blockquote.cita{font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.28;border-left:0;padding:0;margin:0 0 1rem;}
+.ix-cita blockquote.cita::before{content:"«";color:var(--lamp);}
+.ix-cita blockquote.cita::after{content:"»";color:var(--lamp);}
+/* línea de tiempo */
+.linea{list-style:none;margin:.4rem 0 .2rem;padding:0 0 0 1.15rem;border-left:1px solid var(--rule);}
+.linea li{position:relative;margin:0 0 1.25rem;padding-left:.55rem;}
+.linea li:last-child{margin-bottom:.2rem;}
+.linea li::before{content:"";position:absolute;left:-1.15rem;top:.42rem;width:.6rem;height:.6rem;border-radius:50%;
+  background:var(--lamp);transform:translateX(-50%);box-shadow:0 0 0 3px var(--surface);}
+.linea .cuando{display:block;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lamp);}
+.linea .quien{display:block;font-family:"Fraunces",Georgia,serif;font-size:1.08rem;line-height:1.3;margin:.1rem 0 .15rem;}
+.linea .que{display:block;font-size:.97rem;line-height:1.5;color:var(--ink-soft);}
+/* duelo */
+.lados{display:grid;gap:.8rem;margin:0 0 1.1rem;}
+.lado{background:var(--ground);border:1px solid var(--rule);border-radius:2px;padding:1rem 1rem .4rem;}
+.lado-t{font-family:"Fraunces",Georgia,serif;font-size:1.18rem;margin:0 0 .15rem;}
+.lado .quien{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.06em;color:var(--ink-soft);margin:0 0 .8rem;}
+.lado p{font-size:1rem;line-height:1.55;margin:0 0 .8rem;}
+.lado blockquote.cita{font-size:1.02rem;}
+.vs{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--lamp);text-align:center;}
+.veredicto{margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--rule);}
+.ops.voto{margin:0 0 .2rem;}
+/* deslizador con datos */
+.ix-desliz input[type=range]{width:100%;margin:.2rem 0 .1rem;accent-color:var(--lamp);min-height:2.75rem;cursor:pointer;}
+.marcas{display:grid;gap:.25rem;margin:0 0 1.1rem;}
+.marcas button{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);background:none;border:0;border-top:2px solid var(--rule);padding:.5rem .1rem;min-height:2.6rem;
+  cursor:pointer;text-align:center;line-height:1.3;}
+.marcas button[aria-current="true"]{color:var(--ink);border-top-color:var(--lamp);}
+.marcas button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.paso[hidden]{display:none;}
+.paso-t{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;margin:0 0 .15rem;}
+.paso-u{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.07em;color:var(--ink-soft);margin:0 0 .9rem;}
+.barras{display:grid;gap:.3rem;margin:0 0 1rem;}
+.fila{display:grid;grid-template-columns:minmax(6.4rem,9.5rem) 1fr 4.4rem;align-items:center;gap:.6rem;min-height:1.95rem;}
+.fila .nom{font-size:.92rem;line-height:1.15;color:var(--ink-soft);}
+.fila .val{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--ink-soft);text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap;}
+.pista{position:relative;height:.72rem;}
+.pista .b{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--ink-soft);opacity:.42;min-width:2px;}
+.pista .rg{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--ink);}
+.pista .rg::before,.pista .rg::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--ink);}
+.pista .rg::before{left:0;} .pista .rg::after{right:0;}
+.fila.yo .b{background:var(--lamp);opacity:1;}
+.fila.yo .nom,.fila.yo .val{color:var(--ink);font-weight:600;}
+.fila.anom .b{background:var(--ink);opacity:.85;}
+.fila.anom .nom{color:var(--ink);}
+.fila .etq{font-family:"IBM Plex Mono",monospace;font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);display:block;margin-top:.1rem;font-weight:400;}
+.paso-res{font-size:.98rem;margin:0 0 .9rem;}
+.paso-nota{font-family:"IBM Plex Mono",monospace;font-size:.64rem;color:var(--ink-soft);margin:-.4rem 0 1rem;}
+/* glosario emergente */
+.gl{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;
+  border-bottom:1px dotted var(--lamp);text-align:inherit;line-height:inherit;}
+.gl:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.gl-pop{position:fixed;z-index:70;max-width:min(23rem,calc(100vw - 1.5rem));background:var(--surface);color:var(--ink);
+  border:1px solid var(--rule);border-left:2px solid var(--lamp);border-radius:2px;padding:.9rem 1rem .85rem;
+  box-shadow:0 10px 34px rgba(0,0,0,.22);font-size:.98rem;line-height:1.5;}
+.gl-pop[hidden]{display:none;}
+.gl-pop b{display:block;font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);font-weight:500;margin:0 0 .4rem;}
+/* «leer en contexto» y figuras ampliables */
+.resalta{background:var(--lamp-glow);box-shadow:0 0 0 .45rem var(--lamp-glow);border-radius:2px;transition:background .8s,box-shadow .8s;}
+.texto figure.fig img{cursor:zoom-in;}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(8,10,14,.9);display:flex;align-items:center;justify-content:center;padding:1rem;cursor:zoom-out;}
+.zoom img{max-width:100%;max-height:100%;border-radius:2px;}
+/* sin JavaScript: todas las pantallas una tras otra */
+html:not(.js) .pantalla+.pantalla{margin-top:5rem;padding-top:3rem;border-top:1px solid var(--rule);}
+html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:none;}
+.pantalla:focus{outline:none;}
+
+@media (max-width:640px){
+  .borrador .aviso-borrador{margin-top:4.2rem;font-size:.7rem;}
+  .idea{font-size:1.3rem;}
+  .ix{padding:1.15rem 1rem 1rem;margin:2rem -.3rem;}
+  .ix-cita{margin:2rem 0;padding:1.4rem 0 .5rem;}
+  .fila{grid-template-columns:6.2rem 1fr 3.9rem;gap:.45rem;}
+  .fila .nom{font-size:.86rem;}
+  .marcas button{font-size:.54rem;letter-spacing:.05em;}
+  .tema-nav{margin-bottom:2rem;}
+  details.original>summary .pal{display:none;}
+  .tema-nav{flex-wrap:nowrap;}
+  .recorriendo .tema-nav .en-rec{display:block;}
+  .tema-nav .en-rec::before{content:none;}
+}
+@media (min-width:700px){
+  .temas{grid-template-columns:1fr 1fr;}
+  .lados{grid-template-columns:1fr auto 1fr;align-items:stretch;}
+  .vs{align-self:center;}
+  .tema-pie{grid-template-columns:1fr 1fr;}
+  .tema-pie a.sig-rec{grid-column:1 / -1;}
+}
+@media (min-width:1024px){
+  .pantalla.tema{padding-top:7rem;}
+  .borrador .aviso-borrador{margin-top:6rem;}
+  .idea{font-size:1.62rem;}
+  .tema-btn .nm{font-size:1.22rem;}
+  .tema-btn .ds{font-size:1.02rem;}
+  .ix{padding:1.7rem 1.8rem 1.5rem;}
+  .ix-preg{font-size:1.4rem;}
+  .op{font-size:1.1rem;}
+  .fila{grid-template-columns:10rem 1fr 5rem;min-height:2.2rem;}
+  .fila .nom{font-size:1rem;}
+  .fila .val{font-size:.78rem;}
+  .lado p{font-size:1.1rem;}
+  .linea .que{font-size:1.05rem;}
+  .gl-pop{font-size:1.05rem;}
+}
 </style>
 
 <div id="bar"></div>
 <div class="topbar"><a href="../">Archivo</a><a href="../aplicaciones/">Aplicaciones</a><button id="toggle" type="button" aria-label="Cambiar tema">Tema</button></div>
 
-
-<main class="wrap">
-<header class="cover" id="portada">
-  <div class="lamp" aria-hidden="true"></div>
-  <p class="eyebrow">Ensayo · Filosofía existencialista</p>
-  <h1>La incomodidad, ¿precio del despertar?</h1>
-  <p class="subtitle">Una noche en Wirikuta, el Buda y el sinsentido que no se mueve</p>
-  <p class="byline">Alejandro Vázquez · 31 de agosto de 2026</p>
-  <p class="stats"><span>3,200 palabras</span><span>~16 min de lectura</span><span>Siete tramos y coda</span></p>
-  <p class="catline"><a class="cat c-fil" href="../aplicaciones/#fil/Espiritualidad"><i></i><b>Filosofía</b>· Espiritualidad</a></p>
-  <div class="cartucho">
-    <p class="lead">El recorrido</p>
-    <div class="st-grid">
-      <a class="st" href="#ii-la-pregunta"><span class="rn">I</span><span><span class="nm">La pregunta</span><span class="ds">¿Por qué pasarla mal para despertar? Una objeción de economista.</span></span></a>
-      <a class="st" href="#iv-el-camino-medio"><span class="rn">II</span><span><span class="nm">El camino medio</span><span class="ds">Ni el suplicio ni el sillón: el error está en el eje.</span></span></a>
-      <a class="st" href="#vii-sirve-para-algun-avance"><span class="rn">III</span><span><span class="nm">Lo que no se mueve</span><span class="ds">El sinsentido queda; lo único que cambia es el que camina.</span></span></a>
-    </div>
-  </div>
-</header>
-<div class="abstract"><h3 id="resumen">Resumen</h3>
+<main class="wrap" id="app">
+<section class="pantalla" id="p-inicio" data-ruta="inicio">
+  <header class="cover" id="portada">
+    <div class="lamp" aria-hidden="true"></div>
+    <p class="eyebrow">Ensayo · Filosofía existencialista</p>
+    <h1 data-original="0.0">La incomodidad, ¿precio del despertar?</h1>
+    <p class="subtitle" data-original="0.1">Una noche en Wirikuta, el Buda y el sinsentido que no se mueve</p>
+    <p class="byline">Alejandro Vázquez · 31 de agosto de 2026</p>
+    <p class="stats"><span>3,200 palabras</span><span>4 temas</span><span>~16 min de lectura íntegra</span></p>
+    <p class="catline"><a class="cat c-fil" href="../aplicaciones/#fil/Espiritualidad"><i></i><b>Filosofía</b>· Espiritualidad</a></p>
+  </header>
+  <div class="pregunta"><p class="k">La pregunta</p><blockquote>Si lo que busco es un estado —claridad, apertura, visión—, ¿por qué tendría que pasarla mal para llegar a él?</blockquote>
+    <p class="fuente">— del ensayo</p></div>
+  <p class="k">En 30 segundos</p>
+  <div class="treinta"><p>Una noche de ceremonia en Wirikuta, con frío, lluvia y viento, el autor hace una cuenta de economista: si la medicina ya abrió la puerta, el frío es un impuesto que no financia nada. ¿Por qué no un techo, una silla y un buen desayuno?</p><p>La respuesta llega de un francés y del Buda: no hace falta sufrir, hace falta dejar de resistir. La incomodidad no es el precio del despertar: es el pizarrón. El sinsentido no se mueve; lo único que cambia es el que camina.</p></div>
+  <details class="original" id="resumen"><summary><span class="fl" aria-hidden="true">▸</span><span><span data-original="1.0">Resumen</span> del autor</span><span class="min">1 min</span></summary><div class="texto" data-original="1.1">
 <p>Una noche en el desierto de Wirikuta, con frío, lluvia y viento, surge una objeción de economista: ¿por qué hay que pasarla mal para acercarse a algo espiritual? ¿Por qué no un techo, una silla, un buen desayuno, y entrar en paz a lo mismo?</p>
 <p>El ensayo desarma la pregunta separando tres cosas que suelen confundirse: el sufrimiento, la incomodidad y la fricción. La respuesta del Buda —que abandonó el ayuno extremo— y la de un francés llamado Adrián coinciden sin saberlo: no hace falta sufrir; hace falta dejar de resistir. La incomodidad no es el impuesto que yo creía. Es el pizarrón.</p>
 <p>De ahí la pieza dialoga con «Imaginar a Sísifo despierto»: ¿es la iluminación un salto, de esos que aquel ensayo condena? Se defiende que la ecuanimidad budista, entendida como método y no como fe, no salta: es una cuarta postura sobre la misma roca. Con dos cuidados: el hikuri y los dioses con nombre sí piden creer; y la ecuanimidad se pudre fácil en indiferencia.</p>
 <p>La conclusión no consuela. El sinsentido queda intacto: la incomodidad no es necesaria y no hay avance hacia ningún lado. Pero hay un cambio posible en el que camina —menos dolor, más despierto—, y ése es el único "avance" que existió jamás para nadie. Como Tatewari bajo la lluvia: no un fuego que vence a la tormenta, sino uno que no se apaga.</p>
-</div>
-<h3 id="i-la-noche">I. La noche</h3>
+</div></details>
+  <h2 class="k" id="temas">Elige por dónde entrar</h2>
+  <p class="progreso" hidden><span class="cuantos"></span><button type="button" class="reiniciar">Empezar de cero</button></p>
+  <ol class="temas"><li><a class="tema-btn" href="#noche" data-tema="noche"><span class="rn">I–<wbr>II</span><span class="nm">La noche y la objeción</span><span class="ds">Frío, lluvia, viento y lodo. Y una cuenta de economista que no cuadra.</span><span class="meta"><span>3 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#friccion" data-tema="friccion"><span class="rn">III–<wbr>IV</span><span class="nm">Fricción, no sufrimiento</span><span class="ds">No hace falta sufrir; hace falta dejar de resistir.</span><span class="meta"><span>4 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#salto" data-tema="salto"><span class="rn">V–<wbr>VI</span><span class="nm">¿Un salto?</span><span class="ds">¿Es la iluminación el salto que el ensayo de Sísifo condena?</span><span class="meta"><span>5 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#avance" data-tema="avance"><span class="rn">VII</span><span class="nm">Lo que no se mueve</span><span class="ds">El sinsentido queda intacto. Lo único que cambia es el que camina.</span><span class="meta"><span>4 min</span><span class="ok"><i></i>visto</span></span></a></li></ol>
+  <div class="acciones">
+    <a class="btn principal" href="#recorrido">Recorrido sugerido <small>3 temas · ~11 min</small> →</a>
+    <a class="btn" href="texto/">Leer de corrido</a>
+    
+  </div>
+  <p class="colofon">Pieza hermana de <a href="https://alex-vazquez73.github.io/sisifo-despierto/">Imaginar a Sísifo despierto</a>. La roca y el umbral, la misma pregunta.</p>
+  <footer class="end"><span>Alejandro Vázquez · 2026</span><a href="texto/">El ensayo de corrido</a></footer>
+</section>
+<section class="pantalla tema" id="p-noche" data-ruta="noche" data-titulo="La noche y la objeción">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">1 de 4<span class="en-rec"></span></span><a class="ant" href="#inicio" aria-disabled="true" aria-label="No hay tema anterior">←</a><a class="sig" href="#friccion" aria-label="Tema siguiente: Fricción, no sufrimiento">→</a></nav>
+  <p class="eyebrow">Temas I–II · 3 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="2.0">I. La noche</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">El rito parece cobrar un costo sin contraparte, y quizá lo único que certifica es que lo aguantamos.</p>
+    <ul class="puntos"><li>Alrededor de <button type="button" class="gl" aria-expanded="false" data-termino="Tatewari" data-def="«El abuelo fuego», el fuego de la ceremonia y uno de los dioses con nombre que hay a su alrededor. Esa noche, aun bajo la lluvia, no se apagó ni una vez.">Tatewari</button>, el abuelo fuego, el grupo come <button type="button" class="gl" aria-expanded="false" data-termino="hikuri" data-def="La medicina que se come alrededor del fuego (el peyote). El ensayo la llama una puerta química que, con o sin frío, hace su trabajo.">hikuri</button> y cada quien dice qué quiere soltar. El autor: el control, y a sus hijos adolescentes.</li><li>El fuego, la lluvia, el aire y la tierra vuelta lodo se citan esa noche en su punto máximo, y la ceremonia consiste en quedarse en medio de los cuatro.</li><li>De pie, con una pierna dormida, surge la objeción: el dolor no expande la atención, la encoge hasta el tamaño del dolor. Hasta el Buda comió antes de despertar.</li><li>La sospecha más incómoda: que el rito necesite que suframos y luego llamemos «profundidad» al sufrimiento para justificarlo. ¿Por qué no una silla, una cobija y un buen desayuno?</li></ul>
+  </div>
+  <div class="ix ix-opina" data-ix="opina" id="ix-noche-1"><p class="k">¿Tú qué piensas?</p><p class="ix-preg">Si la medicina ya abrió la puerta, ¿qué añade el frío?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Nada: es un costo sin servicio<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Mérito: lo alto se gana sufriendo<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">Teatro: el rito necesita que suframos<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden><p>Es la cuenta del autor, y está bien hecha. Lo que falta averiguar es en qué columna se asienta.</p><blockquote class="cita">Entonces la incomodidad no es un insumo: es un impuesto que no financia ningún servicio.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Entonces la incomodidad no es un insumo: es un impuesto que no financia ningún servicio.">Leer en contexto ↓</button></p></div><div class="r" data-i="1" hidden><p>El ensayo le pone nombre a esa idea, y no es un elogio:</p><blockquote class="cita">La idea de que hay que sufrir para merecer lo alto arrastra la superstición más antigua de todas: que a los dioses les complace vernos doler.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="La idea de que hay que sufrir para merecer lo alto arrastra la superstición más antigua de todas: que a los dioses les complace vernos doler.">Leer en contexto ↓</button></p></div><div class="r" data-i="2" hidden><p>Es la sospecha que más le incomoda al autor, más que el frío:</p><blockquote class="cita">Sería un círculo perfecto: la incomodidad no prueba nada excepto que la aguantamos, y luego la aguantada se disfraza de sabiduría.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Sería un círculo perfecto: la incomodidad no prueba nada excepto que la aguantamos, y luego la aguantada se disfraza de sabiduría.">Leer en contexto ↓</button></p></div><blockquote class="cita">Yo no vine a pagar una penitencia. Vine a ver.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Yo no vine a pagar una penitencia. Vine a ver.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-noche">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">3 min<span class="pal"> · 644 palabras</span></span></summary>
+    <div class="texto" data-original="2.1">
 <figure class="fig"><img src="figuras/desierto.jpg" alt="Wirikuta de dia, el desierto con izotes y la sierra al fondo" loading="lazy"><figcaption><span class="n">Figura 1.</span> Wirikuta de dia. La misma tierra que, al meterse el sol, baja de golpe al frio.</figcaption></figure>
 <p>Se prende Tatewari, el abuelo fuego. Alrededor, sentados en la tierra, comemos hikuri. El sol ya se metió —el mismo sol que nos agotó todo el día— y entonces, en cuestión de segundos, llega el frío. Me pongo una chamarra. Sin saberlo todavía, Tatewari será el eje de toda la noche: pase lo que pase, no se apagará.</p>
 <p>Uno por uno pasamos frente al fuego a decir de qué nos queremos deshacer, qué queremos soltar. La abuela señala a otros del grupo y arma, ahí mismo, una representación de la familia del que habla; la intensidad depende de lo que cada quien vino a sanar. Yo hablo de soltar el control —esa exigencia de que todo salga como lo planeo, sin desviaciones— y de soltar a mis hijos, adolescentes: aprender que ellos toman sus propias decisiones. El silencio entre uno y otro pesa más que las palabras.</p>
 <p>El frío aprieta. Me pongo un suéter. Las piernas se me duermen y cambio de posición todo el tiempo. Entonces empieza a llover, y sentados en la tierra el suelo va a ser lodo en minutos. Voy a mi coche por una lona grande para que varios nos sentemos encima y no sobre la tierra. Y entonces lo entiendo sin palabras: el fuego, la lluvia, el aire que empuja fuerte y la tierra vuelta lodo se han citado esta noche, cada uno en su punto máximo, y la ceremonia consiste, precisamente, en quedarse en medio de los cuatro. Aun bajo el agua, los encargados echan leña, y Tatewari no se apaga ni una vez.</p>
 <p>Todo parece un teatro mágico —pienso en Hesse, en <em>El lobo estepario</em>—: un grupo entero en un estado de conciencia no ordinario, haciendo constelaciones familiares en mitad del desierto.</p>
 <figure class="fig"><img src="figuras/fuego.jpg" alt="Recreacion de la ceremonia: el circulo alrededor de Tatewari bajo la lluvia" loading="lazy"><figcaption><span class="n">Figura 2.</span> La noche, recreada - el circulo alrededor de Tatewari mientras cae la lluvia.</figcaption></figure>
-<h3 id="ii-la-pregunta">II. La pregunta</h3>
+</div><h3 class="sub-tramo" id="ii-la-pregunta" data-original="3.0">II. La pregunta</h3><div class="texto" data-original="3.1">
 <p>Después de varias horas sentado en la tierra se me duerme una pierna y me levanto. Y de pie, junto con el cuerpo, surge también una pregunta —o más bien una objeción, y es mía: no me la sopló nadie—. Soy economista: llevo la noche entera, sin querer, midiendo entradas y salidas, y esta cuenta no me cuadra. ¿Qué añade el frío? Si lo que busco es un estado —claridad, apertura, visión—, ¿por qué tendría que pasarla mal para llegar a él? El hikuri ya abrió la puerta; la medicina hace su trabajo con o sin frío. Entonces la incomodidad no es un insumo: es un impuesto que no financia ningún servicio. Un costo que no certifica nada, salvo que lo pagué.</p>
 <p>Y la objeción tiene aliados poderosos. Una mente abrigada es una mente más clara; el dolor no expande la atención, la encoge hasta el tamaño del dolor. ¿Cómo va un cuerpo que grita "frío" a estar más disponible para lo sagrado, y no menos? Hasta el Buda comió antes de despertar —seis años de ayuno brutal, y la iluminación llegó la noche que aceptó el arroz con leche—. La idea de que hay que sufrir para merecer lo alto arrastra la superstición más antigua de todas: que a los dioses les complace vernos doler. Yo no vine a pagar una penitencia. Vine a ver.</p>
 <p>Y aquí me hago la pregunta que de verdad me incomoda, más que el frío: ¿y si todo esto es teatro? ¿Y si sufrimos porque el rito necesita que suframos, y después llamamos "profundidad" a ese sufrimiento para justificarlo? Sería un círculo perfecto: la incomodidad no prueba nada excepto que la aguantamos, y luego la aguantada se disfraza de sabiduría. Por qué no, entonces —me digo, ya de pie, listo para ir por un techo—, por qué no una silla, una cobija, un buen desayuno, y entrar en paz a lo mismo, o a algo mejor.</p>
-<h3 id="iii-el-enviado">III. El enviado</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#friccion"><span>Tema siguiente →</span><b>Fricción, no sufrimiento</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-friccion" data-ruta="friccion" data-titulo="Fricción, no sufrimiento">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">2 de 4<span class="en-rec"></span></span><a class="ant" href="#noche" aria-label="Tema anterior: La noche y la objeción">←</a><a class="sig" href="#salto" aria-label="Tema siguiente: ¿Un salto?">→</a></nav>
+  <p class="eyebrow">Temas III–IV · 4 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="4.0">III. El enviado</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">La cuenta del economista estaba bien hecha y mal dirigida: el frío no trabaja sobre la experiencia, sino sobre quien la vive.</p>
+    <ul class="puntos"><li>Adrián, un francés que también estiraba las piernas, no lo contradice: siente el frío, mójate tantito, huele la tierra. No le pide sufrir; le pide otro verbo, dejar de resistir.</li><li>La zona de confort es un radio que uno carga, y solo crece en su orilla, donde se está incómodo. El impuesto era un gimnasio, y su servicio tiene nombre: <button type="button" class="gl" aria-expanded="false" data-termino="ecuanimidad" data-def="Lo que el budismo llama así: volverse alguien que necesita menos que las cosas estén a su gusto para estar en paz. Mal entendida, se pudre en indiferencia.">ecuanimidad</button>.</li><li>La imagen de las <button type="button" class="gl" aria-expanded="false" data-termino="dos flechas" data-def="Imagen budista: la primera flecha, el frío, la dispara la vida sola; la segunda, el «que se acabe ya», se la clava uno mismo.">dos flechas</button>: el frío lo dispara la vida; el «que se acabe ya», uno mismo.</li><li>El Buda dejó seis años de ayuno y despertó la noche que aceptó el arroz con leche. Pero su <button type="button" class="gl" aria-expanded="false" data-termino="camino medio" data-def="Lo que encontró el Buda al dejar el ayuno: no un punto tibio entre el palacio y el cilicio, sino dejar de que el bienestar sea rehén de las condiciones de afuera.">camino medio</button> no es un punto tibio entre el suplicio y el sillón: es salir del eje que hace depender la paz de las condiciones de afuera.</li><li>Hace falta <button type="button" class="gl" aria-expanded="false" data-termino="fricción" data-def="La incomodidad útil, no obligatoria: la orilla donde la zona de confort se ensancha. No es sufrimiento, y quitarla del todo vacía el sentido.">fricción</button>, no sufrimiento. Quitarla del todo es el «anti-infierno», que vacía el sentido. La pregunta ya no es sufrir o no, sino cuánta fricción certifica sin destruir.</li></ul>
+  </div>
+  <div class="ix ix-pregunta" data-ix="pregunta" id="ix-friccion-1"><p class="k">Pregunta rápida</p><p class="ix-preg">En la imagen budista de las dos flechas, ¿cuál se dispara uno mismo?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">El frío<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op correcta" data-i="1" aria-pressed="false">El «que se acabe ya»<span class="marca-op tu">· tu respuesta</span><span class="marca-op bien">· la respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">Ninguna: las dos vienen de afuera<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden></div><div class="r" data-i="1" hidden></div><div class="r" data-i="2" hidden></div><p>El frío es la primera flecha y la dispara la vida sola. La segunda, el «no quiero esto», se la clava uno. Adrián no le pidió aguantar la primera, sino dejar de dispararse la segunda.</p><blockquote class="cita">Adrián no me quitó la primera flecha. Me enseñó a no dispararme la segunda.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Adrián no me quitó la primera flecha. Me enseñó a no dispararme la segunda.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-friccion">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">4 min<span class="pal"> · 866 palabras</span></span></summary>
+    <div class="texto" data-original="4.1">
 <p>Con esa objeción entera y armada, empiezo a platicar con un francés que también estiraba las piernas. Se llama Adrián. Le suelto la queja completa, tal cual. Él escucha. Y cuando habla no me contradice: siente el frío y disfrútalo, me dice; ahorita hay frío, y toca. Si se te duerme una pierna, párate y camina. Si llueve, mójate tantito, huele la lluvia, huele la tierra. Sal de tu zona de confort para que se ensanche —y entonces vas a estar a gusto en más lugares, en más situaciones—. No me está pidiendo que sufra. Me está pidiendo otra cosa, con otro verbo: que deje de resistir.</p>
 <p>Y ahí, de pie en el lodo, entiendo que mi cuenta estaba bien hecha pero mal dirigida. Yo auditaba la noche —qué le añade el frío a la visión—, y la respuesta seguía siendo ninguna: tenía razón, el frío no le suma nada a lo que veo. Pero el asiento no iba en esa columna. El frío no trabaja sobre la experiencia; trabaja sobre mí. Lo que se gana no está en la noche: está en quién se levanta de ella. La zona de confort no es un lugar al que uno llega; es un radio que uno carga, y sólo crece en su orilla —que es, por definición, el único punto donde se está incómodo.</p>
 <p>Entonces el impuesto que yo resentía no era un impuesto. Era un gimnasio. La incomodidad no me cobraba sin darme servicio: el servicio era volverme alguien que necesita menos que las cosas estén a su gusto para estar en paz. Y —esto es lo que me desarma— es exactamente lo que Adrián describió sin ponerle nombre: lo que el budismo llama ecuanimidad. La misma noche, el mismo frío; lo único que cambia es si le agrego encima el "no quiero esto". Hay una imagen budista para esto, la de las dos flechas: el frío es la primera, la dispara la vida sola; el "que se acabe ya" es la segunda, y ésa me la clavo yo. Adrián no me quitó la primera flecha. Me enseñó a no dispararme la segunda.</p>
 <p>No me convenció de sufrir. Nunca lo intentó. Me convenció de que yo no había entendido qué se estaba midiendo.</p>
-<h3 id="iv-el-camino-medio">IV. El camino medio</h3>
+</div><h3 class="sub-tramo" id="iv-el-camino-medio" data-original="5.0">IV. El camino medio</h3><div class="texto" data-original="5.1">
 <p>Lo confirmo después, leyendo: el Buda que todos imaginan flaco de tanto ayunar, en realidad renunció a eso. Seis años se mortificó hasta poder tocarse la columna por el vientre, y estuvo a punto de morir sin haber despertado nada. Aceptó entonces un plato de arroz con leche que le ofreció una muchacha; sus cinco compañeros ascetas lo abandonaron con desprecio, por débil. Y esa misma noche, ya con el cuerpo repuesto, sentado bajo el árbol, despertó. La iluminación no llegó en el punto máximo del hambre: llegó después de comer. El hombre más despierto de la historia le habría dado la razón a mi desayuno.</p>
 <p>Pero cuidado, que aquí es fácil cantar victoria y equivocarse. El Buda no cambió el suplicio por el sillón. Lo que encontró no es un punto tibio entre el palacio y el cilicio: es salir del eje entero. El príncipe que lo tuvo todo y el asceta que se lo negó todo cometían el mismo error en direcciones opuestas —los dos hacían que su paz dependiera de ajustar las condiciones de afuera—. A eso llamó el camino medio, y no significa "ni mucho frío ni mucho calor": significa dejar de que tu bienestar sea rehén de cuál de los dos te toca.</p>
 <p>Y ahí caen, por fin juntas, las dos cosas que no me cabían la noche del desierto. No hace falta sufrir —tenía razón, y el Buda conmigo—. Pero sí hace falta algo de fricción —Adrián tenía razón, y el Buda también—: no como sufrimiento, sino como esa orilla donde el radio se ensancha. Confundir la fricción con el sufrimiento es el error de la media espiritualidad que vi esa noche. Y confundir el camino medio con la comodidad es el error contrario: más cómodo, y por eso más difícil de ver.</p>
 <p>Porque ese segundo error yo ya lo conozco, y no de una ceremonia: de mi vida de todos los días. Escribí alguna vez sobre un "anti-infierno": el mundo que montamos para que nada se pierda —cada archivo versionado, cada dato trazable, todo recuperable— y que en lugar de salvarnos nos dejó un vacío difícil de nombrar. Le habíamos quitado toda la fricción, y con ella se fue lo único que le pegaba sentido a las cosas. La meditación calientita, el buen desayuno llevado al extremo, es esa misma operación un piso más arriba: optimizas la incomodidad hasta cero y optimizas de paso lo que hacía real la experiencia. Lo que no cuesta nada no se vive como sagrado.</p>
 <p>Entonces la disyuntiva se deshace, y mi pregunta del desayuno cambia de forma. Ya no es "¿sufrir o no sufrir?" —eso quedó resuelto: no—. Es "¿cuánta fricción certifica sin destruir?". El asceta que se pasa mata el instrumento; el cómodo que se queda corto vacía el sentido. Entre los dos hay una línea, y saber dónde está no se calcula: se vive. Mi buen desayuno, desde el principio, no era una respuesta. Era esa pregunta.</p>
-<h3 id="v-un-salto">V. ¿Un salto?</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#salto"><span>Tema siguiente →</span><b>¿Un salto?</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-salto" data-ruta="salto" data-titulo="¿Un salto?">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">3 de 4<span class="en-rec"></span></span><a class="ant" href="#friccion" aria-label="Tema anterior: Fricción, no sufrimiento">←</a><a class="sig" href="#avance" aria-label="Tema siguiente: Lo que no se mueve">→</a></nav>
+  <p class="eyebrow">Temas V–VI · 5 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="6.0">V. ¿Un salto?</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Si no pide creer nada, la <button type="button" class="gl" aria-expanded="false" data-termino="ecuanimidad" data-def="Lo que el budismo llama así: volverse alguien que necesita menos que las cosas estén a su gusto para estar en paz. Mal entendida, se pudre en indiferencia.">ecuanimidad</button> no salta: es una <button type="button" class="gl" aria-expanded="false" data-termino="cuarta postura" data-def="La ecuanimidad entendida como método frente al absurdo: ni salta, ni aprieta los dientes, ni actúa una alegría solar. Deja de resistir.">cuarta postura</button> frente a la misma roca, y su riesgo no es la fe sino la indiferencia.</p>
+    <ul class="puntos"><li>En «Imaginar a Sísifo despierto» el autor escribió contra el <button type="button" class="gl" aria-expanded="false" data-termino="salto" data-def="Lo que «Imaginar a Sísifo despierto» condena: resolver el sinsentido apelando a algo de afuera que no se puede verificar, como la fe de Kierkegaard.">salto</button>: Kierkegaard, la fe, la Historia. Y ahora persigue en un desierto algo que se llama «iluminación».</li><li>Depende de qué se venda: si hay que creer en la reencarnación o en el karma como contabilidad del universo, sí es un salto. La meditación de la sensación ofrece un diagnóstico verificable y un método cuyo efecto se comprueba en el propio cuerpo.</li><li>Sería una cuarta postura sobre la roca: ni salta, ni aprieta los dientes, ni actúa una alegría solar. Deja de resistir.</li><li>Dos cuidados: el <button type="button" class="gl" aria-expanded="false" data-termino="hikuri" data-def="La medicina que se come alrededor del fuego (el peyote). El ensayo la llama una puerta química que, con o sin frío, hace su trabajo.">hikuri</button> y los dioses con nombre sí piden creer (tomar el método sin comprar la metafísica), y la ecuanimidad se pudre fácil en indiferencia.</li><li>Camus la sentaría en la roca porque no salta, pero sospecharía de ella: su Sísifo desprecia la roca con el puño en alto; el meditador afloja el puño.</li></ul>
+  </div>
+  <div class="ix ix-opina" data-ix="opina" id="ix-salto-1"><p class="k">¿Tú qué piensas?</p><p class="ix-preg">Frente al mismo vértigo, ¿qué haces con el puño?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Lo levanto: rebelarse<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Lo aflojo: soltar<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">Depende de qué suelte<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden><p>Es Camus. Su Sísifo no está en paz con la roca: la desprecia.</p><blockquote class="cita">"Hay que imaginar a Sísifo feliz" es un desafío lanzado a los dioses, no una serenidad.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="&quot;Hay que imaginar a Sísifo feliz&quot; es un desafío lanzado a los dioses, no una serenidad.">Leer en contexto ↓</button></p></div><div class="r" data-i="1" hidden><p>Es el meditador. Y es justo lo que Camus miraría con desconfianza:</p><blockquote class="cita">Y Camus sospecharía —con razón— que soltar es una manera fina de dejar de mirar; que la ecuanimidad, llevada un paso de más, es prima del "descenso abolido" que yo mismo denuncié: quitarle el dolor al absurdo sin haber resuelto nada.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Y Camus sospecharía —con razón— que soltar es una manera fina de dejar de mirar; que la ecuanimidad, llevada un paso de más, es prima del &quot;descenso abolido&quot; que yo mismo denuncié: quitarle el dolor al absurdo sin haber resuelto nada.">Leer en contexto ↓</button></p></div><div class="r" data-i="2" hidden><p>Es la línea que traza el ensayo, sin fingir que sabe quién tiene razón.</p><blockquote class="cita">Pero puedo decir dónde queda la línea, porque esa noche la marqué sin darme cuenta: soltar la sensación, no soltar lo que importa.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Pero puedo decir dónde queda la línea, porque esa noche la marqué sin darme cuenta: soltar la sensación, no soltar lo que importa.">Leer en contexto ↓</button></p></div><blockquote class="cita">Los dos se niegan a saltar. Difieren en el último verbo: rebelarse o soltar.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Los dos se niegan a saltar. Difieren en el último verbo: rebelarse o soltar.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-salto">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">5 min<span class="pal"> · 945 palabras</span></span></summary>
+    <div class="texto" data-original="6.1">
 <p>Hay algo que me debo a mí mismo, y es lo más incómodo de todo —más que el frío y más que el desayuno—. En otro ensayo escribí contra el salto: el "suicidio filosófico" de Kierkegaard, la fe, la Historia; contra toda salida que resuelve el sinsentido apelando a algo de afuera que no se puede verificar. Ahí me quedé con Camus: no saltar, quedarse despierto frente a la roca. Y ahora heme aquí, en un desierto, persiguiendo algo que se llama "iluminación". ¿No estoy haciendo exactamente lo que condené? ¿No es la iluminación un salto más, el más elegante de todos?</p>
 <p>Depende de qué se venda con esa palabra. Si para despertar tengo que creer —en la reencarnación, en un yo cósmico, en un nirvana que es un más allá, en el karma como contabilidad del universo—, entonces sí, es un salto: me piden fe en algo que no puedo comprobar, y con esa fe compro el consuelo. Buena parte de lo que se ofrece como espiritualidad es justo eso. Pero hay otra cosa, y es lo que hace de la meditación de la sensación un caso raro: no hay nada que creer. Hay un diagnóstico —existe el sufrimiento— que cualquiera verifica sin fe, y hay un método —observa la sensación, no reacciones— cuyo efecto compruebas en tu propio sistema nervioso, o no lo compruebas. Sin dios, sin dogma, sin premio de ultratumba. Ven y observa, dice; no: ven y cree.</p>
 <p>Y si eso es cierto, la iluminación no es un salto por encima del absurdo: es una práctica dentro de él. No niega que la roca vuelva a caer —eso lo sabe mejor que nadie: la primera flecha es inevitable—; cambia al que empuja. Es lo contrario del salto de Kierkegaard: él brinca fuera del vértigo hacia la fe; el meditador se queda dentro del vértigo y deja de pelear con él. Eso es la lucidez de Camus, pero con una técnica que Camus nunca tuvo. De pronto el budismo deja de ser el enemigo de mi Sísifo. Es una cuarta postura sobre la misma roca —y acaso la más interesante, porque es la única que ni salta, ni aprieta los dientes, ni actúa una alegría solar que a mí siempre me olió sospechosa. Ofrece un tercer verbo: ni saltar ni aguantar, sino dejar de resistir.</p>
 <p>Pero esta desconfianza me la debo también, y con dos cuidados que el desierto me obliga a poner sobre la mesa. El primero: aquella noche no fue meditación pura. El hikuri es una puerta química; las constelaciones invocan toda una cosmovisión; alrededor del fuego hay dioses con nombre —Tatewari, el venado, el sol—. Eso sí pide creer, y ahí ya no puedo cobrarle a Camus ninguna coartada. Mi salida es la misma que uso frente al fuego: puedo calentarme en Tatewari sin creer que es mi abuelo. Tomar el método sin comprar la metafísica; el fuego calienta igual. El segundo cuidado es más grave: la ecuanimidad se pudre fácil en indiferencia. Dejar de reaccionar al frío es sabiduría; dejar de reaccionar al mundo es muerte en vida. Y todo mi Sísifo insiste en lo contrario —que el absurdo le devuelve el peso a esta vida, que hay que importarle a uno ferozmente—. La línea, otra vez: ecuanimidad ante la sensación, no ante lo que importa. No reaccionar al frío; sí reaccionar a la injusticia, y a mis hijos. El que deja de sufrir no puede dejar de amar. Cuando solté el control de ellos no dejé de quererlos: dejé de apretar. Esa es la ecuanimidad buena. La otra es una anestesia con incienso.</p>
-<h3 id="vi-que-diria-camus">VI. ¿Qué diría Camus?</h3>
+</div><h3 class="sub-tramo" id="vi-que-diria-camus" data-original="7.0">VI. ¿Qué diría Camus?</h3><div class="texto" data-original="7.1">
 <p>Falta la pregunta que más miedo me da hacerme, porque puede tumbar todo lo anterior: ¿qué diría Camus de esta cuarta postura? ¿La sentaría en la roca junto a la suya, o la correría por parecerse demasiado a lo que él más despreciaba, la religión?</p>
 <p>Le concedo lo primero, y no es poco. La ecuanimidad pasa su prueba más dura: no salta. No promete otra vida, no restaura un sentido cósmico, no pide fe en nada que no puedas verificar en tu propio cuerpo. Se queda —como él exigía— en esta vida, en este frío, sin consuelo de ultratumba. En eso es más camusiana que muchos que se dicen camusianos.</p>
 <p>Pero aquí viene el filo, y no lo voy a esconder. Camus no quería que dejáramos de sufrir el absurdo: quería que lo mantuviéramos consciente, ardiendo. Su Sísifo no está en paz con la roca; la desprecia. "Hay que imaginar a Sísifo feliz" es un desafío lanzado a los dioses, no una serenidad. Y la ecuanimidad no desafía: deja de pelear. Ahí está la grieta que separa a las dos posturas, y es real: Camus se queda dentro del vértigo con el puño en alto; el meditador se queda dentro del mismo vértigo y afloja el puño. Los dos se niegan a saltar. Difieren en el último verbo: rebelarse o soltar. Y Camus sospecharía —con razón— que soltar es una manera fina de dejar de mirar; que la ecuanimidad, llevada un paso de más, es prima del "descenso abolido" que yo mismo denuncié: quitarle el dolor al absurdo sin haber resuelto nada.</p>
 <p>No sé quién tiene razón, y no voy a fingir que sí. Pero puedo decir dónde queda la línea, porque esa noche la marqué sin darme cuenta: soltar la sensación, no soltar lo que importa. El que deja de reaccionar al frío pero sigue reaccionando a la injusticia y a sus hijos no ha abolido ningún descenso: sigue mirando. Ésa es la ecuanimidad que Camus podría tolerar. La otra —la que deja de importarle todo— sí la condenaría, y yo con él.</p>
-<h3 id="vii-sirve-para-algun-avance">VII. ¿Sirve para algún avance?</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#avance"><span>Tema siguiente →</span><b>Lo que no se mueve</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-avance" data-ruta="avance" data-titulo="Lo que no se mueve">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">4 de 4<span class="en-rec"></span></span><a class="ant" href="#salto" aria-label="Tema anterior: ¿Un salto?">←</a><a class="sig" href="#inicio" aria-disabled="true" aria-label="No hay tema siguiente">→</a></nav>
+  <p class="eyebrow">Tema VII · 4 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="8.0">VII. ¿Sirve para algún avance?</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">No hay avance hacia ningún lado; hay un cambio en el que camina, y es el único avance que ha existido.</p>
+    <ul class="puntos"><li>¿Es necesaria la incomodidad para despertar? No: sirve como <button type="button" class="gl" aria-expanded="false" data-termino="fricción" data-def="La incomodidad útil, no obligatoria: la orilla donde la zona de confort se ensancha. No es sufrimiento, y quitarla del todo vacía el sentido.">fricción</button>, y la fricción es útil, no obligatoria.</li><li>«Avance» esconde dos cosas: acercarse a un destino, y no hay hacia dónde; o cambiar al que camina, con menos segunda flecha y más paz sin importar las condiciones.</li><li>Medir todo contra «¿cambió el porqué existimos?» es usar una vara que todo reprueba. La única que distingue es la del dolor, y por ella soltar no es lo mismo que apretar.</li><li>Todo es una manera de vivir el sinsentido: Camus, el Buda, la religión y quien nunca se hizo la pregunta. Lo que queda del rito no es un porqué sino un cómo, y un cómo es un oficio.</li><li>La coda desconfía de su propia reconciliación: quizá el puño se aflojó por cansancio y no por sabiduría. Lo seguro es que alguien tendrá que decidir cómo sentarse en la tierra mojada a esperar.</li></ul>
+  </div>
+  <div class="ix ix-cita" id="ix-avance-1"><p class="k">Cita</p><blockquote class="cita">Eso es todo lo que ofrece la cuarta postura, y ya es mucho: no un fuego que vence a la lluvia, sino uno que arde dentro de ella. Como Sísifo: despierto, y no feliz.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Eso es todo lo que ofrece la cuarta postura, y ya es mucho: no un fuego que vence a la lluvia, sino uno que arde dentro de ella. Como Sísifo: despierto, y no feliz.">Leer en contexto ↓</button></p></div>
+  <details class="original" id="texto-avance">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">4 min<span class="pal"> · 736 palabras</span></span></summary>
+    <div class="texto" data-original="8.1">
 <p>Conviene decirlo sin rodeos, porque es fácil perderse. ¿Es necesaria la incomodidad para despertar? No. Ni el Buda ni aquella noche la exigen; sirve como fricción, no como sufrimiento, y la fricción es útil, no obligatoria. ¿Y sirve para un "avance"? Aquí hay que partir la palabra en dos, porque esconde dos cosas distintas. Si "avance" significa acercarse a un destino —a un sentido, a una respuesta, a un porqué—, entonces no: no se avanza hacia nada, porque no hay hacia dónde, y en ese registro la incomodidad no sirve para nada, igual que no sirve nada. Camus tiene toda la razón: ¿avanzar hacia dónde, si todo sigue igual de mudo?</p>
 <p>Pero hay un segundo sentido de la palabra que sí sobrevive. No avanzar hacia un lugar, sino cambiar el que camina. No un progreso vertical —hacia el sentido, que no existe—, sino un cambio horizontal, en el sujeto: menos segunda flecha, menos sufrimiento, más capacidad de estar en paz sin importar las condiciones. Eso no acerca a ninguna meta. Pero es real.</p>
 <p>Y aquí conviene ser el abogado del diablo de uno mismo, porque la objeción es fuerte: soltar el control de mis hijos, ¿no es lo mismo que no soltarlo, sólo una experiencia distinta? En un registro, sí: no cambia ninguna de las preguntas originarias. Pero es que nada las cambia —ni soltar ni no soltar, ni meditar ni el buen desayuno, ni quedarse en casa—. Medir cualquier cosa contra "¿cambió el porqué existimos?" es medirla contra una vara que todo reprueba; y una vara que le da cero a todo no mide nada. La única vara que distingue es la del dolor: ¿menos o más? Y por esa vara, soltar no es lo mismo que apretar: mis hijos sintieron menos presión, y yo cargué menos el puño. "Una experiencia distinta de la vida" suena a poco, pero es la única cosa que alguna vez estuvo en juego.</p>
 <p>De modo que sí: el budismo y la tradición huichola son, como sospechaba, sólo una manera de vivir el sinsentido. Pero eso no los rebaja: los nombra con honestidad, porque no hay otra cosa. Todo es una manera de vivir el sinsentido —Camus, el Buda, la religión, y el que nunca se hizo la pregunta—. No hay una postura que lo resuelva y otras que no; ninguna lo resuelve. Hay maneras que duelen más y maneras que duelen menos; maneras dormidas y maneras despiertas. Elegir entre ellas no es elegir la que llega a la meta, sino cómo caminar sabiendo que no hay meta.</p>
 <p>Y ahí, sólo ahí, deja de importar si esto "se parece a la religión". Se parece en la parte que sobra —los dioses con nombre, la otra vida, el karma que lleva cuentas—, y esa parte, la del "porqué", sí es un salto, y hay que dejarla fuera. Pero en la parte que se queda —observar, no reaccionar, aflojar el puño sin bajar la mirada— no hay ningún porqué escondido. Es un cómo. Y un cómo no es una religión: es un oficio. Puedo calentarme en Tatewari sin creer que es mi abuelo. El fuego calienta igual, y no me pide nada a cambio.</p>
-<h3 id="coda">Coda</h3>
+</div><h3 class="sub-tramo" id="coda" data-original="9.0">Coda</h3><div class="texto" data-original="9.1">
 <p>Por eso lo dejo con esa imagen, a su tamaño exacto, sin inflarla. Esa noche llovió sobre el desierto, los encargados siguieron echando leña, y Tatewari no se apagó. No detuvo la tormenta —el sinsentido, como la lluvia, siguió cayendo igual—. No prometió que dejaría de caer. Sólo no se apagó. Eso es todo lo que ofrece la cuarta postura, y ya es mucho: no un fuego que vence a la lluvia, sino uno que arde dentro de ella. Como Sísifo: despierto, y no feliz. Ni siquiera salvado. Nada más, todavía ardiendo.</p>
 <p>Y desconfía también de esto, por favor. Incluido yo. Puede que esta reconciliación tan redonda sea la historia bonita que me conté para poder dormir en el frío, y que Camus tenga razón y yo haya soltado el puño por cansancio y no por sabiduría. No lo sé. Pero de una cosa sí estoy seguro, y con ella cierro: el sol se va a volver a meter, el frío va a volver de golpe, la roca va a rodar hacia abajo otra vez. Y alguien va a tener que decidir cómo se sienta en la tierra mojada a esperar. Esa decisión —no la respuesta, que no existe; la decisión— es lo único que siempre fue nuestro.</p>
-  <p class="colofon">Pieza hermana de <a href="https://alex-vazquez73.github.io/sisifo-despierto/">Imaginar a Sísifo despierto</a>. La roca y el umbral, la misma pregunta.</p>
-  <footer class="end">
-    <span>Alejandro Vázquez · 2026</span>
-    <a href="#portada">Volver al inicio ↑</a>
-  </footer>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
 </main>
 
+<div class="gl-pop" id="gl-pop" role="dialog" aria-modal="false" hidden></div>
+<script type="application/json" id="datos-app">{"pieza": "incomodidad-despertar", "titulo": "La incomodidad, ¿precio del despertar?", "orden": ["noche", "friccion", "salto", "avance"], "recorrido": ["noche", "friccion", "avance"], "nombres": {"noche": "La noche y la objeción", "friccion": "Fricción, no sufrimiento", "salto": "¿Un salto?", "avance": "Lo que no se mueve"}, "alias": {"resumen": {"r": "inicio", "ancla": "resumen"}, "i-la-noche": {"r": "noche", "texto": true}, "ii-la-pregunta": {"r": "noche", "texto": true, "ancla": "ii-la-pregunta"}, "iii-el-enviado": {"r": "friccion", "texto": true}, "iv-el-camino-medio": {"r": "friccion", "texto": true, "ancla": "iv-el-camino-medio"}, "v-un-salto": {"r": "salto", "texto": true}, "vi-que-diria-camus": {"r": "salto", "texto": true, "ancla": "vi-que-diria-camus"}, "vii-sirve-para-algun-avance": {"r": "avance", "texto": true}, "coda": {"r": "avance", "texto": true, "ancla": "coda"}, "temas": {"r": "inicio", "ancla": "temas"}, "introduccion": {"r": "inicio"}}}</script>
 <script>
 (function(){
-  var bar=document.getElementById('bar'),t=document.getElementById('toggle');
-  function prog(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;
-    bar.style.width=(m>0?(h.scrollTop/m)*100:0)+'%';}
-  addEventListener('scroll',prog,{passive:true});prog();
-  t.addEventListener('click',function(){
-    var r=document.documentElement,cur=r.getAttribute('data-theme');
-    if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
-    var nx=cur==='dark'?'light':'dark';r.setAttribute('data-theme',nx);
-    try{localStorage.setItem('av-tema',nx);}catch(e){}
-  });
-  try{var sv=localStorage.getItem('av-tema');if(sv)document.documentElement.setAttribute('data-theme',sv);}catch(e){}
-  var links=[].slice.call(document.querySelectorAll('#rail a'));
-  var secs=links.map(function(a){return document.getElementById(a.dataset.target);}).filter(Boolean);
-  if('IntersectionObserver' in window && secs.length){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){
-      if(e.isIntersecting){links.forEach(function(a){
-        a.classList.toggle('on',a.dataset.target===e.target.id);});}});},
-      {rootMargin:'-20% 0px -70% 0px'});
-    secs.forEach(function(s){io.observe(s);});
-  }
+'use strict';
+var D=JSON.parse(document.getElementById('datos-app').textContent);
+var raiz=document.documentElement, app=document.getElementById('app');
+var LS='av-app-'+D.pieza+':';
+function lee(k,d){try{var v=localStorage.getItem(LS+k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function guarda(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}}
+function sesion(k,v){try{if(v===undefined)return sessionStorage.getItem(LS+k);if(v===null)sessionStorage.removeItem(LS+k);else sessionStorage.setItem(LS+k,v);}catch(e){}}
+function cada(sel,fn,base){[].forEach.call((base||document).querySelectorAll(sel),fn);}
 
-  // la barra flotante se esconde al bajar y reaparece al subir — solo en
-  // móvil, donde el texto ocupa todo el ancho y la barra le caía encima.
-  //
-  // SIN requestAnimationFrame a propósito. La primera versión usaba un rAF
-  // como amortiguador, con un cerrojo que solo se soltaba dentro del propio
-  // rAF; cuando el navegador lo suspende —pestaña en segundo plano, o el modo
-  // de bajo consumo del iPhone, que Safari estrangula sin piedad— el cerrojo
-  // se quedaba echado y la barra no volvía NUNCA. El trabajo real son dos
-  // comparaciones y un toggle de clase: hacerlo directo en el listener pasivo
-  // es más barato que el andamio que lo protegía.
-  // La decisión vive en una función pura —sin DOM, sin efectos— para poder
-  // probarla con una tabla de verdad. UMBRAL: no se esconde en los primeros
-  // 240px, para que la portada nunca aparezca sin barra. HISTERESIS de 6px:
-  // sin ella, el rebote elástico de iOS la haría parpadear.
-  function decidirBarra(y,ult,movil){
-    if(!movil){return 'mostrar';}
-    if(y>ult+6&&y>240){return 'ocultar';}
-    if(y<ult-6){return 'mostrar';}
-    return 'nada';
+/* ── tema claro / oscuro: el mismo interruptor que las páginas del archivo ── */
+try{var sv=localStorage.getItem('av-tema');if(sv)raiz.setAttribute('data-theme',sv);}catch(e){}
+document.getElementById('toggle').addEventListener('click',function(){
+  var cur=raiz.getAttribute('data-theme');
+  if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  var nx=cur==='dark'?'light':'dark';raiz.setAttribute('data-theme',nx);
+  try{localStorage.setItem('av-tema',nx);}catch(e){}
+});
+
+/* ── barra de avance de la pantalla y barra flotante que se esconde al bajar (móvil) ── */
+var bar=document.getElementById('bar');
+function prog(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.width=(m>0?(h.scrollTop/m)*100:0)+'%';}
+addEventListener('scroll',prog,{passive:true});
+var tb=document.querySelector('.topbar'),ult=0,mv=matchMedia('(max-width:640px)');
+addEventListener('scroll',function(){
+  var y=scrollY>0?scrollY:0;
+  if(mv.matches&&y>ult+6&&y>240)tb.classList.add('oculta');else if(!mv.matches||y<ult-6)tb.classList.remove('oculta');
+  ult=y;
+},{passive:true});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){tb.classList.remove('oculta');}});
+
+/* ── los interactivos: se enganchan antes de despegar las pantallas ── */
+function marcaOps(el,i){cada('.op',function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-i')===String(i)));},el.querySelector('.ops'));}
+var IX={
+  opina:function(el){
+    var resp=el.querySelector('.resp');
+    function elige(i,guardar){marcaOps(el,i);resp.hidden=false;
+      cada('.r',function(r){r.hidden=r.getAttribute('data-i')!==String(i);},resp);
+      if(guardar)guarda(el.id,i);}
+    cada('.op',function(b){b.addEventListener('click',function(){elige(b.getAttribute('data-i'),true);});},el);
+    var g=lee(el.id,null);if(g!==null)elige(g,false);
+  },
+  pregunta:function(el){IX.opina(el);
+    function marca(){if(el.querySelector('.op[aria-pressed="true"]'))el.classList.add('respondida');}
+    cada('.op',function(b){b.addEventListener('click',marca);},el);marca();
+  },
+  duelo:function(el){
+    var ver=el.querySelector('.veredicto'),ops=el.querySelector('.ops.voto');if(!ops)return;
+    function elige(i,guardar){marcaOps(el,i);ver.hidden=false;if(guardar)guarda(el.id,i);}
+    cada('.op',function(b){b.addEventListener('click',function(){elige(b.getAttribute('data-i'),true);});},ops);
+    var g=lee(el.id,null);if(g!==null)elige(g,false);
+  },
+  desliz:function(el){
+    var r=el.querySelector('input[type=range]'),pasos=el.querySelectorAll('.paso'),ms=el.querySelectorAll('.marcas button');
+    function ve(i){i=+i;r.value=i;
+      [].forEach.call(pasos,function(p,k){p.hidden=k!==i;});
+      [].forEach.call(ms,function(m,k){m.setAttribute('aria-current',String(k===i));});
+      r.setAttribute('aria-valuetext',ms[i]?ms[i].textContent:'');}
+    r.addEventListener('input',function(){ve(r.value);});
+    [].forEach.call(ms,function(m,k){m.addEventListener('click',function(){ve(k);});});
+    ve(0);
   }
-  var tb=document.querySelector('.topbar'),ult=0,mv=matchMedia('(max-width:640px)');
-  addEventListener('scroll',function(){
-    var y=scrollY>0?scrollY:0, d=decidirBarra(y,ult,mv.matches);
-    if(d==='ocultar'){tb.classList.add('oculta');}
-    else if(d==='mostrar'){tb.classList.remove('oculta');}
-    ult=y;
-  },{passive:true});
-  // dos redes de seguridad: al volver a la pestaña y al cambiar de tamaño,
-  // la barra reaparece pase lo que pase.
-  mv.addEventListener('change',function(){tb.classList.remove('oculta');});
-  document.addEventListener('visibilitychange',function(){
-    if(!document.hidden){tb.classList.remove('oculta');ult=scrollY>0?scrollY:0;}
-  });
+};
+cada('[data-ix]',function(el){var f=IX[el.getAttribute('data-ix')];if(f)f(el);},app);
+
+/* ── las pantallas: solo la activa vive en <main> ── */
+var P={};cada('.pantalla',function(s){P[s.getAttribute('data-ruta')]=s;},app);
+raiz.classList.add('js');
+Object.keys(P).forEach(function(k){if(P[k].parentNode)P[k].parentNode.removeChild(P[k]);});
+var vistos=lee('vistos',{});
+
+function rutaDe(h){
+  h=(h||'').replace(/^#/,'');try{h=decodeURIComponent(h);}catch(e){}
+  if(!h||h==='inicio'||h==='portada')return {r:'inicio'};
+  if(h==='recorrido')return {r:'recorrido'};
+  if(P[h])return {r:h};
+  if(D.alias[h])return D.alias[h];
+  return {r:'inicio'};
+}
+function pintaVistos(){
+  var n=0;
+  cada('.tema-btn',function(a){var v=!!vistos[a.getAttribute('data-tema')];a.classList.toggle('visto',v);if(v)n++;},P.inicio);
+  var pr=P.inicio.querySelector('.progreso');
+  if(pr){pr.hidden=!n;var t=pr.querySelector('.cuantos');if(t)t.textContent='Has visto '+n+' de '+D.orden.length+' temas';}
+}
+function pintaRecorrido(r){
+  var en=sesion('modo')==='recorrido',k=D.recorrido.indexOf(r);
+  raiz.classList.toggle('recorriendo',en&&k>=0);
+  if(!(en&&k>=0))return;
+  var s=P[r],sig=D.recorrido[k+1],a=s.querySelector('.sig-rec'),c=s.querySelector('.en-rec');
+  if(c)c.textContent='Recorrido '+(k+1)+' de '+D.recorrido.length;
+  if(a){if(sig){a.href='#'+sig;a.querySelector('b').textContent=D.nombres[sig];a.querySelector('span').textContent='Sigue en el recorrido →';}
+        else{a.href='#inicio';a.querySelector('b').textContent='Volver a los temas';a.querySelector('span').textContent='Fin del recorrido';}}
+}
+var actual=null,primera=true;
+function muestra(){
+  var x=rutaDe(location.hash);
+  if(x.r==='recorrido'){sesion('modo','recorrido');location.replace('#'+D.recorrido[0]);return;}
+  var s=P[x.r]||P.inicio;
+  if(actual!==s){while(app.firstChild)app.removeChild(app.firstChild);app.appendChild(s);actual=s;}
+  if(s.classList.contains('tema')){vistos[x.r]=1;guarda('vistos',vistos);}
+  pintaVistos();pintaRecorrido(x.r);
+  document.title=(s.getAttribute('data-titulo')?s.getAttribute('data-titulo')+' · ':'')+D.titulo;
+  var destino=null;
+  if(x.texto){var d=s.querySelector('details.original');if(d){d.open=true;destino=d;}}
+  if(x.ancla){destino=s.querySelector('[id="'+x.ancla+'"]');if(destino&&destino.tagName==='DETAILS')destino.open=true;}
+  /* cambiar de pantalla es instantáneo: el scroll suave de «la madrugada»
+     haría que la pantalla nueva aparezca a media altura y luego suba */
+  if(destino)destino.scrollIntoView({behavior:'instant'});else scrollTo({top:0,left:0,behavior:'instant'});
+  if(!primera){var h=s.querySelector('h2.titulo')||s.querySelector('h1');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}
+  primera=false;tb.classList.remove('oculta');prog();
+}
+addEventListener('hashchange',muestra);
+/* elegir un tema desde la entrada saca del recorrido; el botón del recorrido lo arma */
+app.addEventListener('click',function(e){
+  var a=e.target.closest('a.tema-btn');if(a)sesion('modo',null);
+});
+var reinicio=P.inicio.querySelector('.reiniciar');
+if(reinicio)reinicio.addEventListener('click',function(){vistos={};guarda('vistos',vistos);pintaVistos();});
+
+/* ← → entre temas, salvo si el foco está en un control */
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.key==='Escape'){cierraGl();var z=document.querySelector('.zoom');if(z)z.remove();return;}
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  var t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+  if(!actual||!actual.classList.contains('tema'))return;
+  var a=actual.querySelector(e.key==='ArrowRight'?'.tema-nav .sig':'.tema-nav .ant');
+  if(a&&a.getAttribute('aria-disabled')!=='true'){e.preventDefault();location.hash=a.getAttribute('href');}
+});
+
+/* ── glosario emergente ── */
+var pop=document.getElementById('gl-pop'),popDe=null;
+function cierraGl(){pop.hidden=true;if(popDe){popDe.setAttribute('aria-expanded','false');popDe=null;}}
+function abreGl(b){
+  if(popDe===b){cierraGl();return;}cierraGl();
+  pop.innerHTML='';var t=document.createElement('b');t.textContent=b.getAttribute('data-termino');
+  var p=document.createElement('span');p.textContent=b.getAttribute('data-def');pop.appendChild(t);pop.appendChild(p);
+  pop.hidden=false;popDe=b;b.setAttribute('aria-expanded','true');
+  var r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+  var x=Math.max(12,Math.min(r.left,innerWidth-w-12)),y=r.bottom+8;
+  if(y+h>innerHeight-12)y=Math.max(12,r.top-h-8);
+  pop.style.left=x+'px';pop.style.top=y+'px';
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.gl');
+  if(b){e.preventDefault();abreGl(b);return;}
+  if(!e.target.closest('.gl-pop'))cierraGl();
+  /* «leer en contexto»: abre el tramo íntegro y señala el pasaje */
+  var c=e.target.closest('.en-contexto');
+  if(c){var s=c.closest('.pantalla'),d=s&&s.querySelector('details.original');if(!d)return;
+    d.open=true;var q=norm(c.getAttribute('data-cita')).slice(0,60),hit=null;
+    cada('p,li,td,blockquote,h4',function(n){if(!hit&&norm(n.textContent).indexOf(q)>=0)hit=n;},d);
+    if(hit){hit.classList.add('resalta');hit.scrollIntoView({block:'center'});setTimeout(function(){hit.classList.remove('resalta');},2600);}
+    else d.scrollIntoView();
+    return;}
+  /* figuras del texto íntegro: un toque las amplía */
+  var im=e.target.closest('.texto figure.fig img');
+  if(im){var z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Figura ampliada');
+    var c2=im.cloneNode();c2.removeAttribute('loading');z.appendChild(c2);z.addEventListener('click',function(){z.remove();});document.body.appendChild(z);}
+});
+addEventListener('scroll',function(){if(!pop.hidden)cierraGl();},{passive:true});
+function norm(t){return (t||'').replace(/[*\s ]+/g,' ').trim().toLowerCase();}
+
+muestra();
 })();
 </script>
-<script src="/comentarios.js" data-pieza="incomodidad-despertar" data-endpoint="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" defer></script>
+<script src="/comentarios.js" data-pieza="incomodidad-despertar" data-modo="app" data-endpoint="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" defer></script>
 </html>

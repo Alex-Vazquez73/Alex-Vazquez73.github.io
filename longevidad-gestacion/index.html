@@ -1,5 +1,22 @@
 <!doctype html>
-<html lang="es">
+<!--
+  plantilla_ensayo_app.html — la plantilla común de los ensayos interactivos
+  del Archivo (Fase 2, 2026-12-06). NO se edita el HTML de salida a mano:
+  el contenido vive en el *_app.md de cada pieza y en su .md original, y
+  construir_app_ensayo.py rellena los huecos {{…}} de aquí.
+
+  Cómo funciona la página:
+  - Todas las pantallas (entrada, un tema por tramo, referencias) se
+    escriben en el HTML. Sin JavaScript se leen una tras otra, como una
+    página larga: nada queda escondido para siempre.
+  - Con JavaScript, la app despega las pantallas y deja en <main> solo la
+    activa, según el #hash. Así el botón «atrás» funciona, cada tema tiene
+    su enlace, y el buzón (/comentarios.js) sabe qué tema se está leyendo:
+    busca el título en main h2/h3.
+  - Lo que el lector elige (temas vistos, respuestas) se guarda en su
+    navegador (localStorage, clave av-app-<pieza>:…). No se manda a nadie.
+-->
+<html lang="es" class="c-sci">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>¿Vive más quien tarda más en nacer?</title>
@@ -281,7 +298,6 @@ li::marker{color:var(--lamp);}
 .cat b{color:var(--ink);font-weight:500;}
 .cat:hover{color:var(--ink);}
 .cat:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
-
 /* longevidad-gestacion: la Figura 1 es interactiva (iframe) */
 figure.fig.interactiva iframe{display:block;width:100%;height:600px;border:1px solid var(--rule);
   border-radius:2px;background:var(--ground);}
@@ -292,45 +308,271 @@ figure.fig img[src$="equidna-pico-largo.jpg"]{max-width:600px;margin:0 auto;}
 main p a,main li a,.tabla a,.recuadro a,figcaption a{color:var(--lamp);text-decoration:none;
   border-bottom:1px solid var(--rule);}
 main p a:hover,main li a:hover,.recuadro a:hover,figcaption a:hover{border-color:var(--lamp);}
+/* ══ la app de ensayo (común a todo el archivo) ═════════════════════════ */
+.k{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--ink-soft);margin:0 0 .95rem;display:flex;
+  align-items:center;gap:.55rem;flex-wrap:wrap;font-weight:400;}
+/* la marca «Borrador de Claude»: solo existe mientras Alex revisa */
+.tag{display:none;font-family:"IBM Plex Mono",monospace;font-size:.56rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-soft);border:1px dashed var(--ink-soft);
+  border-radius:2px;padding:.12rem .45rem;line-height:1.4;font-style:normal;font-weight:400;}
+.borrador .tag{display:inline-block;}
+.aviso-borrador{display:none;}
+.borrador .aviso-borrador{display:block;margin:4.6rem 0 0;padding:1rem 1.15rem;
+  border:1px dashed var(--ink-soft);border-radius:2px;font-family:"IBM Plex Mono",monospace;
+  font-size:.72rem;line-height:1.7;color:var(--ink-soft);}
+.borrador .aviso-borrador strong{color:var(--ink);font-weight:500;}
+.borrador #p-inicio .cover{padding-top:2.6rem;}
+
+/* ── entrada ── */
+.pregunta{margin:3.2rem 0 2.6rem;}
+.pregunta blockquote{margin:0 0 .9rem;font-size:clamp(1.55rem,5.6vw,2.15rem);line-height:1.22;
+  letter-spacing:-.01em;text-wrap:balance;}
+.fuente{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.06em;color:var(--ink-soft);margin:0;}
+.treinta{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
+  border-radius:2px;padding:1.35rem 1.3rem .6rem;margin:0 0 1.2rem;}
+.treinta p{margin:0 0 1rem;}
+.progreso{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.08em;color:var(--ink-soft);
+  margin:-.3rem 0 1.1rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;}
+.progreso[hidden]{display:none;}
+.progreso button{font:inherit;color:var(--ink-soft);background:none;border:0;border-bottom:1px dotted var(--ink-soft);
+  padding:.3rem 0;cursor:pointer;}
+.progreso button:hover{color:var(--ink);}
+.temas{list-style:none;margin:0 0 2.2rem;padding:0;display:grid;gap:.7rem;}
+.temas li{margin:0;padding:0;}
+.tema-btn{display:grid;grid-template-columns:2.3rem 1fr;gap:.15rem .6rem;height:100%;
+  padding:1rem 1.05rem .95rem;background:var(--surface);border:1px solid var(--rule);border-radius:2px;
+  text-decoration:none;color:inherit;transition:border-color .2s,box-shadow .2s;}
+.tema-btn:hover{border-color:var(--ink-soft);}
+.tema-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-btn .rn{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.08em;color:var(--lamp);padding-top:.3rem;}
+.tema-btn .nm{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;line-height:1.25;font-weight:400;}
+.tema-btn .ds{grid-column:2;font-size:.97rem;line-height:1.45;color:var(--ink-soft);font-style:italic;}
+.tema-btn .meta{grid-column:2;display:flex;gap:.9rem;margin-top:.4rem;font-family:"IBM Plex Mono",monospace;
+  font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-btn .ok{display:none;color:var(--ink);}
+.tema-btn .ok i{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--c);margin-right:.35rem;}
+.tema-btn.visto{box-shadow:inset 2px 0 0 var(--c);}
+.tema-btn.visto .ok{display:inline;}
+.acciones{display:flex;flex-wrap:wrap;gap:.65rem;margin:0 0 1rem;}
+.btn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.9rem;padding:.55rem 1.05rem;
+  background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:2px;
+  font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+  text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s;}
+.btn:hover{border-color:var(--ink-soft);}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.btn.principal{color:var(--lamp);border-color:var(--lamp);background:var(--lamp-glow);}
+.btn small{font-size:inherit;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;}
+
+/* ── el texto íntegro, plegado ── */
+details.original{margin:1.6rem 0 2.6rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+details.original>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.65rem;
+  min-height:3.1rem;padding:.55rem 0;font-family:"IBM Plex Mono",monospace;font-size:.7rem;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);}
+details.original>summary::-webkit-details-marker{display:none;}
+details.original>summary:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+details.original>summary .fl{display:inline-block;transition:transform .2s;}
+details.original[open]>summary .fl{transform:rotate(90deg);}
+details.original>summary .min{margin-left:auto;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;}
+details.original>summary .plegar{display:none;}
+details.original[open]>summary .plegar{display:inline;}
+details.original[open]>summary .abrir{display:none;}
+details.original .texto{padding:.8rem 0 1.4rem;}
+details.original h3.sub-tramo{scroll-margin-top:1.5rem;}
+/* lo que el .md trae entre el título y el primer tramo (la firma, un enlace al mapa) */
+.cab-extra p{font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.04em;color:var(--ink-soft);margin:0 0 .9rem;}
+.cab-extra a{color:var(--lamp);}
+details.original .texto>:first-child{margin-top:.6rem;}
+#p-inicio details.original .texto{font-size:.97em;}
+
+/* ── un tema ── */
+.tema-nav{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:0 0 2.4rem;
+  font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-nav a{display:inline-flex;align-items:center;min-height:2.6rem;min-width:2.6rem;justify-content:center;
+  padding:0 .7rem;border:1px solid var(--rule);border-radius:2px;color:var(--ink-soft);text-decoration:none;background:var(--surface);}
+.tema-nav a:hover{color:var(--ink);border-color:var(--ink-soft);}
+.tema-nav a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-nav .cuenta{margin-right:auto;padding-left:.35rem;line-height:1.5;}
+.tema-nav .en-rec{display:none;color:var(--lamp);}
+.recorriendo .tema-nav .en-rec{display:inline;}
+.tema-nav .en-rec::before{content:" · ";}
+.tema-nav [aria-disabled="true"]{opacity:.35;pointer-events:none;}
+.pantalla.tema{padding-top:5rem;}
+.tema .eyebrow{margin:0 0 1.2rem;}
+h2.titulo{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:clamp(1.95rem,6.6vw,2.7rem);
+  line-height:1.1;letter-spacing:-.016em;margin:0 0 2.2rem;text-wrap:balance;}
+h2.titulo:focus{outline:none;}
+.capa{margin:0 0 1rem;}
+.idea{font-family:"Fraunces",Georgia,serif;font-weight:300;font-size:1.36rem;line-height:1.38;
+  margin:0 0 1.5rem;text-wrap:pretty;}
+.puntos{margin:0 0 1.2rem;}
+.puntos li{margin:0 0 .7rem;}
+.tema-pie{display:grid;gap:.6rem;margin:3rem 0 0;padding-top:1.6rem;border-top:1px solid var(--rule);}
+.tema-pie a{display:flex;flex-direction:column;gap:.2rem;padding:.85rem 1rem;border:1px solid var(--rule);
+  border-radius:2px;background:var(--surface);text-decoration:none;color:var(--ink);}
+.tema-pie a:hover{border-color:var(--ink-soft);}
+.tema-pie a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-pie a span{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-pie a b{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.08rem;}
+.tema-pie a.sig-rec{display:none;border-color:var(--lamp);}
+.tema-pie a.sig-rec span{color:var(--lamp);}
+.recorriendo .tema-pie a.sig-rec{display:flex;}
+
+/* ── interactivos (catálogo cerrado) ── */
+.ix{background:var(--surface);border:1px solid var(--rule);border-radius:2px;padding:1.3rem 1.2rem 1.15rem;margin:2.4rem 0;}
+.ix-preg{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.22rem;line-height:1.35;margin:0 0 1.15rem;text-wrap:pretty;}
+.ops{display:grid;gap:.55rem;}
+.op{display:block;width:100%;text-align:left;font:inherit;font-size:1.02rem;line-height:1.4;color:var(--ink);
+  background:var(--ground);border:1px solid var(--rule);border-radius:2px;padding:.75rem .95rem;min-height:3rem;cursor:pointer;
+  transition:border-color .2s,box-shadow .2s;}
+.op:hover{border-color:var(--ink-soft);}
+.op:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.op[aria-pressed="true"]{border-color:var(--lamp);box-shadow:inset 3px 0 0 var(--lamp);}
+.op .marca-op{display:none;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;margin-left:.5rem;color:var(--ink-soft);}
+.op[aria-pressed="true"] .tu{display:inline;}
+.ix-pregunta.respondida .op.correcta{border-color:var(--c);box-shadow:inset 3px 0 0 var(--c);}
+.ix-pregunta.respondida .op.correcta .bien{display:inline;color:var(--ink);}
+.resp{margin-top:1.25rem;padding-top:1.15rem;border-top:1px solid var(--rule);}
+.resp[hidden],.r[hidden],.veredicto[hidden]{display:none;}
+.resp p{margin:0 0 .9rem;}
+.resp .r{margin:0 0 .4rem;}
+blockquote.cita{margin:.2rem 0 .5rem;padding-left:1.1rem;font-size:1.12rem;line-height:1.48;}
+.cita-pie{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.07em;color:var(--ink-soft);
+  margin:0 0 1rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;}
+/* dentro de un duelo o una respuesta, «.lado p» y «.resp p» le ganarían */
+.ix p.cita-pie{font-size:.64rem;line-height:1.5;margin:0 0 1rem;}
+.en-contexto{font:inherit;letter-spacing:inherit;color:var(--lamp);background:none;border:0;padding:.35rem 0;cursor:pointer;
+  border-bottom:1px dotted var(--lamp);}
+.en-contexto:hover{color:var(--ink);}
+.ix-cita{background:none;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);border-radius:0;padding:1.6rem 0 .6rem;}
+.ix-cita blockquote.cita{font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.28;border-left:0;padding:0;margin:0 0 1rem;}
+.ix-cita blockquote.cita::before{content:"«";color:var(--lamp);}
+.ix-cita blockquote.cita::after{content:"»";color:var(--lamp);}
+/* línea de tiempo */
+.linea{list-style:none;margin:.4rem 0 .2rem;padding:0 0 0 1.15rem;border-left:1px solid var(--rule);}
+.linea li{position:relative;margin:0 0 1.25rem;padding-left:.55rem;}
+.linea li:last-child{margin-bottom:.2rem;}
+.linea li::before{content:"";position:absolute;left:-1.15rem;top:.42rem;width:.6rem;height:.6rem;border-radius:50%;
+  background:var(--lamp);transform:translateX(-50%);box-shadow:0 0 0 3px var(--surface);}
+.linea .cuando{display:block;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lamp);}
+.linea .quien{display:block;font-family:"Fraunces",Georgia,serif;font-size:1.08rem;line-height:1.3;margin:.1rem 0 .15rem;}
+.linea .que{display:block;font-size:.97rem;line-height:1.5;color:var(--ink-soft);}
+/* duelo */
+.lados{display:grid;gap:.8rem;margin:0 0 1.1rem;}
+.lado{background:var(--ground);border:1px solid var(--rule);border-radius:2px;padding:1rem 1rem .4rem;}
+.lado-t{font-family:"Fraunces",Georgia,serif;font-size:1.18rem;margin:0 0 .15rem;}
+.lado .quien{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.06em;color:var(--ink-soft);margin:0 0 .8rem;}
+.lado p{font-size:1rem;line-height:1.55;margin:0 0 .8rem;}
+.lado blockquote.cita{font-size:1.02rem;}
+.vs{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--lamp);text-align:center;}
+.veredicto{margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--rule);}
+.ops.voto{margin:0 0 .2rem;}
+/* deslizador con datos */
+.ix-desliz input[type=range]{width:100%;margin:.2rem 0 .1rem;accent-color:var(--lamp);min-height:2.75rem;cursor:pointer;}
+.marcas{display:grid;gap:.25rem;margin:0 0 1.1rem;}
+.marcas button{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);background:none;border:0;border-top:2px solid var(--rule);padding:.5rem .1rem;min-height:2.6rem;
+  cursor:pointer;text-align:center;line-height:1.3;}
+.marcas button[aria-current="true"]{color:var(--ink);border-top-color:var(--lamp);}
+.marcas button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.paso[hidden]{display:none;}
+.paso-t{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;margin:0 0 .15rem;}
+.paso-u{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.07em;color:var(--ink-soft);margin:0 0 .9rem;}
+.barras{display:grid;gap:.3rem;margin:0 0 1rem;}
+.fila{display:grid;grid-template-columns:minmax(6.4rem,9.5rem) 1fr 4.4rem;align-items:center;gap:.6rem;min-height:1.95rem;}
+.fila .nom{font-size:.92rem;line-height:1.15;color:var(--ink-soft);}
+.fila .val{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--ink-soft);text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap;}
+.pista{position:relative;height:.72rem;}
+.pista .b{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--ink-soft);opacity:.42;min-width:2px;}
+.pista .rg{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--ink);}
+.pista .rg::before,.pista .rg::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--ink);}
+.pista .rg::before{left:0;} .pista .rg::after{right:0;}
+.fila.yo .b{background:var(--lamp);opacity:1;}
+.fila.yo .nom,.fila.yo .val{color:var(--ink);font-weight:600;}
+.fila.anom .b{background:var(--ink);opacity:.85;}
+.fila.anom .nom{color:var(--ink);}
+.fila .etq{font-family:"IBM Plex Mono",monospace;font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);display:block;margin-top:.1rem;font-weight:400;}
+.paso-res{font-size:.98rem;margin:0 0 .9rem;}
+.paso-nota{font-family:"IBM Plex Mono",monospace;font-size:.64rem;color:var(--ink-soft);margin:-.4rem 0 1rem;}
+/* glosario emergente */
+.gl{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;
+  border-bottom:1px dotted var(--lamp);text-align:inherit;line-height:inherit;}
+.gl:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.gl-pop{position:fixed;z-index:70;max-width:min(23rem,calc(100vw - 1.5rem));background:var(--surface);color:var(--ink);
+  border:1px solid var(--rule);border-left:2px solid var(--lamp);border-radius:2px;padding:.9rem 1rem .85rem;
+  box-shadow:0 10px 34px rgba(0,0,0,.22);font-size:.98rem;line-height:1.5;}
+.gl-pop[hidden]{display:none;}
+.gl-pop b{display:block;font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);font-weight:500;margin:0 0 .4rem;}
+/* «leer en contexto» y figuras ampliables */
+.resalta{background:var(--lamp-glow);box-shadow:0 0 0 .45rem var(--lamp-glow);border-radius:2px;transition:background .8s,box-shadow .8s;}
+.texto figure.fig img{cursor:zoom-in;}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(8,10,14,.9);display:flex;align-items:center;justify-content:center;padding:1rem;cursor:zoom-out;}
+.zoom img{max-width:100%;max-height:100%;border-radius:2px;}
+/* sin JavaScript: todas las pantallas una tras otra */
+html:not(.js) .pantalla+.pantalla{margin-top:5rem;padding-top:3rem;border-top:1px solid var(--rule);}
+html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:none;}
+.pantalla:focus{outline:none;}
+
+@media (max-width:640px){
+  .borrador .aviso-borrador{margin-top:4.2rem;font-size:.7rem;}
+  .idea{font-size:1.3rem;}
+  .ix{padding:1.15rem 1rem 1rem;margin:2rem -.3rem;}
+  .ix-cita{margin:2rem 0;padding:1.4rem 0 .5rem;}
+  .fila{grid-template-columns:6.2rem 1fr 3.9rem;gap:.45rem;}
+  .fila .nom{font-size:.86rem;}
+  .marcas button{font-size:.54rem;letter-spacing:.05em;}
+  .tema-nav{margin-bottom:2rem;}
+  details.original>summary .pal{display:none;}
+  .tema-nav{flex-wrap:nowrap;}
+  .recorriendo .tema-nav .en-rec{display:block;}
+  .tema-nav .en-rec::before{content:none;}
+}
+@media (min-width:700px){
+  .temas{grid-template-columns:1fr 1fr;}
+  .lados{grid-template-columns:1fr auto 1fr;align-items:stretch;}
+  .vs{align-self:center;}
+  .tema-pie{grid-template-columns:1fr 1fr;}
+  .tema-pie a.sig-rec{grid-column:1 / -1;}
+}
+@media (min-width:1024px){
+  .pantalla.tema{padding-top:7rem;}
+  .borrador .aviso-borrador{margin-top:6rem;}
+  .idea{font-size:1.62rem;}
+  .tema-btn .nm{font-size:1.22rem;}
+  .tema-btn .ds{font-size:1.02rem;}
+  .ix{padding:1.7rem 1.8rem 1.5rem;}
+  .ix-preg{font-size:1.4rem;}
+  .op{font-size:1.1rem;}
+  .fila{grid-template-columns:10rem 1fr 5rem;min-height:2.2rem;}
+  .fila .nom{font-size:1rem;}
+  .fila .val{font-size:.78rem;}
+  .lado p{font-size:1.1rem;}
+  .linea .que{font-size:1.05rem;}
+  .gl-pop{font-size:1.05rem;}
+}
 </style>
 
 <div id="bar"></div>
 <div class="topbar"><a href="../">Archivo</a><a href="../aplicaciones/">Aplicaciones</a><button id="toggle" type="button" aria-label="Cambiar tema">Tema</button></div>
-<nav id="rail" aria-label="Partes">
-  <ul>
-      <li><a href="#introduccion" data-target="introduccion"><span class="num">—</span><span class="lbl">Resumen</span></a></li>
-      <li><a href="#capitulo-i-la-pregunta" data-target="capitulo-i-la-pregunta"><span class="num">I</span><span class="lbl">La pregunta</span></a></li>
-      <li><a href="#capitulo-ii-los-datos" data-target="capitulo-ii-los-datos"><span class="num">II</span><span class="lbl">Los datos</span></a></li>
-      <li><a href="#capitulo-iii-la-primera-mirada" data-target="capitulo-iii-la-primera-mirada"><span class="num">III</span><span class="lbl">La primera mirada</span></a></li>
-      <li><a href="#capitulo-iv-la-regresion-paso-por-paso" data-target="capitulo-iv-la-regresion-paso-por-paso"><span class="num">IV</span><span class="lbl">La regresión, paso por…</span></a></li>
-      <li><a href="#capitulo-v-el-enemigo-oculto-el-tamano" data-target="capitulo-v-el-enemigo-oculto-el-tamano"><span class="num">V</span><span class="lbl">El enemigo oculto</span></a></li>
-      <li><a href="#capitulo-vi-el-arbol" data-target="capitulo-vi-el-arbol"><span class="num">VI</span><span class="lbl">El árbol</span></a></li>
-      <li><a href="#capitulo-vii-los-que-rompen-la-regla" data-target="capitulo-vii-los-que-rompen-la-regla"><span class="num">VII</span><span class="lbl">Los que rompen la regla</span></a></li>
-      <li><a href="#capitulo-viii-cuanto-pesa-cada-cosa" data-target="capitulo-viii-cuanto-pesa-cada-cosa"><span class="num">VIII</span><span class="lbl">Cuánto pesa cada cosa</span></a></li>
-      <li><a href="#capitulo-ix-conclusiones" data-target="capitulo-ix-conclusiones"><span class="num">IX</span><span class="lbl">Conclusiones</span></a></li>
-  </ul>
-</nav>
 
-<main class="wrap">
-<header class="cover" id="portada">
-  <div class="lamp" aria-hidden="true"></div>
-  <p class="eyebrow">Ensayo · Biología y estadística</p>
-  <h1>¿Vive más quien tarda más en nacer?</h1>
-  <p class="subtitle">Gestación y longevidad en 877 mamíferos: un análisis estadístico</p>
-  <p class="byline">Alejandro Vázquez · octubre de 2026</p>
-  <p class="stats"><span>8,100 palabras</span><span>~40 min de lectura</span><span>7 figuras · 10 tablas · cuaderno</span></p>
-  <p class="catline"><a class="cat c-sci" href="../aplicaciones/#sci/Mundo%20animal"><i></i><b>Ciencia</b>· Mundo animal</a></p>
-  <div class="cartucho">
-    <p class="lead">El recorrido</p>
-    <div class="st-grid">
-      <a class="st" href="#capitulo-iv-la-regresion-paso-por-paso"><span class="rn">IV</span><span><span class="nm">La regresión, paso por paso</span><span class="ds">Una recta, luego logaritmos: duplicar la gestación multiplica la vida por 1.5.</span></span></a>
-      <a class="st" href="#capitulo-vi-el-arbol"><span class="rn">VI</span><span><span class="nm">El árbol</span><span class="ds">En primates la regla casi se cumple uno a uno. En murciélagos no existe.</span></span></a>
-      <a class="st" href="#capitulo-ix-conclusiones"><span class="rn">IX</span><span><span class="nm">El tempo</span><span class="ds">Lo que tarda en hacerse no dura porque tardó: tarda y dura por la misma razón.</span></span></a>
-    </div>
-  </div>
-</header>
-<section class="part" id="introduccion">
-<div class="abstract"><h3 id="resumen">Resumen</h3>
+<main class="wrap" id="app">
+<section class="pantalla" id="p-inicio" data-ruta="inicio">
+  <header class="cover" id="portada">
+    <div class="lamp" aria-hidden="true"></div>
+    <p class="eyebrow">Ensayo · Biología y estadística</p>
+    <h1 data-original="0.0">¿Vive más quien tarda más en nacer?</h1>
+    <p class="subtitle" data-original="0.1">Gestación y longevidad en 877 mamíferos: un análisis estadístico</p><div class="cab-extra" data-original="0.2"><p><em>Alejandro Vázquez — octubre de 2026</em></p></div>
+    
+    <p class="stats"><span>8,100 palabras</span><span>7 temas</span><span>~40 min de lectura íntegra</span></p>
+    <p class="catline"><a class="cat c-sci" href="../aplicaciones/#sci/Mundo%20animal"><i></i><b>Ciencia</b>· Mundo animal</a></p>
+  </header>
+  <div class="pregunta"><p class="k">La pregunta</p><blockquote>Si una gestación más larga acompaña a una vida más larga, ¿es porque la produce?</blockquote>
+    <p class="fuente"></p></div>
+  <p class="k">En 30 segundos</p>
+  <div class="treinta"><p>Un elefante pasa veintidós meses en el vientre y llega a los sesenta y cinco años; un ratón nace a los diecinueve días y no pasa de cuatro. La intuición dice que lo que tarda en hacerse, dura. Con 877 mamíferos, el ensayo confirma el patrón: la gestación sola explica el 57% de las diferencias de longevidad.</p><p>Después interroga a esa cifra hasta encogerla. Con el tamaño, la camada, la madurez y el linaje, el «efecto» de la gestación pasa de 0.59 a 0.08. No es una causa: es un síntoma del <em>tempo</em> de cada especie.</p></div>
+  <details class="original" id="resumen"><summary><span class="fl" aria-hidden="true">▸</span><span><span data-original="1.0">Resumen</span> del autor</span><span class="min">2 min</span></summary><div class="texto" data-original="1.1">
 <p class="nota-final"><em>Este ensayo pone a prueba una intuición vieja: que los mamíferos que tardan más en gestarse viven más. Lo hace con 877 especies de la base AnAge y un cuaderno de Python que cualquiera puede volver a correr.</em></p>
 <p>La pregunta de investigación: ¿hay una correlación entre la duración de la gestación y la longevidad máxima de una especie? Y, si la hay, ¿significa que una gestación más larga <em>lleva</em> a una vida más larga?</p>
 <p>La respuesta corta es que sí a lo primero y no a lo segundo. La correlación existe y es fuerte: r = 0.75 en escala logarítmica, y la gestación sola explica el 57% de las diferencias de longevidad entre especies. Cada vez que la gestación se duplica, la longevidad esperada se multiplica por 1.5. Pero esa cifra no sobrevive a las preguntas que hay que hacerle. Al tomar en cuenta el tamaño corporal, el «efecto» de la gestación cae de 0.59 a 0.38; al añadir el tamaño de camada, a 0.24; con la madurez sexual, a 0.16; y si además se compara solo dentro de cada orden de mamíferos, a 0.10. Si al modelo con masa y camada se le dice nada más si la especie es murciélago o primate, la gestación queda en 0.08. Sigue siendo distinta de cero, pero ya no es lo que parecía.</p>
@@ -338,37 +580,73 @@ main p a:hover,main li a:hover,.recuadro a:hover,figcaption a:hover{border-color
 <p>La conclusión: la gestación no es una causa de la longevidad sino uno de los síntomas de algo más hondo, el <em>tempo</em> de una especie. Gestación, madurez y vida son manecillas del mismo reloj, y el reloj lo marcan el tamaño, el linaje y la forma de vida.</p>
 <aside class="recuadro"><p><em>Una correlación de 0.75 puede ser una verdad y, a la vez, una pista falsa. Ambas cosas se descubren con la misma herramienta: preguntándole a los datos una vez más.</em></p></aside>
 <aside class="recuadro"><span class="marca">Sobre el cuaderno</span><p>Cada número de este ensayo sale del <a href="cuaderno.html">cuaderno de Python</a> que lo acompaña. Las referencias del tipo <em>(cuaderno, §6.3)</em> son enlaces a la sección exacta donde se calcula cada cifra. El cuaderno parte del archivo crudo de AnAge, no tiene pasos manuales y se puede <a href="Limpieza_y_scatter_longevidad_gestacion3.ipynb">descargar</a> para correrlo: quien lo haga obtiene los mismos resultados.</p></aside>
-
+</div></details>
+  <h2 class="k" id="temas">Elige por dónde entrar</h2>
+  <p class="progreso" hidden><span class="cuantos"></span><button type="button" class="reiniciar">Empezar de cero</button></p>
+  <ol class="temas"><li><a class="tema-btn" href="#intuicion" data-tema="intuicion"><span class="rn">I–<wbr>II</span><span class="nm">La intuición y los datos</span><span class="ds">Lo que tarda en hacerse, dura. ¿Es cierto? 877 mamíferos para averiguarlo.</span><span class="meta"><span>4 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#forma" data-tema="forma"><span class="rn">III–<wbr>IV</span><span class="nm">La forma de la relación</span><span class="ds">La nube sube. Duplicar la gestación multiplica la vida por 1.5.</span><span class="meta"><span>8 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#tamano" data-tema="tamano"><span class="rn">V</span><span class="nm">El enemigo oculto</span><span class="ds">¿Y si gestación y vida solo reflejaran el tamaño del animal?</span><span class="meta"><span>5 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#arbol" data-tema="arbol"><span class="rn">VI</span><span class="nm">El árbol</span><span class="ds">En primates la regla casi se cumple uno a uno; en murciélagos, no existe.</span><span class="meta"><span>4 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#excepciones" data-tema="excepciones"><span class="rn">VII</span><span class="nm">Los que rompen la regla</span><span class="ds">Equidnas, ballenas, murciélagos y nosotros: lo que el modelo no explica.</span><span class="meta"><span>6 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#peso" data-tema="peso"><span class="rn">VIII</span><span class="nm">Cuánto pesa cada cosa</span><span class="ds">La madurez sexual le gana a la gestación. Pero predecir no es explicar.</span><span class="meta"><span>4 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#tempo" data-tema="tempo"><span class="rn">IX</span><span class="nm">El tempo</span><span class="ds">La gestación no causa la vida larga: las dos marcan el mismo reloj.</span><span class="meta"><span>4 min</span><span class="ok"><i></i>visto</span></span></a></li></ol>
+  <div class="acciones">
+    <a class="btn principal" href="#recorrido">Recorrido sugerido <small>4 temas · ~21 min</small> →</a>
+    <a class="btn" href="texto/">Leer de corrido</a>
+    <a class="btn" href="#referencias">Nota de método</a>
+  </div>
+  <footer class="end"><span>Alejandro Vázquez · 2026</span><a href="texto/">El ensayo de corrido</a></footer>
 </section>
-<section class="part" id="capitulo-i-la-pregunta"><h2 class="part-title">Capítulo I. La pregunta</h2>
+<section class="pantalla tema" id="p-intuicion" data-ruta="intuicion" data-titulo="La intuición y los datos">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">1 de 7<span class="en-rec"></span></span><a class="ant" href="#inicio" aria-disabled="true" aria-label="No hay tema anterior">←</a><a class="sig" href="#forma" aria-label="Tema siguiente: La forma de la relación">→</a></nav>
+  <p class="eyebrow">Temas I–II · 4 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="2.0">Capítulo I. La pregunta</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">La idea de que lo lento dura suena a moral de la paciencia, y justo por eso merece desconfianza y datos.</p>
+    <ul class="puntos"><li>Un elefante gesta veintidós meses y llega a los sesenta y cinco años; un ratón nace a los diecinueve días y no pasa de cuatro. Parece que la naturaleza cobra la vida en el mismo plazo en que la entrega.</li><li>Cinco preguntas ordenan el análisis: si hay correlación, qué forma tiene, si sobrevive a los controles, si es universal y quién rompe la regla.</li><li>Los datos vienen de <button type="button" class="gl" aria-expanded="false" data-termino="AnAge" data-def="La base de datos de envejecimiento y longevidad animal del Human Ageing Genomic Resources (HAGR): 4,645 especies de vertebrados, cada una con su longevidad máxima registrada.">AnAge</button>. De sus 4,645 especies de vertebrados quedan 1,349 mamíferos (en aves, reptiles y peces la gestación se mezcla con la incubación) y, de ellos, 877 con gestación y longevidad.</li><li>Tres advertencias: la longevidad es un récord, no un promedio (los 122.5 años del humano son los de Jeanne Calment); 802 de los 877 récords vienen de cautiverio; y las especies no son independientes.</li></ul>
+  </div>
+  <div class="ix ix-opina" data-ix="opina" id="ix-intuicion-1"><p class="k">¿Tú qué piensas?</p><p class="ix-preg">Antes de ver los datos: ¿por qué un elefante, que gesta veintidós meses, vive tanto más que un ratón?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Porque una gestación larga prepara una vida larga<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Porque es más grande: el tamaño explica las dos cosas<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">Por otra cosa, que mueve a las dos a la vez<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden><p>Es la versión causal de la intuición, la que el ensayo pone a prueba. Y trae algo escondido:</p><blockquote class="cita">Tiene también algo de teleológico: como si la gestación larga existiera <em>para</em> una vida larga, como si el comienzo supiera del final.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Tiene también algo de teleológico: como si la gestación larga existiera para una vida larga, como si el comienzo supiera del final.">Leer en contexto ↓</button></p></div><div class="r" data-i="1" hidden><p>Es la sospecha de la variable omitida, y el capítulo V la toma en serio. Explica mucho, pero no todo.</p><blockquote class="cita">La masa sola explica el 53% de las diferencias de longevidad, casi tanto como la gestación, y el 47% de las diferencias de gestación.</blockquote><p class="cita-pie"><span>— del ensayo</span></p></div><div class="r" data-i="2" hidden><p>Ahí llega el ensayo, nueve capítulos después. Falta saber qué es esa otra cosa.</p><blockquote class="cita">Tarda y dura por la misma razón.</blockquote><p class="cita-pie"><span>— del ensayo</span></p></div><blockquote class="cita">La intuición tiene algo de moral, y conviene desconfiar de ella por eso.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="La intuición tiene algo de moral, y conviene desconfiar de ella por eso.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-intuicion">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">4 min<span class="pal"> · 758 palabras</span></span></summary>
+    <div class="texto" data-original="2.1">
 <p>Hay una intuición que casi todo el mundo comparte sin haberla formulado: lo que tarda en hacerse, dura. El roble crece despacio y vive siglos; el hongo brota en una noche y se pudre en una semana. Un elefante pasa veintidós meses en el vientre de su madre y llega a los sesenta y cinco años; un ratón nace a los diecinueve días y no pasa de cuatro. Pareciera que la naturaleza le cobra a cada especie su vida en el mismo plazo en que se la entregó.</p>
 <p>La intuición tiene algo de moral, y conviene desconfiar de ella por eso. Suena a que la paciencia se premia y la prisa se castiga, a que la vida es una inversión cuyo rendimiento depende del capital inicial. Tiene también algo de teleológico: como si la gestación larga existiera <em>para</em> una vida larga, como si el comienzo supiera del final.</p>
 <p>La pregunta que este ensayo se hace es más modesta y más dura. No pregunta si la intuición es bonita sino si es cierta, y en qué sentido:</p>
 <p>1. <strong>¿Existe una correlación</strong> entre la gestación y la longevidad entre especies de mamíferos? 2. <strong>¿Qué forma tiene?</strong> ¿Cada día de gestación «compra» la misma cantidad de vida, o la relación se curva? 3. <strong>¿Sobrevive a los controles?</strong> ¿La gestación dice algo propio sobre la longevidad, o es la sombra de otra variable, sobre todo del tamaño corporal? 4. <strong>¿Es universal?</strong> ¿La relación se cumple igual en todas las ramas del árbol de los mamíferos? 5. <strong>¿Quiénes rompen la regla, y por qué?</strong></p>
 <p>Cada pregunta corresponde a un paso del análisis, y cada paso se hace en público: con el código, los resultados completos y la interpretación. La meta no es solo responder sino mostrar <em>cómo</em> una cifra va cambiando de significado a medida que se la interroga. Esa es, en el fondo, la lección de método del ensayo.</p>
-</section>
-<section class="part" id="capitulo-ii-los-datos"><h2 class="part-title">Capítulo II. Los datos</h2>
-</div>
-<h3 id="la-fuente">La fuente</h3>
+</div><h3 class="sub-tramo" id="capitulo-ii-los-datos" data-original="3.0">Capítulo II. Los datos</h3><h3 class="sub-tramo" id="la-fuente" data-original="4.0">La fuente</h3><div class="texto" data-original="4.1">
 <p>Los datos vienen de <strong>AnAge</strong>, la base de datos de envejecimiento y longevidad animal del Human Ageing Genomic Resources (HAGR), mantenida por João Pedro de Magalhães y su grupo (de Magalhães &amp; Costa, 2009; Tacutu et al., 2018). Es la referencia estándar en biología comparada del envejecimiento: 4,645 especies de vertebrados, cada una con su longevidad máxima registrada y, cuando existen, otros rasgos de su ciclo de vida: gestación, masa adulta, tamaño de camada, edad de madurez sexual, metabolismo.</p>
-<h3 id="la-limpieza-paso-por-paso-cuaderno-3cuadernohtmls3">La limpieza, paso por paso <em>(<a href="cuaderno.html#s3">cuaderno, §3</a>)</em></h3>
+</div><h3 class="sub-tramo" id="la-limpieza-paso-por-paso-cuaderno-3cuadernohtmls3" data-original="5.0">La limpieza, paso por paso <em>(<a href="cuaderno.html#s3">cuaderno, §3</a>)</em></h3><div class="texto" data-original="5.1">
 <p>1. <strong>Solo mamíferos.</strong> De las 4,645 especies, 1,349 son mamíferos. Se descartan aves, reptiles y peces porque en ellos el campo «Gestation/Incubation» mezcla gestación con incubación, y comparar las dos sería comparar cosas distintas. 2. <strong>Columnas de interés</strong>, renombradas al español: gestación (días), longevidad máxima (años), masa adulta (g), destete (días), tamaño de camada, madurez sexual de la hembra (días), partos por año, origen del ejemplar y tamaño de muestra. 3. <strong>Conversión a número.</strong> Los vacíos quedan marcados como faltantes. La gestación falta en el 18% de los mamíferos y la longevidad en el 24%. 4. <strong>Descarte de filas sin las dos variables clave.</strong> De 1,349 especies quedan <strong>877</strong>. 5. <strong>Valores imposibles y duplicados.</strong> No hubo valores cero o negativos ni nombres científicos repetidos. El conjunto final es de 877 especies.</p>
 <p>La Tabla 1 resume lo que queda.</p>
 <div class="tabla"><div class="tabla-scroll"><table><thead><tr><th>Variable</th><th>Especies con dato</th><th>Mediana</th><th>Rango</th></tr></thead><tbody><tr><td>Gestación (días)</td><td>877</td><td>85</td><td>10 – 670</td></tr><tr><td>Longevidad máxima (años)</td><td>877</td><td>17.9</td><td>2.1 – 211</td></tr><tr><td>Masa adulta (g)</td><td>876</td><td>2,965</td><td>2.1 – 136,000,000</td></tr><tr><td>Tamaño de camada</td><td>853</td><td>1.6</td><td>1 – 18</td></tr><tr><td>Madurez sexual (días)</td><td>785</td><td>450</td><td>24 – 8,212</td></tr><tr><td>Destete (días)</td><td>592</td><td>86.5</td><td>13 – 1,111</td></tr></tbody></table></div><figcaption><span class="n">Tabla 1.</span> <em>Las 877 especies del análisis. La masa abarca ocho órdenes de magnitud, de una musaraña de 2 gramos a la ballena azul. Cuaderno §3.6.</em></figcaption></div>
-<h3 id="tres-advertencias-antes-de-empezar">Tres advertencias antes de empezar</h3>
+</div><h3 class="sub-tramo" id="tres-advertencias-antes-de-empezar" data-original="6.0">Tres advertencias antes de empezar</h3><div class="texto" data-original="6.1">
 <p class="nota-final"><strong>La longevidad es un récord, no un promedio.</strong> AnAge registra la edad máxima documentada de cada especie: los 122.5 años del humano son los de Jeanne Calment, no la esperanza de vida de nadie. Un récord depende de cuántos ejemplares se han observado, así que las especies bien estudiadas tienden a tener récords más altos.</p>
 <p><strong>Casi todo viene de cautiverio.</strong> De las 877 especies, 802 tienen su récord de ejemplares en cautiverio, 70 de silvestres y 5 de origen desconocido. Se vuelve sobre esto en el capítulo VII.</p>
 <p class="nota-final"><strong>Las especies no son independientes.</strong> Un ratón y una rata no son dos experimentos separados de la naturaleza: comparten un ancestro reciente y heredaron de él buena parte de lo que son. Este es el problema más serio de comparar especies (Felsenstein, 1985), y tiene su propio capítulo, el VI.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#forma"><span>Tema siguiente →</span><b>La forma de la relación</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
 </section>
-<section class="part" id="capitulo-iii-la-primera-mirada"><h2 class="part-title">Capítulo III. La primera mirada</h2>
+<section class="pantalla tema" id="p-forma" data-ruta="forma" data-titulo="La forma de la relación">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">2 de 7<span class="en-rec"></span></span><a class="ant" href="#intuicion" aria-label="Tema anterior: La intuición y los datos">←</a><a class="sig" href="#tamano" aria-label="Tema siguiente: El enemigo oculto">→</a></nav>
+  <p class="eyebrow">Temas III–IV · 8 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="7.0">Capítulo III. La primera mirada</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">La correlación es real y fuerte, pero no es una recta: la vida crece menos que proporcionalmente con la gestación.</p>
+    <ul class="puntos"><li>La primera mirada da una correlación de 0.68, y de rangos, 0.75; que la segunda sea mayor ya avisa que la relación no es recta. La vaca y el humano gestan unos 280 días: una vive veinte años, el otro ciento veintidós.</li><li>La recta da 0.104 años de vida por día de gestación y un <button type="button" class="gl" aria-expanded="false" data-termino="R²" data-def="Un número entre 0 y 1 que dice qué tanto de las diferencias entre especies explica la línea. 0.46 quiere decir el 46%; el resto depende de otras cosas.">R²</button> de 0.46, pero pasa por encima de las especies chicas y a la derecha se abre en abanico.</li><li>Con logaritmos aparece una <button type="button" class="gl" aria-expanded="false" data-termino="ley de potencia" data-def="Relación en la que una variable crece como otra elevada a un exponente (L = a · G^b). En escala logarítmica, la curva se vuelve recta.">ley de potencia</button>. Su exponente, 0.59, es una <button type="button" class="gl" aria-expanded="false" data-termino="elasticidad" data-def="Cuánto cambia la longevidad, en porcentaje, cuando la gestación cambia 1%. Es la misma idea con la que un economista mide cuánto cae la demanda cuando sube un precio.">elasticidad</button>: si la gestación se duplica, la longevidad esperada se multiplica por 1.5. El error típico es un factor de ×1.63: la gestación orienta, pero no adivina.</li><li>La comparación con sentido no es 0.25, que es un exponente de la masa, sino 1: ¿corren los dos relojes al mismo paso? No. Corregida la <button type="button" class="gl" aria-expanded="false" data-termino="atenuación" data-def="Cuando la variable de la derecha también se mide con ruido, la pendiente sale más plana de lo que es en realidad. El eje mayor reducido trata a las dos variables por igual.">atenuación</button>, el exponente ronda 0.8: cerca, pero por debajo.</li><li>Por eso las especies de gestación larga caben menos veces en su propia vida: la mediana es de unas 71 gestaciones por vida, y el humano, con 160, queda muy por encima.</li></ul>
+  </div>
+  <div class="ix ix-figura texto" id="ix-forma-1"><p class="k">Figura</p><figure class="fig"><img src="figuras/fig02.png" alt="Longevidad contra gestación en 877 mamíferos, en escala lineal (R² = 0.46) y en escala log-log (R² = 0.57)" loading="lazy"><figcaption>La misma nube en dos escalas. En la lineal, la recta pasa por encima de las especies chicas y la nube se abre en abanico; en la log-log, la relación se endereza. Es la Figura 2 del ensayo; la Figura 1, interactiva, especie por especie, está en el tramo íntegro.</figcaption></figure></div>
+  <details class="original" id="texto-forma">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">8 min<span class="pal"> · 1,662 palabras</span></span></summary>
+    <div class="texto" data-original="7.1">
 <p>La Figura 1 es la gráfica de partida del proyecto: cada punto es una especie. Es interactiva: al pasar el cursor sobre un punto, o tocarlo en el teléfono, aparece qué animal es, cuánto gesta, cuánto vive y cuánto <em>debería</em> vivir según su gestación. El botón de arriba cambia entre escala logarítmica y lineal.</p>
 <figure class="fig interactiva"><iframe src="dispersion.html" title="Dispersión interactiva de longevidad contra gestación en 877 mamíferos" loading="lazy"></iframe><figcaption><span class="n">Figura 1.</span> <em>Longevidad máxima contra gestación en 877 mamíferos. La línea es el ajuste log-log del capítulo IV; la franja, un error típico hacia cada lado. Los círculos huecos son marsupiales y monotremas, que importarán en el capítulo VI. <a href="dispersion.html">Abrir en pantalla completa</a>.</em></figcaption></figure>
 <p>Lo primero que salta a la vista es que la intuición no era falsa: la nube sube. Lo segundo es cuánto se dispersa alrededor de la tendencia. A gestación casi idéntica, unos sesenta días, conviven el murciélago café, que pesa diez gramos y vive treinta y cuatro años, la rata topo desnuda, que vive treinta y uno, y docenas de especies que no llegan a diez. La vaca y el humano gestan casi lo mismo, unos 280 días. Una vive veinte años y el otro, ciento veintidós.</p>
 <p>Una sola cifra resume la relación: la correlación entre gestación y longevidad es <strong>0.68</strong>. La correlación de rangos, que solo pregunta si al ordenar las especies por gestación quedan también ordenadas por longevidad, sin exigir que la relación sea una recta, es <strong>0.75</strong>. Que la segunda sea mayor es la primera pista de que la relación no es una recta. Ya hay correlación. La pregunta siguiente es cuál es su forma.</p>
-</section>
-<section class="part" id="capitulo-iv-la-regresion-paso-por-paso"><h2 class="part-title">Capítulo IV. La regresión, paso por paso</h2>
+</div><h3 class="sub-tramo" id="capitulo-iv-la-regresion-paso-por-paso" data-original="8.0">Capítulo IV. La regresión, paso por paso</h3><div class="texto" data-original="8.1">
 <aside class="recuadro"><span class="marca">Qué es una regresión</span><p>Una regresión busca la línea que mejor pasa por la nube de puntos: la que deja, en conjunto, la menor distancia entre cada punto y la línea. Esa línea da dos cosas. Una <strong>pendiente</strong>, que dice cuánto cambia una variable cuando la otra cambia. Y un <strong>R²</strong>, entre 0 y 1, que dice qué tanto de las diferencias entre especies queda explicado por la línea: 0.46 quiere decir que la línea explica el 46% y que el 54% restante depende de otras cosas.</p></aside>
-<h3 id="paso-1-el-modelo-lineal-cuaderno-61cuadernohtmls6">Paso 1: el modelo lineal <em>(<a href="cuaderno.html#s6">cuaderno, §6.1</a>)</em></h3>
+</div><h3 class="sub-tramo" id="paso-1-el-modelo-lineal-cuaderno-61cuadernohtmls6" data-original="9.0">Paso 1: el modelo lineal <em>(<a href="cuaderno.html#s6">cuaderno, §6.1</a>)</em></h3><div class="texto" data-original="9.1">
 <p>El punto de partida es la regresión más simple posible, una recta:</p>
 <aside class="recuadro"><p><em>Longevidad = β₀ + β₁ · Gestación + error</em></p></aside>
 <p>β₀ es dónde empieza la recta (la longevidad que tendría una especie con cero días de gestación) y β₁ es su pendiente (cuántos años de vida se suman por cada día de gestación). El cálculo se hace con la librería `statsmodels` de Python, que además de la línea da todo lo necesario para saber qué tan confiable es.</p>
@@ -376,7 +654,7 @@ main p a:hover,main li a:hover,.recuadro a:hover,figcaption a:hover{border-color
 <aside class="recuadro"><span class="marca">Cómo leer la tabla</span><p>El <strong>error estándar</strong> dice qué tan precisa es la estimación: qué tanto cambiaría si se repitiera con otras especies. El <strong>t</strong> es el coeficiente dividido entre su error: cuántas veces cabe el error dentro del efecto. Un t mayor que 2 ya se considera claro; aquí es 27.5. El <strong>p</strong> es la probabilidad de encontrar un resultado así de fuerte si en realidad la gestación no tuviera nada que ver con la longevidad: con p &lt; 0.001, esa posibilidad se descarta. El <strong>intervalo de confianza (IC 95%)</strong> es el rango donde, razonablemente, está el valor verdadero.</p></aside>
 <p class="nota-final"><strong>Qué quiere decir:</strong> cada día adicional de gestación se asocia con 0.104 años más de longevidad máxima, unos 38 días. Diez días más de gestación, un año más de vida. La gestación explica el 46% de las diferencias de longevidad.</p>
 <p class="nota-final"><strong>Por qué no hay que quedarse aquí.</strong> El modelo trae señales de que está mal planteado. Los errores, es decir, las distancias entre cada especie y la recta, no se reparten de forma pareja: casi todas las especies quedan cerca y unas pocas quedan lejísimos, por arriba. Y la dispersión crece a medida que avanza la gestación (una prueba estadística, la de Breusch-Pagan, lo confirma). La gráfica lo hace evidente (Figura 2, panel A): la recta pasa por encima de las especies chicas, con un punto de partida de ocho años que ningún ratón alcanza, y a la derecha la nube se abre en abanico. El modelo lineal no miente, pero contesta una pregunta que los datos no plantean.</p>
-<h3 id="paso-2-los-logaritmos-cuaderno-63cuadernohtmls6-3">Paso 2: los logaritmos <em>(<a href="cuaderno.html#s6-3">cuaderno, §6.3</a>)</em></h3>
+</div><h3 class="sub-tramo" id="paso-2-los-logaritmos-cuaderno-63cuadernohtmls6-3" data-original="10.0">Paso 2: los logaritmos <em>(<a href="cuaderno.html#s6-3">cuaderno, §6.3</a>)</em></h3><div class="texto" data-original="10.1">
 <p>Cuando las variables abarcan varios órdenes de magnitud, como aquí, donde la gestación va de 10 a 670 días y la masa de 2 gramos a 136 toneladas, la naturaleza no suele sumar: multiplica. Pasar de 10 a 20 días de gestación no se parece a pasar de 300 a 310; se parece a pasar de 300 a 600. Es la tradición de la alometría, que desde Kleiber (1932) estudia cómo cambian los rasgos de los organismos con su tamaño (Calder, 1984). La relación que se busca es una <strong>ley de potencia</strong>:</p>
 <aside class="recuadro"><p><em>L = a · G^b</em></p></aside>
 <p>Los logaritmos convierten multiplicaciones en sumas, y con ellos la curva se vuelve recta:</p>
@@ -387,7 +665,7 @@ main p a:hover,main li a:hover,.recuadro a:hover,figcaption a:hover{border-color
 <p class="nota-final"><strong>Qué quiere decir.</strong> El ajuste mejora de un R² de 0.46 a uno de 0.57, sin añadir nada más que los logaritmos. El exponente <em>b</em> = 0.59 se lee así: <strong>si la gestación se duplica, la longevidad esperada se multiplica por 1.5.</strong> Una especie que gesta 200 días vive, en promedio, 50% más que una que gesta 100.</p>
 <p class="nota-final"><strong>Cuánto se equivoca.</strong> El error típico del modelo equivale a un factor de <strong>×1.63</strong>. Para dos de cada tres especies, la longevidad real cae entre 1.63 veces menos y 1.63 veces más de lo que predice su gestación. Es la franja de la Figura 1, y es ancha: la gestación orienta, pero no adivina.</p>
 <p class="nota-final"><strong>Las señales de alarma, otra vez.</strong> En escala logarítmica los errores ya se reparten de forma casi pareja, que es lo que el modelo necesita. Queda algo de abanico, porque las especies de gestación corta se dispersan más, así que el cuaderno recalcula los errores con un método que no supone dispersión pareja (los llamados errores robustos). El error estándar apenas cambia, de 0.017 a 0.019. Ninguna conclusión depende de ese detalle.</p>
-<h3 id="paso-3-contra-que-se-compara-cuaderno-12cuadernohtmls12">Paso 3: ¿contra qué se compara? <em>(<a href="cuaderno.html#s12">cuaderno, §12</a>)</em></h3>
+</div><h3 class="sub-tramo" id="paso-3-contra-que-se-compara-cuaderno-12cuadernohtmls12" data-original="11.0">Paso 3: ¿contra qué se compara? <em>(<a href="cuaderno.html#s12">cuaderno, §12</a>)</em></h3><div class="texto" data-original="11.1">
 <p>Una regresión no termina en el coeficiente: termina en la pregunta que se le hace. La más básica es si la gestación tiene algo que ver con la longevidad, es decir, si <em>b</em> podría ser cero. Con t ≈ 34, la respuesta es que no: <em>b</em> no es cero. Pero eso ya se veía en la gráfica. La pregunta interesante es contra qué valor <em>teórico</em> conviene comparar el 0.59.</p>
 <p>Aquí hay una corrección que hacerle a la primera versión del cuaderno, que lo comparaba contra 0.25. Ese número viene de una regla famosa de la biología: los tiempos de un organismo crecen con su masa elevada a la ¼ (West, Brown &amp; Enquist, 1997). Pero es un exponente de la <strong>masa</strong>. Si la gestación y la longevidad crecieran <em>ambas</em> con la masa elevada a ¼, entonces entre ellas serían <strong>proporcionales</strong>: el doble de una, el doble de la otra. El exponente que las une sería <strong>1</strong>. Ésa es la comparación con sentido: ¿corren los dos relojes al mismo paso?</p>
 <p><strong>No: <em>b</em> = 1 se descarta con t ≈ −24.</strong> La longevidad crece <em>menos</em> que proporcionalmente con la gestación.</p>
@@ -395,14 +673,32 @@ main p a:hover,main li a:hover,.recuadro a:hover,figcaption a:hover{border-color
 <p class="nota-final"><strong>La primera es estadística.</strong> La regresión común supone que la variable de la derecha (la gestación) se mide sin error y que todo el ruido está en la de la izquierda (la longevidad). Aquí no es así: la gestación de una especie también es un promedio imperfecto. Cuando las dos variables tienen ruido, la pendiente sale más plana de lo que es en realidad. Este efecto se llama atenuación. Hay un método que trata a las dos variables por igual, el eje mayor reducido (Warton et al., 2006), y da <strong>0.78</strong>.</p>
 <p class="nota-final"><strong>La segunda es biológica.</strong> La gestación crece con la masa elevada a 0.198 y la longevidad con la masa elevada a 0.163. Si las dos dependieran solo del tamaño, el exponente que las une sería 0.163/0.198 = <strong>0.82</strong>.</p>
 <p>Dos caminos distintos llegan casi al mismo número, alrededor de 0.8. Ésa es la mejor estimación de cómo se relacionan los dos relojes: <strong>cerca de ir al mismo paso, pero un poco por debajo.</strong> El 0.59 es la cifra correcta para <em>predecir</em> la longevidad a partir de la gestación, y una cifra demasiado baja para <em>describir</em> la relación entre las dos.</p>
-<h3 id="una-consecuencia-curiosa-cuantas-gestaciones-caben-en-una-vi">Una consecuencia curiosa: cuántas gestaciones caben en una vida <em>(<a href="cuaderno.html#s14">cuaderno, §14</a>)</em></h3>
+</div><h3 class="sub-tramo" id="una-consecuencia-curiosa-cuantas-gestaciones-caben-en-una-vi" data-original="12.0">Una consecuencia curiosa: cuántas gestaciones caben en una vida <em>(<a href="cuaderno.html#s14">cuaderno, §14</a>)</em></h3><div class="texto" data-original="12.1">
 <p>Si la vida crece menos que la gestación, las especies de gestación larga caben menos veces en su propia vida. Basta dividir una entre otra para comprobarlo: entre más larga la gestación, menos veces cabe en la vida (correlación de −0.62). La mediana de los mamíferos es de unas <strong>71 gestaciones por vida</strong>. El humano, con 160, está muy por encima, y eso adelanta lo que viene en el capítulo VII.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#tamano"><span>Tema siguiente →</span><b>El enemigo oculto</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
 </section>
-<section class="part" id="capitulo-v-el-enemigo-oculto-el-tamano"><h2 class="part-title">Capítulo V. El enemigo oculto: el tamaño</h2>
-<h3 id="la-sospecha">La sospecha</h3>
+<section class="pantalla tema" id="p-tamano" data-ruta="tamano" data-titulo="El enemigo oculto">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">3 de 7<span class="en-rec"></span></span><a class="ant" href="#forma" aria-label="Tema anterior: La forma de la relación">←</a><a class="sig" href="#arbol" aria-label="Tema siguiente: El árbol">→</a></nav>
+  <p class="eyebrow">Tema V · 5 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="13.0">Capítulo V. El enemigo oculto: el tamaño</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">La gestación sobrevive al tamaño, pero encogida: de 0.59 a 0.24, y luego a 0.16.</p>
+    <ul class="puntos"><li>La sospecha clásica de la <button type="button" class="gl" aria-expanded="false" data-termino="variable omitida" data-def="Una variable que no está en el modelo y empuja a la vez a las dos que se comparan. Puede fabricar parte o toda la correlación entre ellas.">variable omitida</button>: si el tamaño empuja a la vez la gestación y la vida, la correlación puede ser un espejismo, como el helado y los ahogados. La masa sola explica el 53% de la longevidad.</li><li>La regresión múltiple pregunta cuánto cambia la vida si cambia la gestación y el tamaño se queda igual. Para comparar modelos con justicia hay que usar las mismas especies en todos: aquí, 852.</li><li>Los <button type="button" class="gl" aria-expanded="false" data-termino="R²" data-def="Un número entre 0 y 1 que dice qué tanto de las diferencias entre especies explica la línea. 0.46 quiere decir el 46%; el resto depende de otras cosas.">R²</button> no se suman: gestación, masa y camada se solapan. Juntas llegan a 0.68, y con ellas el coeficiente de la gestación cae de 0.59 a 0.24, aunque con t = 9.4 sigue diciendo algo propio.</li><li>La camada habla sola: a igual gestación y tamaño, duplicar las crías por parto recorta un 17% la longevidad esperada. «Vivir rápido, morir joven» en un número.</li><li>Con la madurez sexual, que correlaciona 0.82 con la longevidad, el R² salta de 0.69 a 0.78 y la gestación baja a 0.16: las dos miden qué tan despacio se desarrolla un animal.</li></ul>
+  </div>
+  <div class="ix ix-pregunta" data-ix="pregunta" id="ix-tamano-1"><p class="k">Pregunta rápida</p><p class="ix-preg">Con el tamaño y la camada fijos, ¿qué le pasa al coeficiente de la gestación, que sola valía 0.59?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Desaparece: era puro tamaño<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Casi no cambia<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op correcta" data-i="2" aria-pressed="false">Cae a 0.24, pero no llega a cero<span class="marca-op tu">· tu respuesta</span><span class="marca-op bien">· la respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden></div><div class="r" data-i="1" hidden></div><div class="r" data-i="2" hidden></div><p>Cae a menos de la mitad y aun así su t es de 9.4: entre dos especies del mismo tamaño, la que gesta más sigue tendiendo a vivir más.</p><blockquote class="cita">Más de la mitad de lo que parecía «efecto de la gestación» era en realidad tamaño corporal y estrategia reproductiva: tener muchas crías baratas o pocas crías caras.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Más de la mitad de lo que parecía «efecto de la gestación» era en realidad tamaño corporal y estrategia reproductiva: tener muchas crías baratas o pocas crías caras.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-tamano">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">5 min<span class="pal"> · 950 palabras</span></span></summary>
+    <h3 class="sub-tramo" id="la-sospecha" data-original="14.0">La sospecha</h3><div class="texto" data-original="14.1">
 <p>Un elefante gesta mucho y vive mucho. También es enorme. Un ratón gesta poco y vive poco, y también es diminuto. ¿Y si la gestación no tuviera nada que ver, y las dos variables solo reflejaran el tamaño del animal? Es la sospecha clásica de la <strong>variable omitida</strong>: si el tamaño empuja a la vez la gestación y la longevidad, la correlación entre las dos puede ser, en parte o del todo, un espejismo. Como el helado y los ahogados: los dos suben en verano, y no porque el helado ahogue a nadie.</p>
 <p>La sospecha es razonable. La masa sola explica el 53% de las diferencias de longevidad, casi tanto como la gestación, y el 47% de las diferencias de gestación.</p>
-<h3 id="paso-4-la-regresion-multiple-cuaderno-7cuadernohtmls7">Paso 4: la regresión múltiple <em>(<a href="cuaderno.html#s7">cuaderno, §7</a>)</em></h3>
+</div><h3 class="sub-tramo" id="paso-4-la-regresion-multiple-cuaderno-7cuadernohtmls7" data-original="15.0">Paso 4: la regresión múltiple <em>(<a href="cuaderno.html#s7">cuaderno, §7</a>)</em></h3><div class="texto" data-original="15.1">
 <p>La regresión múltiple pone varias variables a competir a la vez. El coeficiente de cada una responde a una pregunta más fina: <strong>¿cuánto cambia la longevidad si cambia la gestación y el tamaño se queda igual?</strong> Es la manera estadística de comparar a dos especies del mismo tamaño que solo difieren en su gestación.</p>
 <p>Para comparar modelos de forma justa hay que usar <strong>las mismas especies</strong> en todos. Cada variable tiene huecos distintos, y un R² calculado con 877 especies no se puede comparar con otro calculado con 852. El cuaderno usa las 852 que tienen gestación, longevidad, masa y camada.</p>
 <div class="tabla"><div class="tabla-scroll"><table><thead><tr><th>Modelo (variable explicada: log longevidad)</th><th>Variables</th><th>R²</th><th>R² ajustada</th><th>AIC</th></tr></thead><tbody><tr><td>Gestación</td><td>1</td><td>0.568</td><td>0.568</td><td>−214.8</td></tr><tr><td>Masa</td><td>1</td><td>0.533</td><td>0.532</td><td>−147.6</td></tr><tr><td>Camada</td><td>1</td><td>0.432</td><td>0.431</td><td>19.2</td></tr><tr><td>Gestación + masa</td><td>2</td><td>0.652</td><td>0.651</td><td>−395.1</td></tr><tr><td>Gestación + masa + camada</td><td>3</td><td>0.684</td><td>0.683</td><td>−477.3</td></tr><tr><td>… + origen del ejemplar</td><td>5</td><td>0.690</td><td>0.688</td><td>−488.9</td></tr></tbody></table></div><figcaption><span class="n">Tabla 4.</span> <em>Comparación de modelos con las mismas 852 especies. Todas las variables numéricas en logaritmo. La R² ajustada y el AIC castigan las variables de más; en el AIC, más bajo es mejor. Cuaderno §7.</em></figcaption></div>
@@ -412,27 +708,45 @@ main p a:hover,main li a:hover,.recuadro a:hover,figcaption a:hover{border-color
 <p class="nota-final"><strong>Qué quiere decir.</strong> El coeficiente de la gestación <strong>cae de 0.59 a 0.24</strong> cuando el tamaño y la camada se mantienen fijos. Más de la mitad de lo que parecía «efecto de la gestación» era en realidad tamaño corporal y estrategia reproductiva: tener muchas crías baratas o pocas crías caras. Pero la gestación <strong>no desaparece</strong>: con t = 9.4 sigue diciendo algo que la masa y la camada no dicen. Entre dos especies del mismo tamaño, la que gesta más sigue tendiendo a vivir más.</p>
 <p>El signo de la camada es igual de elocuente. A igual gestación y tamaño, cada vez que se duplica el número de crías por parto, la longevidad esperada cae un 17%. Es el famoso «vivir rápido, morir joven» (Promislow &amp; Harvey, 1990) en un solo número.</p>
 <aside class="recuadro"><span class="marca">¿Se estorban las variables entre sí?</span><p>Cuando dos variables se parecen demasiado, la regresión no sabe a cuál darle el crédito, y los coeficientes se vuelven inestables. Eso se mide con el <strong>factor de inflación de la varianza (VIF)</strong>: arriba de 5 empieza a preocupar. Aquí los VIF son 2.8, 1.9 y 1.9. Las variables se parecen, pero no tanto como para confundir al modelo.</p></aside>
-<h3 id="paso-5-la-prueba-de-hipotesis-con-el-modelo-completo-cuadern">Paso 5: la prueba de hipótesis, con el modelo completo <em>(<a href="cuaderno.html#s8">cuaderno, §8</a>)</em></h3>
+</div><h3 class="sub-tramo" id="paso-5-la-prueba-de-hipotesis-con-el-modelo-completo-cuadern" data-original="16.0">Paso 5: la prueba de hipótesis, con el modelo completo <em>(<a href="cuaderno.html#s8">cuaderno, §8</a>)</em></h3><div class="texto" data-original="16.1">
 <p>La misma lógica de antes, ahora con el coeficiente de 0.239:</p>
 <ul><li><strong>t</strong> = 0.239 / 0.025 = 9.4. El efecto es nueve veces más grande que su margen de error.</li><li><strong>p</strong> ≈ 0. Si la gestación no tuviera relación propia con la longevidad, ver un resultado así sería prácticamente imposible. Conviene repetir lo que el p <em>no</em> es: no es la probabilidad de que la gestación no importe. Es qué tan raros serían estos datos <em>si</em> no importara.</li><li><strong>IC 95%</strong> = [0.189, 0.288]. El valor verdadero está, razonablemente, en ese rango. Un detalle revelador: este intervalo <em>contiene</em> 0.25, que en el modelo simple quedaba descartado. La misma variable lleva a conclusiones distintas según con qué se la compare, y por eso un coeficiente no se interpreta sin decir de qué modelo viene.</li></ul>
-<h3 id="paso-6-mas-variables-y-la-que-faltaba-cuaderno-7cuadernohtml">Paso 6: más variables, y la que faltaba <em>(<a href="cuaderno.html#s7">cuaderno, §7</a> y <a href="cuaderno.html#s10">§10</a>)</em></h3>
+</div><h3 class="sub-tramo" id="paso-6-mas-variables-y-la-que-faltaba-cuaderno-7cuadernohtml" data-original="17.0">Paso 6: más variables, y la que faltaba <em>(<a href="cuaderno.html#s7">cuaderno, §7</a> y <a href="cuaderno.html#s10">§10</a>)</em></h3><div class="texto" data-original="17.1">
 <p>Dos variables más mejoran el ajuste:</p>
 <ul><li><strong>El destete.</strong> Con las 591 especies que lo tienen, sube el R² de 0.73 a 0.75. Una prueba F confirma que la mejora no es casualidad, pero cuesta el 30% de las especies.</li><li><strong>La madurez sexual de la hembra.</strong> Es la variable que más se parece a la longevidad (correlación de 0.82, más que la gestación) y la tienen 785 especies. Al añadirla, con las mismas 765 especies, <strong>el R² salta de 0.69 a 0.78</strong>, y el coeficiente de la gestación vuelve a encogerse, de 0.24 a <strong>0.16</strong>.</li></ul>
 <p>La madurez se lleva parte de lo que explicaba la gestación porque las dos miden casi lo mismo: qué tan despacio se desarrolla un animal. Quien gesta largo, madura tarde. Se vuelve sobre esto en el capítulo VIII.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#arbol"><span>Tema siguiente →</span><b>El árbol</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
 </section>
-<section class="part" id="capitulo-vi-el-arbol"><h2 class="part-title">Capítulo VI. El árbol</h2>
-<h3 id="el-problema-que-la-estadistica-estandar-no-ve">El problema que la estadística estándar no ve</h3>
+<section class="pantalla tema" id="p-arbol" data-ruta="arbol" data-titulo="El árbol">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">4 de 7<span class="en-rec"></span></span><a class="ant" href="#tamano" aria-label="Tema anterior: El enemigo oculto">←</a><a class="sig" href="#excepciones" aria-label="Tema siguiente: Los que rompen la regla">→</a></nav>
+  <p class="eyebrow">Tema VI · 4 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="18.0">Capítulo VI. El árbol</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">877 especies no son 877 experimentos: son unas cuantas familias que se parecen a sí mismas.</p>
+    <ul class="puntos"><li>Los 189 roedores comparten un ancestro, igual que los 134 primates: es como encuestar a 877 personas que resultan ser doce familias. Felsenstein planteó el problema en 1985.</li><li>En los 84 marsupiales y <button type="button" class="gl" aria-expanded="false" data-termino="monotremas" data-def="Los mamíferos que ponen huevos: los dos equidnas y el ornitorrinco. En ellos, como en los marsupiales, la «gestación» mide otra cosa.">monotremas</button> la «gestación» mide otra cosa: un canguro rojo nace a los 33 días, del tamaño de un frijol; un equidna pone un huevo. Sin ellos, el exponente sube a 0.651 y el ajuste mejora.</li><li>Con <button type="button" class="gl" aria-expanded="false" data-termino="efectos fijos" data-def="Comparar a cada especie solo con las de su propio orden: cada orden tiene su punto de partida, y la pendiente sale de lo que varía dentro de cada uno.">efectos fijos</button>, cada especie se compara solo con las de su orden. La pendiente baja de 0.60 a 0.51; con el tamaño fijo, a 0.20; con masa, camada y madurez, a 0.10.</li><li>Las pendientes difieren de verdad entre órdenes (F = 8.3): 0.83 en primates y −0.02 en murciélagos, donde uno que gesta 50 días vive lo mismo que uno que gesta 250.</li></ul>
+  </div>
+  <div class="ix ix-cita" id="ix-arbol-1"><p class="k">Cita</p><blockquote class="cita">La conclusión de este capítulo es incómoda para la intuición del principio: <strong>la «ley» es, en buena parte, una diferencia entre ramas del árbol, no una regla dentro de ellas.</strong></blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="La conclusión de este capítulo es incómoda para la intuición del principio: la «ley» es, en buena parte, una diferencia entre ramas del árbol, no una regla dentro de ellas.">Leer en contexto ↓</button></p></div>
+  <details class="original" id="texto-arbol">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">4 min<span class="pal"> · 885 palabras</span></span></summary>
+    <h3 class="sub-tramo" id="el-problema-que-la-estadistica-estandar-no-ve" data-original="19.0">El problema que la estadística estándar no ve</h3><div class="texto" data-original="19.1">
 <p>Todo lo anterior trata a las 877 especies como 877 casos independientes. No lo son. Los 189 roedores comparten un ancestro, igual que los 134 primates, y heredaron de él un <em>estilo</em> de vida: un ritmo, una manera de reproducirse, un tamaño. Cuando la regresión «descubre» que la gestación predice la longevidad, una parte de lo que descubre es simplemente que los primates se parecen a los primates y los roedores a los roedores. Es como encuestar a 877 personas que resultan ser doce familias: la muestra es más chica de lo que parece. Felsenstein (1985) planteó el problema para la biología, y su solución completa, la regresión filogenética, exige un árbol con las distancias evolutivas entre especies que este cuaderno no tiene. Pero hay dos aproximaciones que sí caben y que dicen mucho.</p>
-<h3 id="paso-7-marsupiales-y-monotremas-cuaderno-13cuadernohtmls13">Paso 7: marsupiales y monotremas <em>(<a href="cuaderno.html#s13">cuaderno, §13</a>)</em></h3>
+</div><h3 class="sub-tramo" id="paso-7-marsupiales-y-monotremas-cuaderno-13cuadernohtmls13" data-original="20.0">Paso 7: marsupiales y monotremas <em>(<a href="cuaderno.html#s13">cuaderno, §13</a>)</em></h3><div class="texto" data-original="20.1">
 <p>Hay 84 especies que no son placentarias: 41 diprotodontos (canguros, koalas, wombats), 22 dasiuromorfos, 10 zarigüeyas, 8 bandicuts y 3 monotremas (los dos equidnas y el ornitorrinco). En ellas, la «gestación» <strong>no mide lo mismo</strong>. Un canguro rojo nace a los 33 días, del tamaño de un frijol, y termina de desarrollarse en la bolsa durante meses. Un equidna pone un huevo. Comparar sus 10 o 30 días con los 280 de un humano es comparar el principio de un proceso con el proceso entero.</p>
 <p>En la Figura 1 aparecen como círculos huecos, y se ve el problema: forman un grupo a la izquierda, por encima de la línea. En promedio viven <strong>1.36 veces</strong> lo que predice su gestación, y los diprotodontos, 1.95 veces. Si se les retira:</p>
 <div class="tabla"><div class="tabla-scroll"><table><thead><tr><th>Muestra</th><th>N</th><th>Exponente <em>b</em></th><th>R²</th></tr></thead><tbody><tr><td>Todos los mamíferos</td><td>877</td><td>0.589</td><td>0.567</td></tr><tr><td>Solo placentarios</td><td>793</td><td>0.651</td><td>0.613</td></tr></tbody></table></div><figcaption><span class="n">Tabla 6.</span> <em>Al retirar marsupiales y monotremas, el ajuste mejora. Cuaderno §13.</em></figcaption></div>
 <p>El ajuste <em>mejora</em>. Los casos extremos de esas especies no eran biología de la longevidad: eran una variable que, en ellas, mide otra cosa.</p>
-<h3 id="paso-8-comparar-dentro-de-cada-rama-cuaderno-13cuadernohtmls">Paso 8: comparar dentro de cada rama <em>(<a href="cuaderno.html#s13">cuaderno, §13</a>)</em></h3>
+</div><h3 class="sub-tramo" id="paso-8-comparar-dentro-de-cada-rama-cuaderno-13cuadernohtmls" data-original="21.0">Paso 8: comparar dentro de cada rama <em>(<a href="cuaderno.html#s13">cuaderno, §13</a>)</em></h3><div class="texto" data-original="21.1">
 <p>La segunda aproximación consiste en comparar a cada especie <strong>solo con las de su propio orden</strong>: roedores con roedores, primates con primates. Técnicamente se llama efectos fijos: el modelo le da a cada orden su propio punto de partida, de modo que las diferencias permanentes entre órdenes no cuenten, y la pendiente se calcula solo con lo que varía <em>dentro</em> de cada uno. Es la misma técnica con la que un economista compara a cada estado consigo mismo para que las diferencias de siempre entre estados no contaminen el efecto que busca. Los errores se calculan aceptando que las especies del mismo orden se parecen entre sí.</p>
 <p>Con los diez órdenes que tienen al menos 15 especies (803 en total):</p>
 <ul><li><strong>Sin separar por orden</strong>, la pendiente es 0.60.</li><li><strong>Dentro de cada orden</strong>, 0.51. La relación aguanta bastante bien.</li><li><strong>Dentro de cada orden y con el tamaño fijo</strong>, 0.20, con un margen de error amplio (p = 0.04). Apenas pasa la prueba.</li><li><strong>El modelo más exigente</strong>, dentro de cada orden y con masa, camada y madurez, deja a la gestación en <strong>0.10</strong> (IC 95%: 0.03 a 0.17; p = 0.005), con un R² de 0.85.</li></ul>
-<h3 id="paso-9-la-misma-ley-para-todos-cuaderno-13cuadernohtmls13">Paso 9: ¿la misma ley para todos? <em>(<a href="cuaderno.html#s13">cuaderno, §13</a>)</em></h3>
+</div><h3 class="sub-tramo" id="paso-9-la-misma-ley-para-todos-cuaderno-13cuadernohtmls13" data-original="22.0">Paso 9: ¿la misma ley para todos? <em>(<a href="cuaderno.html#s13">cuaderno, §13</a>)</em></h3><div class="texto" data-original="22.1">
 <p>Si la relación fuera una ley general de los mamíferos, la pendiente debería parecerse en cada orden. No se parece.</p>
 <figure class="fig"><img src="figuras/fig03.png" alt="Figura 3" loading="lazy"><figcaption><span class="n">Figura 3.</span> <em>La pendiente dentro de seis órdenes. La línea punteada es el ajuste de los 877 mamíferos; la ámbar, el ajuste dentro de cada orden.</em></figcaption></figure>
 <div class="tabla"><div class="tabla-scroll"><table><thead><tr><th>Orden</th><th>Especies</th><th>Pendiente</th><th>Error estándar</th><th>p</th><th>R²</th></tr></thead><tbody><tr><td>Roedores</td><td>189</td><td>0.63</td><td>0.05</td><td>&lt; 0.001</td><td>0.47</td></tr><tr><td>Carnívoros</td><td>145</td><td>0.52</td><td>0.05</td><td>&lt; 0.001</td><td>0.47</td></tr><tr><td>Artiodáctilos</td><td>142</td><td>0.52</td><td>0.07</td><td>&lt; 0.001</td><td>0.26</td></tr><tr><td>Primates</td><td>134</td><td><strong>0.83</strong></td><td>0.11</td><td>&lt; 0.001</td><td>0.30</td></tr><tr><td>Murciélagos</td><td>65</td><td><strong>−0.02</strong></td><td>0.12</td><td>0.84</td><td>0.00</td></tr><tr><td>Diprotodontos</td><td>41</td><td>0.11</td><td>0.20</td><td>0.57</td><td>0.01</td></tr><tr><td>Cetáceos</td><td>35</td><td>1.64</td><td>0.59</td><td>0.009</td><td>0.19</td></tr><tr><td>Dasiuromorfos</td><td>22</td><td>0.07</td><td>0.19</td><td>0.73</td><td>0.01</td></tr><tr><td>Musarañas y topos</td><td>15</td><td>0.88</td><td>0.32</td><td>0.015</td><td>0.37</td></tr><tr><td>Perisodáctilos</td><td>15</td><td>0.43</td><td>0.31</td><td>0.19</td><td>0.13</td></tr></tbody></table></div><figcaption><span class="n">Tabla 7.</span> <em>Regresión log-log dentro de cada orden con al menos 15 especies. Cuaderno §13.</em></figcaption></div>
@@ -440,9 +754,27 @@ main p a:hover,main li a:hover,.recuadro a:hover,figcaption a:hover{border-color
 <p>Los dos extremos son los más interesantes:</p>
 <ul><li><strong>En los primates la gestación pesa más que en ningún otro orden grande</strong> (0.83, cerca de ir al mismo paso). Entre monos, una gestación más larga sí acompaña casi uno a uno a una vida más larga.</li><li><strong>En los murciélagos no pesa nada.</strong> La pendiente es literalmente cero. Un murciélago que gesta 50 días y uno que gesta 250 tienen, en promedio, la misma longevidad. Algo distinto de la gestación decide cuánto vive un murciélago.</li></ul>
 <p>La conclusión de este capítulo es incómoda para la intuición del principio: <strong>la «ley» es, en buena parte, una diferencia entre ramas del árbol, no una regla dentro de ellas.</strong> Los órdenes de gestación larga son también órdenes longevos. Dentro de cada uno, la relación es fuerte en algunos, débil en otros y no existe en algunos más.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#excepciones"><span>Tema siguiente →</span><b>Los que rompen la regla</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
 </section>
-<section class="part" id="capitulo-vii-los-que-rompen-la-regla"><h2 class="part-title">Capítulo VII. Los que rompen la regla</h2>
-<h3 id="paso-10-leer-los-residuales-cuaderno-9cuadernohtmls9-y-14cua">Paso 10: leer los residuales <em>(<a href="cuaderno.html#s9">cuaderno, §9</a> y <a href="cuaderno.html#s14">§14</a>)</em></h3>
+<section class="pantalla tema" id="p-excepciones" data-ruta="excepciones" data-titulo="Los que rompen la regla">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">5 de 7<span class="en-rec"></span></span><a class="ant" href="#arbol" aria-label="Tema anterior: El árbol">←</a><a class="sig" href="#peso" aria-label="Tema siguiente: Cuánto pesa cada cosa">→</a></nav>
+  <p class="eyebrow">Tema VII · 6 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="23.0">Capítulo VII. Los que rompen la regla</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Las excepciones son de tres clases —de medición, biológicas y del dato—, y confundirlas es leer artefactos como si fueran biología.</p>
+    <ul class="puntos"><li>El <button type="button" class="gl" aria-expanded="false" data-termino="residual" data-def="Lo que el modelo no explica: la distancia entre lo que vive una especie y lo que su gestación predice. Aquí se lee como factor: ×2 es el doble de lo esperado.">residual</button> se lee como factor: el equidna de pico largo vive ×8.9 lo que predice su «gestación» de 10 días; la musaraña almizclera roja, ×0.3.</li><li>De medición: <button type="button" class="gl" aria-expanded="false" data-termino="monotremas" data-def="Los mamíferos que ponen huevos: los dos equidnas y el ornitorrinco. En ellos, como en los marsupiales, la «gestación» mide otra cosa.">monotremas</button> y marsupiales, cuya gestación es corta porque mide otra cosa. Biológicas: la ballena boreal (211 años), la rata topo desnuda y los murciélagos, a los que volar protege de los depredadores. Del dato: la vaca, que casi nunca llega a vieja.</li><li>Dos datos de sí o no, «es murciélago» y «es primate», suben el <button type="button" class="gl" aria-expanded="false" data-termino="R²" data-def="Un número entre 0 y 1 que dice qué tanto de las diferencias entre especies explica la línea. 0.46 quiere decir el 46%; el resto depende de otras cosas.">R²</button> de 0.68 a 0.75 y hunden el coeficiente de la gestación de 0.24 a 0.08: el linaje dice más que los días en el vientre.</li><li>El humano vive ×3.7 lo esperado. Parte es real —somos el primate más longevo— y parte es el dato: 122.5 años es un único récord. El modelo de tres variables le asigna 34.</li><li>El 91% de los récords viene de cautiverio, y aun así la pendiente se mantiene: 0.65 en silvestres y 0.58 en cautivas.</li></ul>
+  </div>
+  <div class="ix ix-desliz" data-ix="desliz" id="ix-excepciones-1"><p class="k">Deslizador</p><p class="ix-preg">Elige qué medir. ¿Quién gana?</p><input type="range" min="0" max="2" step="1" value="0" aria-label="Elige qué medir. ¿Quién gana?"><div class="marcas" style="grid-template-columns:repeat(3,1fr)"><button type="button">Gestación</button><button type="button">Longevidad</button><button type="button">Factor</button></div><div class="paso" data-i="0"><p class="paso-t">Gestación</p><p class="paso-u">días · Tabla 8</p><div class="barras" role="list"><div class="fila" role="listitem" aria-label="Ballena boreal: 396"><span class="nom">Ballena boreal</span><span class="pista" aria-hidden="true"><span class="b" style="width:100.00%"></span></span><span class="val">396</span></div><div class="fila yo" role="listitem" aria-label="Humano: 280"><span class="nom">Humano<span class="etq">nosotros</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:70.71%"></span></span><span class="val">280</span></div><div class="fila" role="listitem" aria-label="Vaca doméstica: 277"><span class="nom">Vaca doméstica</span><span class="pista" aria-hidden="true"><span class="b" style="width:69.95%"></span></span><span class="val">277</span></div><div class="fila" role="listitem" aria-label="Chimpancé: 229"><span class="nom">Chimpancé</span><span class="pista" aria-hidden="true"><span class="b" style="width:57.83%"></span></span><span class="val">229</span></div><div class="fila" role="listitem" aria-label="Rata topo desnuda: 70"><span class="nom">Rata topo desnuda</span><span class="pista" aria-hidden="true"><span class="b" style="width:17.68%"></span></span><span class="val">70</span></div><div class="fila" role="listitem" aria-label="Tenrec rayado: 59"><span class="nom">Tenrec rayado</span><span class="pista" aria-hidden="true"><span class="b" style="width:14.90%"></span></span><span class="val">59</span></div><div class="fila" role="listitem" aria-label="Murciélago café: 55"><span class="nom">Murciélago café</span><span class="pista" aria-hidden="true"><span class="b" style="width:13.89%"></span></span><span class="val">55</span></div><div class="fila" role="listitem" aria-label="Musaraña almizclera: 25"><span class="nom">Musaraña almizclera</span><span class="pista" aria-hidden="true"><span class="b" style="width:6.31%"></span></span><span class="val">25</span></div><div class="fila" role="listitem" aria-label="Equidna hocico corto: 22"><span class="nom">Equidna hocico corto</span><span class="pista" aria-hidden="true"><span class="b" style="width:5.56%"></span></span><span class="val">22</span></div><div class="fila" role="listitem" aria-label="Wombat de nariz peluda: 21"><span class="nom">Wombat de nariz peluda</span><span class="pista" aria-hidden="true"><span class="b" style="width:5.30%"></span></span><span class="val">21</span></div><div class="fila" role="listitem" aria-label="Rata noruega: 21"><span class="nom">Rata noruega</span><span class="pista" aria-hidden="true"><span class="b" style="width:5.30%"></span></span><span class="val">21</span></div><div class="fila" role="listitem" aria-label="Equidna de pico largo: 10"><span class="nom">Equidna de pico largo</span><span class="pista" aria-hidden="true"><span class="b" style="width:2.53%"></span></span><span class="val">10</span></div></div><p class="paso-nota">Los nombres de dos especies van abreviados: «Equidna hocico corto» es el equidna de hocico corto y «Musaraña almizclera», la musaraña almizclera roja.</p><p class="paso-res">Gana: <b>Ballena boreal</b>. Nosotros: 2.º de 12.</p><blockquote class="cita">La vaca y el humano gestan casi lo mismo, unos 280 días. Una vive veinte años y el otro, ciento veintidós.</blockquote><p class="cita-pie"><span>— del ensayo</span></p></div><div class="paso" data-i="1"><p class="paso-t">Longevidad máxima</p><p class="paso-u">años · récord registrado · Tabla 8</p><div class="barras" role="list"><div class="fila anom" role="listitem" aria-label="Ballena boreal: 211"><span class="nom">Ballena boreal<span class="etq">la anomalía</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:100.00%"></span></span><span class="val">211</span></div><div class="fila yo" role="listitem" aria-label="Humano: 122.5"><span class="nom">Humano<span class="etq">nosotros</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:58.06%"></span></span><span class="val">122.5</span></div><div class="fila" role="listitem" aria-label="Chimpancé: 68"><span class="nom">Chimpancé</span><span class="pista" aria-hidden="true"><span class="b" style="width:32.23%"></span></span><span class="val">68</span></div><div class="fila" role="listitem" aria-label="Equidna hocico corto: 49.5"><span class="nom">Equidna hocico corto</span><span class="pista" aria-hidden="true"><span class="b" style="width:23.46%"></span></span><span class="val">49.5</span></div><div class="fila" role="listitem" aria-label="Equidna de pico largo: 41.2"><span class="nom">Equidna de pico largo</span><span class="pista" aria-hidden="true"><span class="b" style="width:19.53%"></span></span><span class="val">41.2</span></div><div class="fila" role="listitem" aria-label="Murciélago café: 34"><span class="nom">Murciélago café</span><span class="pista" aria-hidden="true"><span class="b" style="width:16.11%"></span></span><span class="val">34</span></div><div class="fila" role="listitem" aria-label="Rata topo desnuda: 31"><span class="nom">Rata topo desnuda</span><span class="pista" aria-hidden="true"><span class="b" style="width:14.69%"></span></span><span class="val">31</span></div><div class="fila" role="listitem" aria-label="Wombat de nariz peluda: 30.0"><span class="nom">Wombat de nariz peluda</span><span class="pista" aria-hidden="true"><span class="b" style="width:14.22%"></span></span><span class="val">30.0</span></div><div class="fila" role="listitem" aria-label="Vaca doméstica: 20"><span class="nom">Vaca doméstica</span><span class="pista" aria-hidden="true"><span class="b" style="width:9.48%"></span></span><span class="val">20</span></div><div class="fila" role="listitem" aria-label="Rata noruega: 3.8"><span class="nom">Rata noruega</span><span class="pista" aria-hidden="true"><span class="b" style="width:1.80%"></span></span><span class="val">3.8</span></div><div class="fila" role="listitem" aria-label="Tenrec rayado: 2.7"><span class="nom">Tenrec rayado</span><span class="pista" aria-hidden="true"><span class="b" style="width:1.28%"></span></span><span class="val">2.7</span></div><div class="fila" role="listitem" aria-label="Musaraña almizclera: 2.2"><span class="nom">Musaraña almizclera</span><span class="pista" aria-hidden="true"><span class="b" style="width:1.04%"></span></span><span class="val">2.2</span></div></div><p class="paso-res">Gana: <b>Ballena boreal</b>. Nosotros: 2.º de 12.</p><blockquote class="cita">Parte es el dato: los 122.5 años son un único récord, el de la persona mejor documentada de la especie más documentada del planeta.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Parte es el dato: los 122.5 años son un único récord, el de la persona mejor documentada de la especie más documentada del planeta.">Leer en contexto ↓</button></p></div><div class="paso" data-i="2"><p class="paso-t">Vive lo que predice su gestación, multiplicado por…</p><p class="paso-u">longevidad real ÷ esperada por su gestación · Tabla 8</p><div class="barras" role="list"><div class="fila anom" role="listitem" aria-label="Equidna de pico largo: ×8.9"><span class="nom">Equidna de pico largo<span class="etq">la anomalía</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:100.00%"></span></span><span class="val">×8.9</span></div><div class="fila" role="listitem" aria-label="Equidna hocico corto: ×6.7"><span class="nom">Equidna hocico corto</span><span class="pista" aria-hidden="true"><span class="b" style="width:75.28%"></span></span><span class="val">×6.7</span></div><div class="fila" role="listitem" aria-label="Ballena boreal: ×5.2"><span class="nom">Ballena boreal</span><span class="pista" aria-hidden="true"><span class="b" style="width:58.43%"></span></span><span class="val">×5.2</span></div><div class="fila" role="listitem" aria-label="Wombat de nariz peluda: ×4.2"><span class="nom">Wombat de nariz peluda</span><span class="pista" aria-hidden="true"><span class="b" style="width:47.19%"></span></span><span class="val">×4.2</span></div><div class="fila yo" role="listitem" aria-label="Humano: ×3.7"><span class="nom">Humano<span class="etq">nosotros</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:41.57%"></span></span><span class="val">×3.7</span></div><div class="fila" role="listitem" aria-label="Murciélago café: ×2.7"><span class="nom">Murciélago café</span><span class="pista" aria-hidden="true"><span class="b" style="width:30.34%"></span></span><span class="val">×2.7</span></div><div class="fila" role="listitem" aria-label="Chimpancé: ×2.3"><span class="nom">Chimpancé</span><span class="pista" aria-hidden="true"><span class="b" style="width:25.84%"></span></span><span class="val">×2.3</span></div><div class="fila" role="listitem" aria-label="Rata topo desnuda: ×2.1"><span class="nom">Rata topo desnuda</span><span class="pista" aria-hidden="true"><span class="b" style="width:23.60%"></span></span><span class="val">×2.1</span></div><div class="fila" role="listitem" aria-label="Vaca doméstica: ×0.6"><span class="nom">Vaca doméstica</span><span class="pista" aria-hidden="true"><span class="b" style="width:6.74%"></span></span><span class="val">×0.6</span></div><div class="fila" role="listitem" aria-label="Rata noruega: ×0.5"><span class="nom">Rata noruega</span><span class="pista" aria-hidden="true"><span class="b" style="width:5.62%"></span></span><span class="val">×0.5</span></div><div class="fila" role="listitem" aria-label="Musaraña almizclera: ×0.3"><span class="nom">Musaraña almizclera</span><span class="pista" aria-hidden="true"><span class="b" style="width:3.37%"></span></span><span class="val">×0.3</span></div><div class="fila" role="listitem" aria-label="Tenrec rayado: ×0.2"><span class="nom">Tenrec rayado</span><span class="pista" aria-hidden="true"><span class="b" style="width:2.25%"></span></span><span class="val">×0.2</span></div></div><p class="paso-res">Gana: <b>Equidna de pico largo</b>. Nosotros: 5.º de 12.</p><blockquote class="cita">No son longevos <em>a pesar de</em> su gestación corta. Su gestación es corta porque mide otra cosa (capítulo VI).</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="No son longevos a pesar de su gestación corta. Su gestación es corta porque mide otra cosa (capítulo VI).">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-excepciones">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">6 min<span class="pal"> · 1,199 palabras</span></span></summary>
+    <h3 class="sub-tramo" id="paso-10-leer-los-residuales-cuaderno-9cuadernohtmls9-y-14cua" data-original="24.0">Paso 10: leer los residuales <em>(<a href="cuaderno.html#s9">cuaderno, §9</a> y <a href="cuaderno.html#s14">§14</a>)</em></h3><div class="texto" data-original="24.1">
 <p>Un residual es lo que el modelo no explica: la distancia entre lo que vive una especie y lo que su gestación predice. Aquí se expresa como factor: ×2 quiere decir que vive el doble de lo esperado; ×0.5, la mitad. Los residuales no son basura estadística: son la lista de preguntas que el modelo deja abiertas.</p>
 <div class="tabla"><div class="tabla-scroll"><table><thead><tr><th>Especie</th><th>Gestación (días)</th><th>Longevidad (años)</th><th>Esperada (años)</th><th>Factor</th></tr></thead><tbody><tr><td>Equidna de pico largo</td><td>10</td><td>41.2</td><td>4.6</td><td>×8.9</td></tr><tr><td>Equidna de hocico corto</td><td>22</td><td>49.5</td><td>7.4</td><td>×6.7</td></tr><tr><td>Ballena boreal</td><td>396</td><td>211</td><td>40.4</td><td>×5.2</td></tr><tr><td>Wombat de nariz peluda</td><td>21</td><td>30.0</td><td>7.2</td><td>×4.2</td></tr><tr><td><strong>Humano</strong></td><td>280</td><td>122.5</td><td>33.0</td><td><strong>×3.7</strong></td></tr><tr><td>Murciélago café</td><td>55</td><td>34</td><td>12.6</td><td>×2.7</td></tr><tr><td>Chimpancé</td><td>229</td><td>68</td><td>29.3</td><td>×2.3</td></tr><tr><td>Rata topo desnuda</td><td>70</td><td>31</td><td>14.6</td><td>×2.1</td></tr><tr><td>Vaca doméstica</td><td>277</td><td>20</td><td>32.8</td><td>×0.6</td></tr><tr><td>Rata noruega</td><td>21</td><td>3.8</td><td>7.2</td><td>×0.5</td></tr><tr><td>Musaraña almizclera roja</td><td>25</td><td>2.2</td><td>7.9</td><td>×0.3</td></tr><tr><td>Tenrec rayado</td><td>59</td><td>2.7</td><td>13.2</td><td>×0.2</td></tr></tbody></table></div><figcaption><span class="n">Tabla 8.</span> <em>Residuales del modelo log-log simple. «Esperada» es la longevidad que corresponde a la gestación de la especie según la Tabla 3. Cuaderno §14.</em></figcaption></div>
 <p>La lista separa tres tipos de excepción.</p>
@@ -451,7 +783,7 @@ main p a:hover,main li a:hover,.recuadro a:hover,figcaption a:hover{border-color
 <figure class="fig"><img src="figuras/equidna-pico-largo.jpg" alt="Equidna de pico largo" loading="lazy"><figcaption><span class="n">Figura 4.</span> <em>Equidna de pico largo (Zaglossus bruijni). Diez días de «gestación» en un animal que pone huevos, donde la cifra mide otra cosa, y 41 años de vida: ×8.9 lo que predice el modelo. Foto: Jaganath, <a href="https://commons.wikimedia.org/wiki/File:Long-beakedEchidna.jpg">Wikimedia Commons</a>, licencia <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</em></figcaption></figure>
 <p class="nota-final"><strong>Las excepciones biológicas.</strong> Aquí están los casos que la biología del envejecimiento estudia por su cuenta. La <strong>ballena boreal</strong>, el mamífero más longevo conocido, con edades de más de dos siglos calculadas a partir de cambios químicos en el cristalino del ojo (George et al., 1999). La <strong>rata topo desnuda</strong>, un roedor de 35 gramos que vive más de treinta años y casi no muestra el aumento del riesgo de morir con la edad que define al envejecimiento (Buffenstein, 2005). Y los <strong>murciélagos</strong>, que viven en promedio mucho más que cualquier mamífero terrestre de su tamaño (Austad &amp; Fischer, 1991). La explicación más aceptada es que volar los protege de los depredadores, y una especie que corre poco peligro puede «costear» un cuerpo que dure (Healy et al., 2014).</p>
 <p class="nota-final"><strong>Las excepciones del dato.</strong> La vaca vive ×0.6 de lo esperado. Probablemente no es que las vacas envejezcan rápido, sino que casi ninguna llega a vieja: el ganado se sacrifica mucho antes de su límite biológico, y el récord lo refleja.</p>
-<h3 id="paso-11-el-patron-por-familias-cuaderno-14cuadernohtmls14">Paso 11: el patrón por familias <em>(<a href="cuaderno.html#s14">cuaderno, §14</a>)</em></h3>
+</div><h3 class="sub-tramo" id="paso-11-el-patron-por-familias-cuaderno-14cuadernohtmls14" data-original="25.0">Paso 11: el patrón por familias <em>(<a href="cuaderno.html#s14">cuaderno, §14</a>)</em></h3><div class="texto" data-original="25.1">
 <p>Si los residuales fueran puro ruido, cada orden tendría tantas especies por arriba como por abajo de lo esperado. La Figura 5 muestra que no es así.</p>
 <figure class="fig"><img src="figuras/fig05.png" alt="Figura 5" loading="lazy"><figcaption><span class="n">Figura 5.</span> <em>Cuántas veces vive cada especie lo que predice su gestación, agrupadas por orden. Cada caja contiene a la mitad central de las especies; la línea ámbar es la mediana; la línea punteada, «vive lo esperado».</em></figcaption></figure>
 <aside class="recuadro"><span class="marca">Cómo leer un diagrama de caja</span><p>Cada caja resume a un grupo de especies. La línea de en medio es la <strong>mediana</strong>: la mitad del grupo vive más que eso y la otra mitad menos. La caja abarca a la mitad central del grupo, y las líneas que salen de ella llegan hasta los casos más alejados que no son extremos. Cuanto más alta la caja, más vive ese orden respecto a lo que dicta su gestación; cuanto más larga, más diferentes son las especies entre sí.</p></aside>
@@ -459,119 +791,276 @@ main p a:hover,main li a:hover,.recuadro a:hover,figcaption a:hover{border-color
 <p>Al tomar en cuenta el tamaño y la camada, la historia de los murciélagos se invierte. Si al modelo de la Tabla 5 se le añaden solo <strong>dos datos de sí o no</strong>, «es murciélago» y «es primate»:</p>
 <ul><li>El R² sube de <strong>0.68 a 0.75</strong>.</li><li>A igual gestación, tamaño y camada, ser murciélago multiplica la longevidad esperada por <strong>×2.0</strong>, y ser primate, por <strong>×1.9</strong>.</li><li><strong>El coeficiente de la gestación cae de 0.24 a 0.08</strong> (IC 95%: 0.03 a 0.13).</li></ul>
 <p>Este es quizás el resultado más revelador del ensayo. Dos datos de sí o no sobre el linaje explican más que la gestación misma, y se llevan casi todo lo que ella parecía explicar. Saber si un animal vuela o si es un mono dice más sobre cuánto vivirá que saber cuántos días pasó en el vientre.</p>
-<h3 id="el-humano">El humano</h3>
+</div><h3 class="sub-tramo" id="el-humano" data-original="26.0">El humano</h3><div class="texto" data-original="26.1">
 <p>El humano vive ×3.7 lo que predice su gestación, más que cualquier otro placentario salvo la ballena boreal. Parte de la anomalía es real: los primates ya son longevos para su tamaño, y nosotros somos el primate más longevo. Parte es el dato: los 122.5 años son un único récord, el de la persona mejor documentada de la especie más documentada del planeta. Ninguna otra especie de la base fue observada con tanta atención ni durante tanto tiempo, y un récord crece con el número de observaciones.</p>
 <p>La función de predicción del cuaderno, construida con el modelo de tres variables, le asigna al humano 34 años: el límite de un chimpancé un poco más grande. La diferencia entre 34 y 122 no está en la gestación.</p>
 <div class="tabla"><div class="tabla-scroll"><table><thead><tr><th>Especie</th><th>Esperada (gest. + masa + camada)</th><th>Real</th><th>Factor</th></tr></thead><tbody><tr><td>Caballo</td><td>41.2</td><td>57</td><td>×1.4</td></tr><tr><td>Perro</td><td>14.1</td><td>27</td><td>×1.9</td></tr><tr><td>Murciélago café</td><td>10.7</td><td>34</td><td>×3.2</td></tr><tr><td>Humano</td><td>34.3</td><td>122.5</td><td>×3.6</td></tr><tr><td>Rata topo desnuda</td><td>7.4</td><td>31</td><td>×4.2</td></tr></tbody></table></div><figcaption><span class="n">Tabla 9.</span> <em>Predicciones del modelo de tres variables para cinco mamíferos conocidos. Cuaderno §9.</em></figcaption></div>
-<h3 id="el-cautiverio-una-advertencia-sobre-el-dato-cuaderno-15cuade">El cautiverio: una advertencia sobre el dato <em>(<a href="cuaderno.html#s15">cuaderno, §15</a>)</em></h3>
+</div><h3 class="sub-tramo" id="el-cautiverio-una-advertencia-sobre-el-dato-cuaderno-15cuade" data-original="27.0">El cautiverio: una advertencia sobre el dato <em>(<a href="cuaderno.html#s15">cuaderno, §15</a>)</em></h3><div class="texto" data-original="27.1">
 <p>Una sospecha natural es que los animales de zoológico viven más que los silvestres, y que eso infla los récords. El problema es que con estos datos no se puede medir bien: el 91% de los récords viene de cautiverio, y entre las 70 especies silvestres están las grandes ballenas, cuya edad se calcula en el campo. Por eso, a igual gestación, el cautiverio sale asociado a vidas un poco <em>más cortas</em>. No es que el zoológico acorte la vida. Es que las especies que caen en cada grupo son muy distintas.</p>
 <p>Lo que sí se puede decir es que la pendiente se mantiene: 0.65 en silvestres y 0.58 en cautivas, y entre 0.43 y 0.60 según cuántos ejemplares respaldan cada récord. <strong>Que la relación existe no depende de la fuente del dato; su tamaño exacto, un poco sí.</strong></p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#peso"><span>Tema siguiente →</span><b>Cuánto pesa cada cosa</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
 </section>
-<section class="part" id="capitulo-viii-cuanto-pesa-cada-cosa"><h2 class="part-title">Capítulo VIII. Cuánto pesa cada cosa</h2>
-<h3 id="por-que-la-correlacion-no-basta-cuaderno-11cuadernohtmls11">Por qué la correlación no basta <em>(<a href="cuaderno.html#s11">cuaderno, §11</a>)</em></h3>
+<section class="pantalla tema" id="p-peso" data-ruta="peso" data-titulo="Cuánto pesa cada cosa">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">6 de 7<span class="en-rec"></span></span><a class="ant" href="#excepciones" aria-label="Tema anterior: Los que rompen la regla">←</a><a class="sig" href="#tempo" aria-label="Tema siguiente: El tempo">→</a></nav>
+  <p class="eyebrow">Tema VIII · 4 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="28.0">Capítulo VIII. Cuánto pesa cada cosa</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">La madurez sexual es la que mejor predice la longevidad, y justo por eso explica poco: es la manecilla más cercana del mismo reloj.</p>
+    <ul class="puntos"><li>La correlación reparte mal el crédito: es como premiar a cada jugador por todos los goles en los que tocó el balón. El <button type="button" class="gl" aria-expanded="false" data-termino="análisis de dominancia" data-def="Reparte el R² entre variables que se solapan con el valor de Shapley: prueba todas las combinaciones y promedia lo que añade cada una. Los aportes suman exactamente el R² total.">análisis de dominancia</button>, con el valor de Shapley, reparte lo compartido sin contarlo dos veces.</li><li>Con cuatro variables y 765 especies: madurez sexual, 34.8% del <button type="button" class="gl" aria-expanded="false" data-termino="R²" data-def="Un número entre 0 y 1 que dice qué tanto de las diferencias entre especies explica la línea. 0.46 quiere decir el 46%; el resto depende de otras cosas.">R²</button>; gestación, 24.8%; masa, 22.4%; camada, 18.0%. La gestación es la segunda, no la primera.</li><li>Sin la madurez, gestación y masa empatan (36% y 37% con 852 especies): el tamaño del animal y la lentitud de su desarrollo se reparten el crédito casi por mitades.</li><li>La madurez no es circular: en la especie mediana ocupa solo el 7% de la vida máxima, y también explica la vida adulta (el R² apenas baja de 0.78 a 0.74).</li><li>La síntesis cabe en un número: el coeficiente de la gestación pasa de 0.59 a 0.08 en seis modelos. Ningún control lo lleva a cero; casi todo lo que medía no era la gestación.</li></ul>
+  </div>
+  <div class="ix ix-linea" id="ix-peso-1"><p class="k">Línea de tiempo</p><p class="ix-preg">Un número que se fue encogiendo: el coeficiente de la gestación, modelo por modelo</p><ol class="linea"><li><span class="cuando">Paso 1</span><span class="quien">La recta</span><span class="que">0.104 años de vida por cada día de gestación. R² = 0.46.</span></li><li><span class="cuando">Paso 2</span><span class="quien">Gestación sola, en logaritmos</span><span class="que">0.59: duplicar la gestación multiplica la longevidad esperada por 1.5. R² = 0.57.</span></li><li><span class="cuando">Paso 4</span><span class="quien">+ masa corporal</span><span class="que">0.38.</span></li><li><span class="cuando">Paso 4</span><span class="quien">+ tamaño de camada</span><span class="que">0.24. Más de la mitad del «efecto» era tamaño y estrategia reproductiva. R² = 0.68.</span></li><li><span class="cuando">Paso 6</span><span class="quien">+ madurez sexual</span><span class="que">0.16. R² = 0.78.</span></li><li><span class="cuando">Paso 8</span><span class="quien">+ comparar solo dentro de cada orden</span><span class="que">0.10, con un IC 95% de 0.03 a 0.17. R² = 0.85.</span></li><li><span class="cuando">Paso 11</span><span class="quien">Masa y camada + ¿es murciélago?, ¿es primate?</span><span class="que">0.08. Dos datos de sí o no sobre el linaje se llevan casi todo. R² = 0.75.</span></li></ol></div>
+  <details class="original" id="texto-peso">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">4 min<span class="pal"> · 709 palabras</span></span></summary>
+    <h3 class="sub-tramo" id="por-que-la-correlacion-no-basta-cuaderno-11cuadernohtmls11" data-original="29.0">Por qué la correlación no basta <em>(<a href="cuaderno.html#s11">cuaderno, §11</a>)</em></h3><div class="texto" data-original="29.1">
 <p>Con cuatro variables que se solapan, la pregunta «¿cuál importa más?» no tiene una respuesta obvia. La correlación de cada una con la longevidad reparte mal el crédito, porque le atribuye a cada variable también lo que comparte con las demás. Es como premiar a cada jugador por todos los goles del equipo en los que tocó el balón: la suma de los premios da más goles de los que hubo.</p>
 <p>El <strong>análisis de dominancia</strong> resuelve el problema con una idea de la teoría de juegos, el valor de Shapley (Lindeman, Merenda &amp; Gold, 1980; Grömping, 2006). Prueba todas las combinaciones posibles de variables, mide cuánto R² añade cada una al entrar en cada combinación y promedia. Así, lo que dos variables comparten se reparte entre ellas en vez de contarse dos veces, y los aportes suman exactamente el R² total.</p>
 <div class="tabla"><div class="tabla-scroll"><table><thead><tr><th>Variable</th><th>Correlación simple</th><th>Coeficiente estandarizado</th><th>Aporte al R²</th><th>% del R²</th></tr></thead><tbody><tr><td>Madurez sexual</td><td>0.820</td><td>0.450</td><td>0.273</td><td>34.8%</td></tr><tr><td><strong>Gestación</strong></td><td>0.772</td><td>0.210</td><td>0.194</td><td><strong>24.8%</strong></td></tr><tr><td>Masa corporal</td><td>0.734</td><td>0.188</td><td>0.175</td><td>22.4%</td></tr><tr><td>Tamaño de camada</td><td>−0.671</td><td>−0.169</td><td>0.141</td><td>18.0%</td></tr></tbody></table></div><figcaption><span class="n">Tabla 10.</span> <em>Tres maneras de medir la importancia, con las mismas 765 especies. El coeficiente estandarizado pone todas las variables en la misma escala para poder compararlas. Cuaderno §11.</em></figcaption></div>
 <p>Los tres métodos coinciden en el orden, pero solo la dominancia reparte sin contar dos veces. Con las cuatro variables, <strong>la gestación es la segunda, no la primera</strong>: la madurez sexual le gana con claridad.</p>
-<h3 id="y-sin-la-madurez-cuaderno-16cuadernohtmls16">¿Y sin la madurez? <em>(<a href="cuaderno.html#s16">cuaderno, §16</a>)</em></h3>
+</div><h3 class="sub-tramo" id="y-sin-la-madurez-cuaderno-16cuadernohtmls16" data-original="30.0">¿Y sin la madurez? <em>(<a href="cuaderno.html#s16">cuaderno, §16</a>)</em></h3><div class="texto" data-original="30.1">
 <p>La madurez gana, pero hay una sospecha legítima: ¿no se parece demasiado a la longevidad? Al fin y al cabo es un tiempo <em>dentro</em> de la vida, y nadie vive menos de lo que tarda en madurar. Si la madurez ocupara casi toda la vida, la correlación de 0.82 sería en parte pura aritmética. Conviene mirar las dos cosas: qué pasa si se quita y si de verdad es circular.</p>
 <figure class="fig"><img src="figuras/fig06.png" alt="Figura 6" loading="lazy"><figcaption><span class="n">Figura 6.</span> <em>Reparto del R² por análisis de dominancia, sin la madurez sexual (A) y con ella (B).</em></figcaption></figure>
 <p class="nota-final"><strong>Sin la madurez, gestación y masa quedan empatadas.</strong> Con las 852 especies de la muestra amplia, la masa aporta el 37% del R² y la gestación el 36%. Con las 765 especies que tienen madurez, el orden se invierte (38% contra 36%), y entre los placentarios la gestación saca un poco más de ventaja (40% contra 36%). La camada queda tercera en todos los casos, con una cuarta parte. Ninguna de las dos domina: <strong>el tamaño del animal y la lentitud de su desarrollo se reparten el crédito casi por mitades.</strong></p>
 <p class="nota-final"><strong>La madurez no es circular, pero tampoco es una explicación.</strong> Dos pruebas. La primera: en la mediana de las especies, la madurez ocupa solo el <strong>7%</strong> de la vida máxima (entre 2% y 18% para nueve de cada diez especies). Es una rebanada demasiado delgada para fabricar por sí sola una correlación de 0.82. La segunda: si en vez de la vida total se explica solo la <strong>vida adulta</strong>, lo que queda después de madurar, la madurez sigue pesando y el R² apenas baja, de 0.78 a 0.74. Las variables tampoco se estorban: sus VIF quedan entre 2 y 3.</p>
 <p>La razón por la que la madurez predice tan bien es otra: es la manecilla del reloj más cercana a la que se quiere leer. Gestar es el primer tramo del desarrollo y madurar es el último; la longevidad es lo que viene después. Por eso conviene no confundir predecir con explicar. Decir que una especie «vive mucho porque madura tarde» es casi decir que vive despacio porque vive despacio. La madurez sirve para predecir mejor; para entender, apunta a la misma causa común que la gestación.</p>
-<h3 id="la-sintesis">La síntesis</h3>
+</div><h3 class="sub-tramo" id="la-sintesis" data-original="31.0">La síntesis</h3><div class="texto" data-original="31.1">
 <p>La Figura 7 reúne el recorrido entero en una sola imagen: el coeficiente de la gestación, con su margen de error, en cada uno de los modelos del ensayo.</p>
 <figure class="fig"><img src="figuras/fig07.png" alt="Figura 7" loading="lazy"><figcaption><span class="n">Figura 7.</span> <em>El coeficiente de log(gestación) en seis modelos. Cada control le quita una parte; ninguno lo lleva a cero.</em></figcaption></figure>
 <p>De 0.59 a 0.08. La relación que el capítulo III veía a simple vista no era falsa. Lo que pasa es que la mayor parte de lo que mide no es la gestación.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#tempo"><span>Tema siguiente →</span><b>El tempo</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
 </section>
-<section class="part" id="capitulo-ix-conclusiones"><h2 class="part-title">Capítulo IX. Conclusiones</h2>
-<h3 id="las-respuestas">Las respuestas</h3>
+<section class="pantalla tema" id="p-tempo" data-ruta="tempo" data-titulo="El tempo">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">7 de 7<span class="en-rec"></span></span><a class="ant" href="#peso" aria-label="Tema anterior: Cuánto pesa cada cosa">←</a><a class="sig" href="#referencias" aria-label="Referencias">→</a></nav>
+  <p class="eyebrow">Tema IX · 4 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="32.0">Capítulo IX. Conclusiones</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Gestar largo no compra una vida larga: las dos cosas son síntomas del mismo ritmo de la especie.</p>
+    <ul class="puntos"><li>Las cinco respuestas: hay correlación (r = 0.75); es una <button type="button" class="gl" aria-expanded="false" data-termino="ley de potencia" data-def="Relación en la que una variable crece como otra elevada a un exponente (L = a · G^b). En escala logarítmica, la curva se vuelve recta.">ley de potencia</button> con un exponente cercano a 0.8; sobrevive a los controles, pero encogida; no es universal; y sus excepciones son de medición, biológicas o del dato.</li><li>A la pregunta causal, la respuesta es no. Son datos observados entre especies, y la manera en que la asociación se disuelve con cada control es la huella de una causa común.</li><li>Esa causa es el <button type="button" class="gl" aria-expanded="false" data-termino="continuo lento–rápido" data-def="El eje con el que la biología ordena a las especies por el ritmo de su vida. Gestación, madurez, destete, camada y longevidad son lecturas de ese mismo eje.">continuo lento–rápido</button>: gestación, madurez, destete, camada y longevidad son cinco lecturas de un mismo eje, y el linaje coloca a cada especie en él. Los murciélagos salieron del eje terrestre al volar.</li><li>La lección de método: cada cifra fue correcta para su pregunta, y el error habría sido detenerse en la primera. La correlación responde a «¿se mueven juntas?» y deja creer que respondió a «¿una produce a la otra?».</li><li>Queda abierto: la regresión filogenética, las crías precoces frente a las indefensas, la tasa metabólica y las aves.</li></ul>
+  </div>
+  <div class="ix ix-duelo" data-ix="duelo" id="ix-tempo-1"><p class="k">Duelo</p><p class="ix-preg">¿Por qué las especies que gestan más viven más?</p><div class="lados"><div class="lado"><p class="lado-t">La gestación la causa</p><p class="quien">La intuición del roble y el hongo</p><p>Lo que tarda en hacerse, dura: una gestación larga sería el capital inicial que se cobra en años de vida.</p><blockquote class="cita">Pareciera que la naturaleza le cobra a cada especie su vida en el mismo plazo en que se la entregó.</blockquote><p class="cita-pie"><span>— del ensayo</span></p></div><div class="vs" aria-hidden="true">vs</div><div class="lado"><p class="lado-t">Una causa común</p><p class="quien">El continuo lento–rápido (Stearns, 1992; Promislow y Harvey, 1990)</p><p>El tamaño, el linaje y la forma de vida colocan a cada especie en un eje; desde ahí, gestación, madurez y vida van despacio o rápido a la vez.</p><blockquote class="cita">Gestación, madurez y vida son manecillas del mismo reloj, y el reloj lo marcan el tamaño, el linaje y la forma de vida.</blockquote><p class="cita-pie"><span>— del ensayo</span></p></div></div><p class="k">¿Con quién te quedas?</p><div class="ops voto" role="group" aria-label="Tu voto"><button type="button" class="op" data-i="0" aria-pressed="false">La gestación la causa<span class="marca-op tu">· tu voto</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Una causa común<span class="marca-op tu">· tu voto</span></button></div><div class="veredicto" hidden aria-live="polite"><p class="k">Lo que dice el ensayo</p><blockquote class="cita">La intuición del roble y el hongo tenía razón en el patrón y se equivocaba en el mecanismo. Lo que tarda en hacerse no dura <em>porque</em> tardó. Tarda y dura por la misma razón.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="La intuición del roble y el hongo tenía razón en el patrón y se equivocaba en el mecanismo. Lo que tarda en hacerse no dura porque tardó. Tarda y dura por la misma razón.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-tempo">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">4 min<span class="pal"> · 772 palabras</span></span></summary>
+    <h3 class="sub-tramo" id="las-respuestas" data-original="33.0">Las respuestas</h3><div class="texto" data-original="33.1">
 <p class="nota-final"><strong>1. ¿Existe una correlación?</strong> Sí, y es fuerte. r = 0.75 en escala logarítmica; la gestación sola explica el 57% de las diferencias de longevidad máxima entre 877 especies de mamíferos, y el 61% entre los placentarios.</p>
 <p class="nota-final"><strong>2. ¿Qué forma tiene?</strong> Una ley de potencia en la que la vida crece menos que la gestación. Duplicar la gestación multiplica la longevidad esperada por 1.5. Corregido el sesgo de atenuación, la relación entre los dos relojes ronda un exponente de 0.8: cerca de ir al mismo paso, pero por debajo.</p>
 <p class="nota-final"><strong>3. ¿Sobrevive a los controles?</strong> Sí, pero encogida. Con masa y camada, el coeficiente pasa de 0.59 a 0.24; con madurez sexual, a 0.16; dentro de cada orden, a 0.10. Nunca llega a cero, pero termina siendo una fracción de lo que parecía.</p>
 <p><strong>4. ¿Es universal?</strong> No. Las pendientes difieren entre órdenes: casi uno a uno en primates, nula en murciélagos. La regularidad es en buena parte una diferencia <em>entre</em> ramas del árbol.</p>
 <p class="nota-final"><strong>5. ¿Quiénes rompen la regla?</strong> Tres tipos de excepción: las de medición (marsupiales y monotremas, cuya gestación mide otra cosa), las biológicas (ballena boreal, rata topo desnuda, murciélagos, primates) y las del dato (el ganado, el récord humano).</p>
 <p class="nota-final"><strong>Y a la pregunta del principio, si una gestación más larga <em>lleva</em> a una vida más larga, la respuesta es no.</strong> No en el sentido causal que la intuición sugería. Son datos observados entre especies, no un experimento, y lo que muestran es asociación. La forma en que esa asociación se disuelve al controlar otras variables es la huella de una causa común.</p>
-<h3 id="la-causa-comun-el-tempo">La causa común: el tempo</h3>
+</div><h3 class="sub-tramo" id="la-causa-comun-el-tempo" data-original="34.0">La causa común: el tempo</h3><div class="texto" data-original="34.1">
 <p>Gestación, madurez sexual, destete, tamaño de camada y longevidad no son cinco rasgos independientes. Son cinco lecturas de un mismo eje, el que la biología llama el <strong>continuo lento–rápido</strong> (Stearns, 1992; Promislow &amp; Harvey, 1990). Una especie no «elige» una gestación larga y por eso vive mucho. Su linaje la colocó en un lugar del eje, en función de su tamaño, de cuánto la amenaza el mundo y de cómo se gana la vida, y desde ese lugar todos sus relojes van despacio o van rápido a la vez.</p>
 <p>Por eso la madurez sexual le gana a la gestación: es una lectura más limpia del mismo eje. Por eso, sin ella, gestación y tamaño empatan: son dos caras de la misma lentitud. Por eso dos datos sobre el linaje se llevan casi todo el efecto: el linaje es donde vive el eje. Y por eso los murciélagos rompen la regla: volar los sacó del eje terrestre. Con pocos depredadores, la selección favoreció cuerpos que duran, sin importar cuánto tardaran en hacerse.</p>
 <p>La intuición del roble y el hongo tenía razón en el patrón y se equivocaba en el mecanismo. Lo que tarda en hacerse no dura <em>porque</em> tardó. Tarda y dura por la misma razón.</p>
-<h3 id="lo-que-el-metodo-ensena">Lo que el método enseña</h3>
+</div><h3 class="sub-tramo" id="lo-que-el-metodo-ensena" data-original="35.0">Lo que el método enseña</h3><div class="texto" data-original="35.1">
 <p>Este ensayo cuenta, en el fondo, la historia de un número que se fue encogiendo. Cada paso fue honesto y cada cifra fue correcta para la pregunta que contestaba: 0.104 años por día, 0.59 de elasticidad, 0.24 con masa y camada, 0.08 sabiendo si la especie vuela o es un mono. El error no habría estado en ninguna de esas cifras sino en detenerse en la primera y contarla como si fuera la última.</p>
 <p>Hay aquí una lección que va más allá de la biología. La correlación es una pregunta mal planteada con buena cara. Responde con firmeza a «¿se mueven juntas estas dos cosas?», y deja que el lector crea que respondió a «¿una produce a la otra?». La regresión múltiple, la comparación dentro de cada rama y la lectura de los residuales no son técnicas para encontrar la verdad. Son técnicas para <em>perder ilusiones de manera ordenada</em>.</p>
-<h3 id="lo-que-queda-abierto">Lo que queda abierto</h3>
+</div><h3 class="sub-tramo" id="lo-que-queda-abierto" data-original="36.0">Lo que queda abierto</h3><div class="texto" data-original="36.1">
 <ul><li><strong>La regresión filogenética.</strong> Es el siguiente paso natural: incorporar el árbol de los mamíferos y medir la relación descontando el parentesco. Comparar dentro de cada orden es una aproximación gruesa a eso.</li><li><strong>Crías precoces y crías indefensas.</strong> Un potro camina a las pocas horas de nacer; un ratón nace ciego y sin pelo. La gestación mide cosas distintas en unos y otros, y AnAge no trae esa variable.</li><li><strong>La tasa metabólica.</strong> Para 327 especies AnAge trae el metabolismo basal. A igual tamaño, más metabolismo se asocia con menos longevidad, la vieja hipótesis de la «tasa de vida» (Pearl, 1928; Speakman, 2005), pero la gestación sigue pesando al añadirlo. Merece su propio análisis.</li><li><strong>Aves.</strong> En las aves la incubación es el equivalente de la gestación, y son famosas por vivir mucho para su tamaño. La misma pregunta, con el mismo cuaderno, en otra clase de vertebrados.</li></ul>
-<h3 id="nota-de-metodo">Nota de método</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#referencias"><span>Al final →</span><b>Nota de método</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-referencias" data-ruta="referencias" data-titulo="Nota de método">
+  <nav class="tema-nav" aria-label="Navegación"><a href="#inicio">← Temas</a><span class="cuenta"></span><a class="ant" href="#tempo" aria-label="Último tema">←</a></nav>
+  <h2 class="titulo" data-original="37.0">Nota de método</h2>
+  <div class="texto" data-original="37.1">
 <p class="nota-final"><strong>Software.</strong> Python 3 con `pandas`, `numpy`, `statsmodels` (regresiones, pruebas t y F, errores robustos y agrupados, VIF), `scipy` y `seaborn`/`matplotlib`. Las figuras se generan a partir del archivo crudo con la misma limpieza que el <a href="cuaderno.html">cuaderno</a>, y la Figura 1 con Chart.js.</p>
 <p><strong>Decisiones del análisis</strong>, anotadas para quien quiera discutirlas:</p>
 <ul><li>Todas las variables numéricas se usan en logaritmo base 10. Las elasticidades se leen igual en cualquier base.</li><li>Las comparaciones entre modelos se hacen siempre con las mismas especies.</li><li>La comparación dentro de cada orden usa los órdenes con al menos 15 especies, y sus márgenes de error aceptan que las especies del mismo orden se parecen entre sí.</li><li>No se eliminaron valores extremos. Los marsupiales y monotremas se analizan aparte, pero se mantienen en los modelos principales para no cambiar la muestra a mitad del ensayo; la Tabla 6 muestra qué pasa sin ellos.</li></ul>
 <p class="nota-final"><strong>Limitaciones.</strong> Datos observados entre especies: asociación, no causa. Sin corrección filogenética completa. La longevidad es un récord sensible a cuánto se ha estudiado cada especie. La gestación de AnAge no distingue crías precoces de crías indefensas.</p>
-<h3 id="referencias">Referencias</h3>
+</div><h3 class="sub-tramo" id="referencias" data-original="38.0">Referencias</h3><div class="texto" data-original="38.1">
 <ul><li>Austad, S. N., &amp; Fischer, K. E. (1991). Mammalian aging, metabolism, and ecology: evidence from the bats and marsupials. <em>Journal of Gerontology</em>, 46(2), B47–B53.</li><li>Buffenstein, R. (2005). The naked mole-rat: a new long-living model for human aging research. <em>Journal of Gerontology: Biological Sciences</em>, 60(11), 1369–1377.</li><li>Calder, W. A. (1984). <em>Size, Function, and Life History</em>. Harvard University Press.</li><li>de Magalhães, J. P., &amp; Costa, J. (2009). A database of vertebrate longevity records and their relation to other life-history traits. <em>Journal of Evolutionary Biology</em>, 22(8), 1770–1774.</li><li>Felsenstein, J. (1985). Phylogenies and the comparative method. <em>The American Naturalist</em>, 125(1), 1–15.</li><li>George, J. C., Bada, J., Zeh, J., et al. (1999). Age and growth estimates of bowhead whales (<em>Balaena mysticetus</em>) via aspartic acid racemization. <em>Canadian Journal of Zoology</em>, 77(4), 571–580.</li><li>Grömping, U. (2006). Relative importance for linear regression in R: the package relaimpo. <em>Journal of Statistical Software</em>, 17(1), 1–27.</li><li>Healy, K., Guillerme, T., Finlay, S., et al. (2014). Ecology and mode-of-life explain lifespan variation in birds and mammals. <em>Proceedings of the Royal Society B</em>, 281, 20140298.</li><li>Kleiber, M. (1932). Body size and metabolism. <em>Hilgardia</em>, 6(11), 315–353.</li><li>Lindeman, R. H., Merenda, P. F., &amp; Gold, R. Z. (1980). <em>Introduction to Bivariate and Multivariate Analysis</em>. Scott, Foresman.</li><li>Pearl, R. (1928). <em>The Rate of Living</em>. Knopf.</li><li>Promislow, D. E. L., &amp; Harvey, P. H. (1990). Living fast and dying young: a comparative analysis of life-history variation among mammals. <em>Journal of Zoology</em>, 220(3), 417–437.</li><li>Speakman, J. R. (2005). Body size, energy metabolism and lifespan. <em>Journal of Experimental Biology</em>, 208(9), 1717–1730.</li><li>Stearns, S. C. (1992). <em>The Evolution of Life Histories</em>. Oxford University Press.</li><li>Tacutu, R., Thornton, D., Johnson, E., et al. (2018). Human Ageing Genomic Resources: new and updated databases. <em>Nucleic Acids Research</em>, 46(D1), D1083–D1090.</li><li>Warton, D. I., Wright, I. J., Falster, D. S., &amp; Westoby, M. (2006). Bivariate line-fitting methods for allometry. <em>Biological Reviews</em>, 81(2), 259–291.</li><li>West, G. B., Brown, J. H., &amp; Enquist, B. J. (1997). A general model for the origin of allometric scaling laws in biology. <em>Science</em>, 276(5309), 122–126.</li></ul>
+</div>
+  <nav class="tema-pie" aria-label="Seguir"><a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a></nav>
 </section>
-  <footer class="end">
-    <span>Alejandro Vázquez · 2026</span>
-    <a href="#portada">Volver al inicio ↑</a>
-  </footer>
 </main>
 
+<div class="gl-pop" id="gl-pop" role="dialog" aria-modal="false" hidden></div>
+<script type="application/json" id="datos-app">{"pieza": "longevidad-gestacion", "titulo": "¿Vive más quien tarda más en nacer?", "orden": ["intuicion", "forma", "tamano", "arbol", "excepciones", "peso", "tempo"], "recorrido": ["forma", "tamano", "arbol", "tempo"], "nombres": {"intuicion": "La intuición y los datos", "forma": "La forma de la relación", "tamano": "El enemigo oculto", "arbol": "El árbol", "excepciones": "Los que rompen la regla", "peso": "Cuánto pesa cada cosa", "tempo": "El tempo"}, "alias": {"resumen": {"r": "inicio", "ancla": "resumen"}, "capitulo-i-la-pregunta": {"r": "intuicion", "texto": true}, "capitulo-ii-los-datos": {"r": "intuicion", "texto": true, "ancla": "capitulo-ii-los-datos"}, "la-fuente": {"r": "intuicion", "texto": true, "ancla": "la-fuente"}, "la-limpieza-paso-por-paso-cuaderno-3cuadernohtmls3": {"r": "intuicion", "texto": true, "ancla": "la-limpieza-paso-por-paso-cuaderno-3cuadernohtmls3"}, "tres-advertencias-antes-de-empezar": {"r": "intuicion", "texto": true, "ancla": "tres-advertencias-antes-de-empezar"}, "capitulo-iii-la-primera-mirada": {"r": "forma", "texto": true}, "capitulo-iv-la-regresion-paso-por-paso": {"r": "forma", "texto": true, "ancla": "capitulo-iv-la-regresion-paso-por-paso"}, "paso-1-el-modelo-lineal-cuaderno-61cuadernohtmls6": {"r": "forma", "texto": true, "ancla": "paso-1-el-modelo-lineal-cuaderno-61cuadernohtmls6"}, "paso-2-los-logaritmos-cuaderno-63cuadernohtmls6-3": {"r": "forma", "texto": true, "ancla": "paso-2-los-logaritmos-cuaderno-63cuadernohtmls6-3"}, "paso-3-contra-que-se-compara-cuaderno-12cuadernohtmls12": {"r": "forma", "texto": true, "ancla": "paso-3-contra-que-se-compara-cuaderno-12cuadernohtmls12"}, "una-consecuencia-curiosa-cuantas-gestaciones-caben-en-una-vi": {"r": "forma", "texto": true, "ancla": "una-consecuencia-curiosa-cuantas-gestaciones-caben-en-una-vi"}, "capitulo-v-el-enemigo-oculto-el-tamano": {"r": "tamano", "texto": true}, "la-sospecha": {"r": "tamano", "texto": true, "ancla": "la-sospecha"}, "paso-4-la-regresion-multiple-cuaderno-7cuadernohtmls7": {"r": "tamano", "texto": true, "ancla": "paso-4-la-regresion-multiple-cuaderno-7cuadernohtmls7"}, "paso-5-la-prueba-de-hipotesis-con-el-modelo-completo-cuadern": {"r": "tamano", "texto": true, "ancla": "paso-5-la-prueba-de-hipotesis-con-el-modelo-completo-cuadern"}, "paso-6-mas-variables-y-la-que-faltaba-cuaderno-7cuadernohtml": {"r": "tamano", "texto": true, "ancla": "paso-6-mas-variables-y-la-que-faltaba-cuaderno-7cuadernohtml"}, "capitulo-vi-el-arbol": {"r": "arbol", "texto": true}, "el-problema-que-la-estadistica-estandar-no-ve": {"r": "arbol", "texto": true, "ancla": "el-problema-que-la-estadistica-estandar-no-ve"}, "paso-7-marsupiales-y-monotremas-cuaderno-13cuadernohtmls13": {"r": "arbol", "texto": true, "ancla": "paso-7-marsupiales-y-monotremas-cuaderno-13cuadernohtmls13"}, "paso-8-comparar-dentro-de-cada-rama-cuaderno-13cuadernohtmls": {"r": "arbol", "texto": true, "ancla": "paso-8-comparar-dentro-de-cada-rama-cuaderno-13cuadernohtmls"}, "paso-9-la-misma-ley-para-todos-cuaderno-13cuadernohtmls13": {"r": "arbol", "texto": true, "ancla": "paso-9-la-misma-ley-para-todos-cuaderno-13cuadernohtmls13"}, "capitulo-vii-los-que-rompen-la-regla": {"r": "excepciones", "texto": true}, "paso-10-leer-los-residuales-cuaderno-9cuadernohtmls9-y-14cua": {"r": "excepciones", "texto": true, "ancla": "paso-10-leer-los-residuales-cuaderno-9cuadernohtmls9-y-14cua"}, "paso-11-el-patron-por-familias-cuaderno-14cuadernohtmls14": {"r": "excepciones", "texto": true, "ancla": "paso-11-el-patron-por-familias-cuaderno-14cuadernohtmls14"}, "el-humano": {"r": "excepciones", "texto": true, "ancla": "el-humano"}, "el-cautiverio-una-advertencia-sobre-el-dato-cuaderno-15cuade": {"r": "excepciones", "texto": true, "ancla": "el-cautiverio-una-advertencia-sobre-el-dato-cuaderno-15cuade"}, "capitulo-viii-cuanto-pesa-cada-cosa": {"r": "peso", "texto": true}, "por-que-la-correlacion-no-basta-cuaderno-11cuadernohtmls11": {"r": "peso", "texto": true, "ancla": "por-que-la-correlacion-no-basta-cuaderno-11cuadernohtmls11"}, "y-sin-la-madurez-cuaderno-16cuadernohtmls16": {"r": "peso", "texto": true, "ancla": "y-sin-la-madurez-cuaderno-16cuadernohtmls16"}, "la-sintesis": {"r": "peso", "texto": true, "ancla": "la-sintesis"}, "capitulo-ix-conclusiones": {"r": "tempo", "texto": true}, "las-respuestas": {"r": "tempo", "texto": true, "ancla": "las-respuestas"}, "la-causa-comun-el-tempo": {"r": "tempo", "texto": true, "ancla": "la-causa-comun-el-tempo"}, "lo-que-el-metodo-ensena": {"r": "tempo", "texto": true, "ancla": "lo-que-el-metodo-ensena"}, "lo-que-queda-abierto": {"r": "tempo", "texto": true, "ancla": "lo-que-queda-abierto"}, "nota-de-metodo": {"r": "referencias"}, "referencias": {"r": "referencias", "ancla": "referencias"}, "temas": {"r": "inicio", "ancla": "temas"}, "introduccion": {"r": "inicio"}}}</script>
 <script>
 (function(){
-  var bar=document.getElementById('bar'),t=document.getElementById('toggle');
-  function prog(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;
-    bar.style.width=(m>0?(h.scrollTop/m)*100:0)+'%';}
-  addEventListener('scroll',prog,{passive:true});prog();
-  t.addEventListener('click',function(){
-    var r=document.documentElement,cur=r.getAttribute('data-theme');
-    if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
-    var nx=cur==='dark'?'light':'dark';r.setAttribute('data-theme',nx);
-    try{localStorage.setItem('av-tema',nx);}catch(e){}
-  });
-  try{var sv=localStorage.getItem('av-tema');if(sv)document.documentElement.setAttribute('data-theme',sv);}catch(e){}
-  var links=[].slice.call(document.querySelectorAll('#rail a'));
-  var secs=links.map(function(a){return document.getElementById(a.dataset.target);}).filter(Boolean);
-  if('IntersectionObserver' in window && secs.length){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){
-      if(e.isIntersecting){links.forEach(function(a){
-        a.classList.toggle('on',a.dataset.target===e.target.id);});}});},
-      {rootMargin:'-20% 0px -70% 0px'});
-    secs.forEach(function(s){io.observe(s);});
-  }
+'use strict';
+var D=JSON.parse(document.getElementById('datos-app').textContent);
+var raiz=document.documentElement, app=document.getElementById('app');
+var LS='av-app-'+D.pieza+':';
+function lee(k,d){try{var v=localStorage.getItem(LS+k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function guarda(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}}
+function sesion(k,v){try{if(v===undefined)return sessionStorage.getItem(LS+k);if(v===null)sessionStorage.removeItem(LS+k);else sessionStorage.setItem(LS+k,v);}catch(e){}}
+function cada(sel,fn,base){[].forEach.call((base||document).querySelectorAll(sel),fn);}
 
-  // la barra flotante se esconde al bajar y reaparece al subir — solo en
-  // móvil, donde el texto ocupa todo el ancho y la barra le caía encima.
-  //
-  // SIN requestAnimationFrame a propósito. La primera versión usaba un rAF
-  // como amortiguador, con un cerrojo que solo se soltaba dentro del propio
-  // rAF; cuando el navegador lo suspende —pestaña en segundo plano, o el modo
-  // de bajo consumo del iPhone, que Safari estrangula sin piedad— el cerrojo
-  // se quedaba echado y la barra no volvía NUNCA. El trabajo real son dos
-  // comparaciones y un toggle de clase: hacerlo directo en el listener pasivo
-  // es más barato que el andamio que lo protegía.
-  // La decisión vive en una función pura —sin DOM, sin efectos— para poder
-  // probarla con una tabla de verdad. UMBRAL: no se esconde en los primeros
-  // 240px, para que la portada nunca aparezca sin barra. HISTERESIS de 6px:
-  // sin ella, el rebote elástico de iOS la haría parpadear.
-  function decidirBarra(y,ult,movil){
-    if(!movil){return 'mostrar';}
-    if(y>ult+6&&y>240){return 'ocultar';}
-    if(y<ult-6){return 'mostrar';}
-    return 'nada';
+/* ── tema claro / oscuro: el mismo interruptor que las páginas del archivo ── */
+try{var sv=localStorage.getItem('av-tema');if(sv)raiz.setAttribute('data-theme',sv);}catch(e){}
+document.getElementById('toggle').addEventListener('click',function(){
+  var cur=raiz.getAttribute('data-theme');
+  if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  var nx=cur==='dark'?'light':'dark';raiz.setAttribute('data-theme',nx);
+  try{localStorage.setItem('av-tema',nx);}catch(e){}
+});
+
+/* ── barra de avance de la pantalla y barra flotante que se esconde al bajar (móvil) ── */
+var bar=document.getElementById('bar');
+function prog(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.width=(m>0?(h.scrollTop/m)*100:0)+'%';}
+addEventListener('scroll',prog,{passive:true});
+var tb=document.querySelector('.topbar'),ult=0,mv=matchMedia('(max-width:640px)');
+addEventListener('scroll',function(){
+  var y=scrollY>0?scrollY:0;
+  if(mv.matches&&y>ult+6&&y>240)tb.classList.add('oculta');else if(!mv.matches||y<ult-6)tb.classList.remove('oculta');
+  ult=y;
+},{passive:true});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){tb.classList.remove('oculta');}});
+
+/* ── los interactivos: se enganchan antes de despegar las pantallas ── */
+function marcaOps(el,i){cada('.op',function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-i')===String(i)));},el.querySelector('.ops'));}
+var IX={
+  opina:function(el){
+    var resp=el.querySelector('.resp');
+    function elige(i,guardar){marcaOps(el,i);resp.hidden=false;
+      cada('.r',function(r){r.hidden=r.getAttribute('data-i')!==String(i);},resp);
+      if(guardar)guarda(el.id,i);}
+    cada('.op',function(b){b.addEventListener('click',function(){elige(b.getAttribute('data-i'),true);});},el);
+    var g=lee(el.id,null);if(g!==null)elige(g,false);
+  },
+  pregunta:function(el){IX.opina(el);
+    function marca(){if(el.querySelector('.op[aria-pressed="true"]'))el.classList.add('respondida');}
+    cada('.op',function(b){b.addEventListener('click',marca);},el);marca();
+  },
+  duelo:function(el){
+    var ver=el.querySelector('.veredicto'),ops=el.querySelector('.ops.voto');if(!ops)return;
+    function elige(i,guardar){marcaOps(el,i);ver.hidden=false;if(guardar)guarda(el.id,i);}
+    cada('.op',function(b){b.addEventListener('click',function(){elige(b.getAttribute('data-i'),true);});},ops);
+    var g=lee(el.id,null);if(g!==null)elige(g,false);
+  },
+  desliz:function(el){
+    var r=el.querySelector('input[type=range]'),pasos=el.querySelectorAll('.paso'),ms=el.querySelectorAll('.marcas button');
+    function ve(i){i=+i;r.value=i;
+      [].forEach.call(pasos,function(p,k){p.hidden=k!==i;});
+      [].forEach.call(ms,function(m,k){m.setAttribute('aria-current',String(k===i));});
+      r.setAttribute('aria-valuetext',ms[i]?ms[i].textContent:'');}
+    r.addEventListener('input',function(){ve(r.value);});
+    [].forEach.call(ms,function(m,k){m.addEventListener('click',function(){ve(k);});});
+    ve(0);
   }
-  var tb=document.querySelector('.topbar'),ult=0,mv=matchMedia('(max-width:640px)');
-  addEventListener('scroll',function(){
-    var y=scrollY>0?scrollY:0, d=decidirBarra(y,ult,mv.matches);
-    if(d==='ocultar'){tb.classList.add('oculta');}
-    else if(d==='mostrar'){tb.classList.remove('oculta');}
-    ult=y;
-  },{passive:true});
-  // dos redes de seguridad: al volver a la pestaña y al cambiar de tamaño,
-  // la barra reaparece pase lo que pase.
-  mv.addEventListener('change',function(){tb.classList.remove('oculta');});
-  document.addEventListener('visibilitychange',function(){
-    if(!document.hidden){tb.classList.remove('oculta');ult=scrollY>0?scrollY:0;}
-  });
+};
+cada('[data-ix]',function(el){var f=IX[el.getAttribute('data-ix')];if(f)f(el);},app);
+
+/* ── las pantallas: solo la activa vive en <main> ── */
+var P={};cada('.pantalla',function(s){P[s.getAttribute('data-ruta')]=s;},app);
+raiz.classList.add('js');
+Object.keys(P).forEach(function(k){if(P[k].parentNode)P[k].parentNode.removeChild(P[k]);});
+var vistos=lee('vistos',{});
+
+function rutaDe(h){
+  h=(h||'').replace(/^#/,'');try{h=decodeURIComponent(h);}catch(e){}
+  if(!h||h==='inicio'||h==='portada')return {r:'inicio'};
+  if(h==='recorrido')return {r:'recorrido'};
+  if(P[h])return {r:h};
+  if(D.alias[h])return D.alias[h];
+  return {r:'inicio'};
+}
+function pintaVistos(){
+  var n=0;
+  cada('.tema-btn',function(a){var v=!!vistos[a.getAttribute('data-tema')];a.classList.toggle('visto',v);if(v)n++;},P.inicio);
+  var pr=P.inicio.querySelector('.progreso');
+  if(pr){pr.hidden=!n;var t=pr.querySelector('.cuantos');if(t)t.textContent='Has visto '+n+' de '+D.orden.length+' temas';}
+}
+function pintaRecorrido(r){
+  var en=sesion('modo')==='recorrido',k=D.recorrido.indexOf(r);
+  raiz.classList.toggle('recorriendo',en&&k>=0);
+  if(!(en&&k>=0))return;
+  var s=P[r],sig=D.recorrido[k+1],a=s.querySelector('.sig-rec'),c=s.querySelector('.en-rec');
+  if(c)c.textContent='Recorrido '+(k+1)+' de '+D.recorrido.length;
+  if(a){if(sig){a.href='#'+sig;a.querySelector('b').textContent=D.nombres[sig];a.querySelector('span').textContent='Sigue en el recorrido →';}
+        else{a.href='#inicio';a.querySelector('b').textContent='Volver a los temas';a.querySelector('span').textContent='Fin del recorrido';}}
+}
+var actual=null,primera=true;
+function muestra(){
+  var x=rutaDe(location.hash);
+  if(x.r==='recorrido'){sesion('modo','recorrido');location.replace('#'+D.recorrido[0]);return;}
+  var s=P[x.r]||P.inicio;
+  if(actual!==s){while(app.firstChild)app.removeChild(app.firstChild);app.appendChild(s);actual=s;}
+  if(s.classList.contains('tema')){vistos[x.r]=1;guarda('vistos',vistos);}
+  pintaVistos();pintaRecorrido(x.r);
+  document.title=(s.getAttribute('data-titulo')?s.getAttribute('data-titulo')+' · ':'')+D.titulo;
+  var destino=null;
+  if(x.texto){var d=s.querySelector('details.original');if(d){d.open=true;destino=d;}}
+  if(x.ancla){destino=s.querySelector('[id="'+x.ancla+'"]');if(destino&&destino.tagName==='DETAILS')destino.open=true;}
+  /* cambiar de pantalla es instantáneo: el scroll suave de «la madrugada»
+     haría que la pantalla nueva aparezca a media altura y luego suba */
+  if(destino)destino.scrollIntoView({behavior:'instant'});else scrollTo({top:0,left:0,behavior:'instant'});
+  if(!primera){var h=s.querySelector('h2.titulo')||s.querySelector('h1');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}
+  primera=false;tb.classList.remove('oculta');prog();
+}
+addEventListener('hashchange',muestra);
+/* elegir un tema desde la entrada saca del recorrido; el botón del recorrido lo arma */
+app.addEventListener('click',function(e){
+  var a=e.target.closest('a.tema-btn');if(a)sesion('modo',null);
+});
+var reinicio=P.inicio.querySelector('.reiniciar');
+if(reinicio)reinicio.addEventListener('click',function(){vistos={};guarda('vistos',vistos);pintaVistos();});
+
+/* ← → entre temas, salvo si el foco está en un control */
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.key==='Escape'){cierraGl();var z=document.querySelector('.zoom');if(z)z.remove();return;}
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  var t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+  if(!actual||!actual.classList.contains('tema'))return;
+  var a=actual.querySelector(e.key==='ArrowRight'?'.tema-nav .sig':'.tema-nav .ant');
+  if(a&&a.getAttribute('aria-disabled')!=='true'){e.preventDefault();location.hash=a.getAttribute('href');}
+});
+
+/* ── glosario emergente ── */
+var pop=document.getElementById('gl-pop'),popDe=null;
+function cierraGl(){pop.hidden=true;if(popDe){popDe.setAttribute('aria-expanded','false');popDe=null;}}
+function abreGl(b){
+  if(popDe===b){cierraGl();return;}cierraGl();
+  pop.innerHTML='';var t=document.createElement('b');t.textContent=b.getAttribute('data-termino');
+  var p=document.createElement('span');p.textContent=b.getAttribute('data-def');pop.appendChild(t);pop.appendChild(p);
+  pop.hidden=false;popDe=b;b.setAttribute('aria-expanded','true');
+  var r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+  var x=Math.max(12,Math.min(r.left,innerWidth-w-12)),y=r.bottom+8;
+  if(y+h>innerHeight-12)y=Math.max(12,r.top-h-8);
+  pop.style.left=x+'px';pop.style.top=y+'px';
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.gl');
+  if(b){e.preventDefault();abreGl(b);return;}
+  if(!e.target.closest('.gl-pop'))cierraGl();
+  /* «leer en contexto»: abre el tramo íntegro y señala el pasaje */
+  var c=e.target.closest('.en-contexto');
+  if(c){var s=c.closest('.pantalla'),d=s&&s.querySelector('details.original');if(!d)return;
+    d.open=true;var q=norm(c.getAttribute('data-cita')).slice(0,60),hit=null;
+    cada('p,li,td,blockquote,h4',function(n){if(!hit&&norm(n.textContent).indexOf(q)>=0)hit=n;},d);
+    if(hit){hit.classList.add('resalta');hit.scrollIntoView({block:'center'});setTimeout(function(){hit.classList.remove('resalta');},2600);}
+    else d.scrollIntoView();
+    return;}
+  /* figuras del texto íntegro: un toque las amplía */
+  var im=e.target.closest('.texto figure.fig img');
+  if(im){var z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Figura ampliada');
+    var c2=im.cloneNode();c2.removeAttribute('loading');z.appendChild(c2);z.addEventListener('click',function(){z.remove();});document.body.appendChild(z);}
+});
+addEventListener('scroll',function(){if(!pop.hidden)cierraGl();},{passive:true});
+function norm(t){return (t||'').replace(/[*\s ]+/g,' ').trim().toLowerCase();}
+
+muestra();
 })();
 </script>
-<script src="/comentarios.js" data-pieza="longevidad-gestacion" data-endpoint="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" defer></script>
+<script src="/comentarios.js" data-pieza="longevidad-gestacion" data-modo="app" data-endpoint="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" defer></script>
 </html>
