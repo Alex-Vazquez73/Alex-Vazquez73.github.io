@@ -1,5 +1,22 @@
 <!doctype html>
-<html lang="es">
+<!--
+  plantilla_ensayo_app.html — la plantilla común de los ensayos interactivos
+  del Archivo (Fase 2, 2026-12-06). NO se edita el HTML de salida a mano:
+  el contenido vive en el *_app.md de cada pieza y en su .md original, y
+  construir_app_ensayo.py rellena los huecos {{…}} de aquí.
+
+  Cómo funciona la página:
+  - Todas las pantallas (entrada, un tema por tramo, referencias) se
+    escriben en el HTML. Sin JavaScript se leen una tras otra, como una
+    página larga: nada queda escondido para siempre.
+  - Con JavaScript, la app despega las pantallas y deja en <main> solo la
+    activa, según el #hash. Así el botón «atrás» funciona, cada tema tiene
+    su enlace, y el buzón (/comentarios.js) sabe qué tema se está leyendo:
+    busca el título en main h2/h3.
+  - Lo que el lector elige (temas vistos, respuestas) se guarda en su
+    navegador (localStorage, clave av-app-<pieza>:…). No se manda a nadie.
+-->
+<html lang="es" class="c-sci">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>No hay escalera de la inteligencia animal</title>
@@ -281,38 +298,301 @@ li::marker{color:var(--lamp);}
 .cat b{color:var(--ink);font-weight:500;}
 .cat:hover{color:var(--ink);}
 .cat:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
+
+/* ══ la app de ensayo (común a todo el archivo) ═════════════════════════ */
+.k{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--ink-soft);margin:0 0 .95rem;display:flex;
+  align-items:center;gap:.55rem;flex-wrap:wrap;font-weight:400;}
+/* la marca «Borrador de Claude»: solo existe mientras Alex revisa */
+.tag{display:none;font-family:"IBM Plex Mono",monospace;font-size:.56rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-soft);border:1px dashed var(--ink-soft);
+  border-radius:2px;padding:.12rem .45rem;line-height:1.4;font-style:normal;font-weight:400;}
+.borrador .tag{display:inline-block;}
+.aviso-borrador{display:none;}
+.borrador .aviso-borrador{display:block;margin:4.6rem 0 0;padding:1rem 1.15rem;
+  border:1px dashed var(--ink-soft);border-radius:2px;font-family:"IBM Plex Mono",monospace;
+  font-size:.72rem;line-height:1.7;color:var(--ink-soft);}
+.borrador .aviso-borrador strong{color:var(--ink);font-weight:500;}
+.borrador #p-inicio .cover{padding-top:2.6rem;}
+
+/* ── entrada ── */
+.pregunta{margin:3.2rem 0 2.6rem;}
+.pregunta blockquote{margin:0 0 .9rem;font-size:clamp(1.55rem,5.6vw,2.15rem);line-height:1.22;
+  letter-spacing:-.01em;text-wrap:balance;}
+.fuente{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.06em;color:var(--ink-soft);margin:0;}
+.treinta{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
+  border-radius:2px;padding:1.35rem 1.3rem .6rem;margin:0 0 1.2rem;}
+.treinta p{margin:0 0 1rem;}
+.progreso{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.08em;color:var(--ink-soft);
+  margin:-.3rem 0 1.1rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;}
+.progreso[hidden]{display:none;}
+.progreso button{font:inherit;color:var(--ink-soft);background:none;border:0;border-bottom:1px dotted var(--ink-soft);
+  padding:.3rem 0;cursor:pointer;}
+.progreso button:hover{color:var(--ink);}
+.temas{list-style:none;margin:0 0 2.2rem;padding:0;display:grid;gap:.7rem;}
+.temas li{margin:0;padding:0;}
+.tema-btn{display:grid;grid-template-columns:2.3rem 1fr;gap:.15rem .6rem;height:100%;
+  padding:1rem 1.05rem .95rem;background:var(--surface);border:1px solid var(--rule);border-radius:2px;
+  text-decoration:none;color:inherit;transition:border-color .2s,box-shadow .2s;}
+.tema-btn:hover{border-color:var(--ink-soft);}
+.tema-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-btn .rn{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.08em;color:var(--lamp);padding-top:.3rem;}
+.tema-btn .nm{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;line-height:1.25;font-weight:400;}
+.tema-btn .ds{grid-column:2;font-size:.97rem;line-height:1.45;color:var(--ink-soft);font-style:italic;}
+.tema-btn .meta{grid-column:2;display:flex;gap:.9rem;margin-top:.4rem;font-family:"IBM Plex Mono",monospace;
+  font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-btn .ok{display:none;color:var(--ink);}
+.tema-btn .ok i{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--c);margin-right:.35rem;}
+.tema-btn.visto{box-shadow:inset 2px 0 0 var(--c);}
+.tema-btn.visto .ok{display:inline;}
+.acciones{display:flex;flex-wrap:wrap;gap:.65rem;margin:0 0 1rem;}
+.btn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.9rem;padding:.55rem 1.05rem;
+  background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:2px;
+  font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+  text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s;}
+.btn:hover{border-color:var(--ink-soft);}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.btn.principal{color:var(--lamp);border-color:var(--lamp);background:var(--lamp-glow);}
+.btn small{font-size:inherit;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;}
+
+/* ── el texto íntegro, plegado ── */
+details.original{margin:1.6rem 0 2.6rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+details.original>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.65rem;
+  min-height:3.1rem;padding:.55rem 0;font-family:"IBM Plex Mono",monospace;font-size:.7rem;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);}
+details.original>summary::-webkit-details-marker{display:none;}
+details.original>summary:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+details.original>summary .fl{display:inline-block;transition:transform .2s;}
+details.original[open]>summary .fl{transform:rotate(90deg);}
+details.original>summary .min{margin-left:auto;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;}
+details.original>summary .plegar{display:none;}
+details.original[open]>summary .plegar{display:inline;}
+details.original[open]>summary .abrir{display:none;}
+details.original .texto{padding:.8rem 0 1.4rem;}
+details.original h3.sub-tramo{scroll-margin-top:1.5rem;}
+/* lo que el .md trae entre el título y el primer tramo (la firma, un enlace al mapa) */
+.cab-extra p{font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.04em;color:var(--ink-soft);margin:0 0 .9rem;}
+.cab-extra a{color:var(--lamp);}
+details.original .texto>:first-child{margin-top:.6rem;}
+#p-inicio details.original .texto{font-size:.97em;}
+
+/* ── un tema ── */
+.tema-nav{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:0 0 2.4rem;
+  font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-nav a{display:inline-flex;align-items:center;min-height:2.6rem;min-width:2.6rem;justify-content:center;
+  padding:0 .7rem;border:1px solid var(--rule);border-radius:2px;color:var(--ink-soft);text-decoration:none;background:var(--surface);}
+.tema-nav a:hover{color:var(--ink);border-color:var(--ink-soft);}
+.tema-nav a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-nav .cuenta{margin-right:auto;padding-left:.35rem;line-height:1.5;}
+.tema-nav .en-rec{display:none;color:var(--lamp);}
+.recorriendo .tema-nav .en-rec{display:inline;}
+.tema-nav .en-rec::before{content:" · ";}
+.tema-nav [aria-disabled="true"]{opacity:.35;pointer-events:none;}
+.pantalla.tema{padding-top:5rem;}
+.tema .eyebrow{margin:0 0 1.2rem;}
+h2.titulo{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:clamp(1.95rem,6.6vw,2.7rem);
+  line-height:1.1;letter-spacing:-.016em;margin:0 0 2.2rem;text-wrap:balance;}
+h2.titulo:focus{outline:none;}
+.capa{margin:0 0 1rem;}
+.idea{font-family:"Fraunces",Georgia,serif;font-weight:300;font-size:1.36rem;line-height:1.38;
+  margin:0 0 1.5rem;text-wrap:pretty;}
+.puntos{margin:0 0 1.2rem;}
+.puntos li{margin:0 0 .7rem;}
+.tema-pie{display:grid;gap:.6rem;margin:3rem 0 0;padding-top:1.6rem;border-top:1px solid var(--rule);}
+.tema-pie a{display:flex;flex-direction:column;gap:.2rem;padding:.85rem 1rem;border:1px solid var(--rule);
+  border-radius:2px;background:var(--surface);text-decoration:none;color:var(--ink);}
+.tema-pie a:hover{border-color:var(--ink-soft);}
+.tema-pie a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-pie a span{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-pie a b{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.08rem;}
+.tema-pie a.sig-rec{display:none;border-color:var(--lamp);}
+.tema-pie a.sig-rec span{color:var(--lamp);}
+.recorriendo .tema-pie a.sig-rec{display:flex;}
+
+/* ── interactivos (catálogo cerrado) ── */
+.ix{background:var(--surface);border:1px solid var(--rule);border-radius:2px;padding:1.3rem 1.2rem 1.15rem;margin:2.4rem 0;}
+.ix-preg{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.22rem;line-height:1.35;margin:0 0 1.15rem;text-wrap:pretty;}
+.ops{display:grid;gap:.55rem;}
+.op{display:block;width:100%;text-align:left;font:inherit;font-size:1.02rem;line-height:1.4;color:var(--ink);
+  background:var(--ground);border:1px solid var(--rule);border-radius:2px;padding:.75rem .95rem;min-height:3rem;cursor:pointer;
+  transition:border-color .2s,box-shadow .2s;}
+.op:hover{border-color:var(--ink-soft);}
+.op:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.op[aria-pressed="true"]{border-color:var(--lamp);box-shadow:inset 3px 0 0 var(--lamp);}
+.op .marca-op{display:none;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;margin-left:.5rem;color:var(--ink-soft);}
+.op[aria-pressed="true"] .tu{display:inline;}
+.ix-pregunta.respondida .op.correcta{border-color:var(--c);box-shadow:inset 3px 0 0 var(--c);}
+.ix-pregunta.respondida .op.correcta .bien{display:inline;color:var(--ink);}
+.resp{margin-top:1.25rem;padding-top:1.15rem;border-top:1px solid var(--rule);}
+.resp[hidden],.r[hidden],.veredicto[hidden]{display:none;}
+.resp p{margin:0 0 .9rem;}
+.resp .r{margin:0 0 .4rem;}
+blockquote.cita{margin:.2rem 0 .5rem;padding-left:1.1rem;font-size:1.12rem;line-height:1.48;}
+.cita-pie{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.07em;color:var(--ink-soft);
+  margin:0 0 1rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;}
+/* dentro de un duelo o una respuesta, «.lado p» y «.resp p» le ganarían */
+.ix p.cita-pie{font-size:.64rem;line-height:1.5;margin:0 0 1rem;}
+.en-contexto{font:inherit;letter-spacing:inherit;color:var(--lamp);background:none;border:0;padding:.35rem 0;cursor:pointer;
+  border-bottom:1px dotted var(--lamp);}
+.en-contexto:hover{color:var(--ink);}
+.ix-cita{background:none;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);border-radius:0;padding:1.6rem 0 .6rem;}
+.ix-cita blockquote.cita{font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.28;border-left:0;padding:0;margin:0 0 1rem;}
+.ix-cita blockquote.cita::before{content:"«";color:var(--lamp);}
+.ix-cita blockquote.cita::after{content:"»";color:var(--lamp);}
+/* línea de tiempo */
+.linea{list-style:none;margin:.4rem 0 .2rem;padding:0 0 0 1.15rem;border-left:1px solid var(--rule);}
+.linea li{position:relative;margin:0 0 1.25rem;padding-left:.55rem;}
+.linea li:last-child{margin-bottom:.2rem;}
+.linea li::before{content:"";position:absolute;left:-1.15rem;top:.42rem;width:.6rem;height:.6rem;border-radius:50%;
+  background:var(--lamp);transform:translateX(-50%);box-shadow:0 0 0 3px var(--surface);}
+.linea .cuando{display:block;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lamp);}
+.linea .quien{display:block;font-family:"Fraunces",Georgia,serif;font-size:1.08rem;line-height:1.3;margin:.1rem 0 .15rem;}
+.linea .que{display:block;font-size:.97rem;line-height:1.5;color:var(--ink-soft);}
+/* duelo */
+.lados{display:grid;gap:.8rem;margin:0 0 1.1rem;}
+.lado{background:var(--ground);border:1px solid var(--rule);border-radius:2px;padding:1rem 1rem .4rem;}
+.lado-t{font-family:"Fraunces",Georgia,serif;font-size:1.18rem;margin:0 0 .15rem;}
+.lado .quien{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.06em;color:var(--ink-soft);margin:0 0 .8rem;}
+.lado p{font-size:1rem;line-height:1.55;margin:0 0 .8rem;}
+.lado blockquote.cita{font-size:1.02rem;}
+.vs{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--lamp);text-align:center;}
+.veredicto{margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--rule);}
+.ops.voto{margin:0 0 .2rem;}
+/* deslizador con datos */
+.ix-desliz input[type=range]{width:100%;margin:.2rem 0 .1rem;accent-color:var(--lamp);min-height:2.75rem;cursor:pointer;}
+.marcas{display:grid;gap:.25rem;margin:0 0 1.1rem;}
+.marcas button{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);background:none;border:0;border-top:2px solid var(--rule);padding:.5rem .1rem;min-height:2.6rem;
+  cursor:pointer;text-align:center;line-height:1.3;}
+.marcas button[aria-current="true"]{color:var(--ink);border-top-color:var(--lamp);}
+.marcas button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.paso[hidden]{display:none;}
+.paso-t{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;margin:0 0 .15rem;}
+.paso-u{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.07em;color:var(--ink-soft);margin:0 0 .9rem;}
+.barras{display:grid;gap:.3rem;margin:0 0 1rem;}
+.fila{display:grid;grid-template-columns:minmax(6.4rem,9.5rem) 1fr 4.4rem;align-items:center;gap:.6rem;min-height:1.95rem;}
+.fila .nom{font-size:.92rem;line-height:1.15;color:var(--ink-soft);}
+.fila .val{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--ink-soft);text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap;}
+.pista{position:relative;height:.72rem;}
+.pista .b{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--ink-soft);opacity:.42;min-width:2px;}
+.pista .rg{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--ink);}
+.pista .rg::before,.pista .rg::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--ink);}
+.pista .rg::before{left:0;} .pista .rg::after{right:0;}
+.fila.yo .b{background:var(--lamp);opacity:1;}
+.fila.yo .nom,.fila.yo .val{color:var(--ink);font-weight:600;}
+.fila.anom .b{background:var(--ink);opacity:.85;}
+.fila.anom .nom{color:var(--ink);}
+.fila .etq{font-family:"IBM Plex Mono",monospace;font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);display:block;margin-top:.1rem;font-weight:400;}
+.paso-res{font-size:.98rem;margin:0 0 .9rem;}
+.paso-nota{font-family:"IBM Plex Mono",monospace;font-size:.64rem;color:var(--ink-soft);margin:-.4rem 0 1rem;}
+/* glosario emergente */
+.gl{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;
+  border-bottom:1px dotted var(--lamp);text-align:inherit;line-height:inherit;}
+.gl:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.gl-pop{position:fixed;z-index:70;max-width:min(23rem,calc(100vw - 1.5rem));background:var(--surface);color:var(--ink);
+  border:1px solid var(--rule);border-left:2px solid var(--lamp);border-radius:2px;padding:.9rem 1rem .85rem;
+  box-shadow:0 10px 34px rgba(0,0,0,.22);font-size:.98rem;line-height:1.5;}
+.gl-pop[hidden]{display:none;}
+.gl-pop b{display:block;font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);font-weight:500;margin:0 0 .4rem;}
+/* «leer en contexto» y figuras ampliables */
+.resalta{background:var(--lamp-glow);box-shadow:0 0 0 .45rem var(--lamp-glow);border-radius:2px;transition:background .8s,box-shadow .8s;}
+.texto figure.fig img{cursor:zoom-in;}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(8,10,14,.9);display:flex;align-items:center;justify-content:center;padding:1rem;cursor:zoom-out;}
+.zoom img{max-width:100%;max-height:100%;border-radius:2px;}
+/* sin JavaScript: todas las pantallas una tras otra */
+html:not(.js) .pantalla+.pantalla{margin-top:5rem;padding-top:3rem;border-top:1px solid var(--rule);}
+html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:none;}
+.pantalla:focus{outline:none;}
+
+@media (max-width:640px){
+  .borrador .aviso-borrador{margin-top:4.2rem;font-size:.7rem;}
+  .idea{font-size:1.3rem;}
+  .ix{padding:1.15rem 1rem 1rem;margin:2rem -.3rem;}
+  .ix-cita{margin:2rem 0;padding:1.4rem 0 .5rem;}
+  .fila{grid-template-columns:6.2rem 1fr 3.9rem;gap:.45rem;}
+  .fila .nom{font-size:.86rem;}
+  .marcas button{font-size:.54rem;letter-spacing:.05em;}
+  .tema-nav{margin-bottom:2rem;}
+  details.original>summary .pal{display:none;}
+  .tema-nav{flex-wrap:nowrap;}
+  .recorriendo .tema-nav .en-rec{display:block;}
+  .tema-nav .en-rec::before{content:none;}
+}
+@media (min-width:700px){
+  .temas{grid-template-columns:1fr 1fr;}
+  .lados{grid-template-columns:1fr auto 1fr;align-items:stretch;}
+  .vs{align-self:center;}
+  .tema-pie{grid-template-columns:1fr 1fr;}
+  .tema-pie a.sig-rec{grid-column:1 / -1;}
+}
+@media (min-width:1024px){
+  .pantalla.tema{padding-top:7rem;}
+  .borrador .aviso-borrador{margin-top:6rem;}
+  .idea{font-size:1.62rem;}
+  .tema-btn .nm{font-size:1.22rem;}
+  .tema-btn .ds{font-size:1.02rem;}
+  .ix{padding:1.7rem 1.8rem 1.5rem;}
+  .ix-preg{font-size:1.4rem;}
+  .op{font-size:1.1rem;}
+  .fila{grid-template-columns:10rem 1fr 5rem;min-height:2.2rem;}
+  .fila .nom{font-size:1rem;}
+  .fila .val{font-size:.78rem;}
+  .lado p{font-size:1.1rem;}
+  .linea .que{font-size:1.05rem;}
+  .gl-pop{font-size:1.05rem;}
+}
 </style>
 
 <div id="bar"></div>
 <div class="topbar"><a href="../">Archivo</a><a href="../aplicaciones/">Aplicaciones</a><button id="toggle" type="button" aria-label="Cambiar tema">Tema</button></div>
 
-
-<main class="wrap">
-<header class="cover" id="portada">
-  <div class="lamp" aria-hidden="true"></div>
-  <p class="eyebrow">Ensayo · Cognición animal</p>
-  <h1>No hay escalera de la inteligencia animal</h1>
-  <p class="subtitle">Ni el cerebro ni las neuronas ordenan a los animales. La escalera sirve para justificar lo que hacemos con ellos</p>
-  <p class="byline">Alejandro Vázquez · 13 de agosto de 2026</p>
-  <p class="stats"><span>6,100 palabras</span><span>~30 min de lectura</span><span>Ocho tramos y referencias</span></p>
-  <p class="catline"><a class="cat c-sci" href="../aplicaciones/#sci/Mundo%20animal"><i></i><b>Ciencia</b>· Mundo animal</a></p>
-  <div class="cartucho">
-    <p class="lead">El recorrido</p>
-    <div class="st-grid">
-      <a class="st" href="#i-el-villano-entra-primero"><span class="rn">I</span><span><span class="nm">El villano</span><span class="ds">Un parásito sin sistema nervioso gobierna a un cangrejo que sí lo tiene. ¿Quién es el tonto?</span></span></a>
-      <a class="st" href="#iv-la-escalera-que-casi-funciona"><span class="rn">IV</span><span><span class="nm">La escalera que casi funciona</span><span class="ds">Cuatro intentos de medir la inteligencia por el cerebro. Los cuatro fallan, y cómo fallan importa.</span></span></a>
-      <a class="st" href="#vii-la-gallina-y-la-paradoja-de-la-carne"><span class="rn">VII</span><span><span class="nm">La paradoja de la carne</span><span class="ds">No la comemos porque sea tonta. Es tonta porque la comemos — y el efecto es medible.</span></span></a>
-    </div>
-  </div>
-</header>
-<div class="abstract"><h3 id="resumen">Resumen</h3>
+<main class="wrap" id="app">
+<section class="pantalla" id="p-inicio" data-ruta="inicio">
+  <header class="cover" id="portada">
+    <div class="lamp" aria-hidden="true"></div>
+    <p class="eyebrow">Ensayo · Cognición animal</p>
+    <h1 data-original="0.0">No hay escalera de la inteligencia animal</h1>
+    <p class="subtitle" data-original="0.1">Ni el cerebro ni las neuronas ordenan a los animales. La escalera sirve para justificar lo que hacemos con ellos</p>
+    <p class="byline">Alejandro Vázquez · 13 de agosto de 2026</p>
+    <p class="stats"><span>6,100 palabras</span><span>8 temas</span><span>~30 min de lectura íntegra</span></p>
+    <p class="catline"><a class="cat c-sci" href="../aplicaciones/#sci/Mundo%20animal"><i></i><b>Ciencia</b>· Mundo animal</a></p>
+  </header>
+  <div class="pregunta"><p class="k">La pregunta</p><blockquote>Si la escalera de la inteligencia es falsa, ¿por qué la necesitamos tanto?</blockquote>
+    <p class="fuente"></p></div>
+  <p class="k">En 30 segundos</p>
+  <div class="treinta"><p>Un parásito sin sistema nervioso gobierna a un cangrejo que sí lo tiene. Con eso basta para sospechar de la escalera que llevamos en la cabeza —abajo la lombriz, arriba nosotros—, que no viene de la biología sino de Aristóteles.</p><p>El ensayo la tumba dos veces. Con datos: ninguna manera de medir el cerebro da un ranking que aguante, y hay aprendizaje sin cerebro y hasta sin neuronas. Y con una pregunta incómoda: si la gallina es mucho más lista de lo que creemos, ¿por qué creemos lo contrario?</p></div>
+  <details class="original" id="resumen"><summary><span class="fl" aria-hidden="true">▸</span><span><span data-original="1.0">Resumen</span> del autor</span><span class="min">2 min</span></summary><div class="texto" data-original="1.1">
 <p>Un cangrejo macho cuida huevos que no son suyos, con la postura exacta de una hembra en desove. Dentro de él vive <em>Sacculina</em>, un percebe que renunció a los ojos, a los apéndices, a la simetría y al sistema nervioso —y que desde esa ausencia lo gobierna—. El cangrejo conserva un cerebro artrópodo funcional, ojos compuestos y aprendizaje espacial. La pregunta con la que abre el ensayo no tiene respuesta cómoda: ¿quién de los dos es el tonto de esta historia?</p>
 <p>Si incomoda es porque llevamos dentro una imagen que no viene de la biología. La escalera —abajo la lombriz, arriba nosotros— es de Aristóteles, pasó por el neoplatonismo y el cristianismo medieval como Gran Cadena del Ser, y Darwin la refutó en teoría sin conseguir matarla. La evolución no produce escaleras: produce un arbusto ramificado sin dirección privilegiada. No hay "arriba".</p>
 <p>El ensayo la demuele por dos lados. <strong>Empíricamente:</strong> cuatro maneras de medir la inteligencia por el cerebro —masa absoluta, cociente de encefalización, conteo de neuronas, arquitectura— y las cuatro fallan de un modo instructivo. El cuervo de Nueva Caledonia, con diez gramos de cerebro y sin corteza laminada, le gana al chimpancé en planeación. La medusa caja aprende sin tener cerebro. Un moho sin una sola neurona reproduce la red ferroviaria de Tokio. La ascidia se come su propio ganglio al dejar de moverse, porque pensar solo se paga si hay decisiones que tomar. Y la abeja construye el hexágono óptimo sin saber que el hexágono existe: competencia sin comprensión, razones verdaderas que no están alojadas en ninguna mente.</p>
 <p class="nota-final"><strong>Y moralmente,</strong> que es donde duele. La gallina —arquetipo cultural del autómata emplumado— hace inferencia transitiva, resuelve sumas y restas con objetos ocultos, espera por una recompensa mayor y modula sus llamadas según quién escuche. Entonces, ¿por qué creemos exactamente lo contrario? Porque la atribución de mente se desploma justo <em>antes</em> de comer, y ese efecto está medido. La clasificación no antecede al acto: lo sigue y lo justifica.</p>
 <p>Queda una asimetría que el ensayo se niega a cerrar. Darwin explicó el diseño; no explicó la experiencia. Sabemos por qué el panal es hexagonal sin necesidad de suponer que la abeja sepa nada, y seguimos sin saber si hay algo que se siente al ser esa abeja. La escalera nunca fue un mapa del mundo. Fue una coartada.</p>
-</div>
-<h3 id="i-el-villano-entra-primero">I. El villano entra primero</h3>
+</div></details>
+  <h2 class="k" id="temas">Elige por dónde entrar</h2>
+  <p class="progreso" hidden><span class="cuantos"></span><button type="button" class="reiniciar">Empezar de cero</button></p>
+  <ol class="temas"><li><a class="tema-btn" href="#villano" data-tema="villano"><span class="rn">I</span><span class="nm">El villano</span><span class="ds">Un parásito sin sistema nervioso gobierna a un cangrejo que sí lo tiene.</span><span class="meta"><span>2 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#escalera" data-tema="escalera"><span class="rn">II</span><span class="nm">La escalera heredada</span><span class="ds">«Abajo la lombriz, arriba nosotros» no viene de la biología.</span><span class="meta"><span>2 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#abeja" data-tema="abeja"><span class="rn">III</span><span class="nm">La abeja y el hexágono</span><span class="ds">Resolvió en el Cretácico un teorema que los humanos probaron en 1999.</span><span class="meta"><span>5 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#cerebro" data-tema="cerebro"><span class="rn">IV</span><span class="nm">Medir el cerebro</span><span class="ds">Cuatro maneras de medir la inteligencia por el cerebro. Las cuatro fallan.</span><span class="meta"><span>10 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#reparto" data-tema="reparto"><span class="rn">V</span><span class="nm">La mente repartida</span><span class="ds">El hexágono no vive en un solo lugar. Y hay aprendizaje sin cerebro.</span><span class="meta"><span>3 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#ascidia" data-tema="ascidia"><span class="rn">VI</span><span class="nm">La ascidia</span><span class="ds">Al dejar de moverse, se come su propio ganglio cerebral.</span><span class="meta"><span>2 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#gallina" data-tema="gallina"><span class="rn">VII</span><span class="nm">La gallina</span><span class="ds">No la comemos porque sea tonta. Es tonta porque la comemos.</span><span class="meta"><span>4 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#pulpo" data-tema="pulpo"><span class="rn">VIII</span><span class="nm">El pulpo y la experiencia</span><span class="ds">La mente se inventó al menos dos veces, y no se parecen.</span><span class="meta"><span>3 min</span><span class="ok"><i></i>visto</span></span></a></li></ol>
+  <div class="acciones">
+    <a class="btn principal" href="#recorrido">Recorrido sugerido <small>6 temas · ~26 min</small> →</a>
+    <a class="btn" href="texto/">Leer de corrido</a>
+    <a class="btn" href="#referencias">Referencias</a>
+  </div>
+  <footer class="end"><span>Alejandro Vázquez · 2026</span><a href="texto/">El ensayo de corrido</a></footer>
+</section>
+<section class="pantalla tema" id="p-villano" data-ruta="villano" data-titulo="El villano">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">1 de 8<span class="en-rec"></span></span><a class="ant" href="#inicio" aria-disabled="true" aria-label="No hay tema anterior">←</a><a class="sig" href="#escalera" aria-label="Tema siguiente: La escalera heredada">→</a></nav>
+  <p class="eyebrow">Tema I · 2 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="2.0">I. El villano entra primero</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Si el que no tiene cerebro manda sobre el que sí, algo falla en lo que llamamos inteligencia.</p>
+    <ul class="puntos"><li><em>Sacculina</em> es un percebe que, dentro del cangrejo, pierde ojos, apéndices, simetría y sistema nervioso.</li><li>Desde esa ausencia lo castra, le cancela la muda y, si es macho, lo pone a cuidar huevos ajenos con la postura de una hembra.</li><li>El cangrejo conserva cerebro, ojos compuestos y aprendizaje espacial. Aun así, es el gobernado.</li><li>El ensayo no viene a resolver la pregunta, sino a agravarla.</li></ul>
+  </div>
+  <div class="ix ix-opina" data-ix="opina" id="ix-villano-1"><p class="k">¿Tú qué piensas?</p><p class="ix-preg">¿Quién de los dos es el tonto de esta historia?</p><p class="cita-pie"><span>— la pregunta del ensayo</span></p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">El cangrejo<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false"><em>Sacculina</em><span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">La pregunta está mal planteada<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden><blockquote class="cita">Si tu respuesta fue "el cangrejo, obviamente", acabas de descubrir que tu concepto de inteligencia no medía lo que creías que medía.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Si tu respuesta fue &quot;el cangrejo, obviamente&quot;, acabas de descubrir que tu concepto de inteligencia no medía lo que creías que medía.">Leer en contexto ↓</button></p></div><div class="r" data-i="1" hidden><p>Le das la vuelta a la escalera, pero sigues en el mismo juego: decidir quién va arriba. <em>Sacculina</em> no piensa más que el cangrejo; simplemente ya no lo necesita.</p><blockquote class="cita">Y desde esa ausencia, gobierna.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Y desde esa ausencia, gobierna.">Leer en contexto ↓</button></p></div><div class="r" data-i="2" hidden><blockquote class="cita">Y si fue "la pregunta está mal planteada", bienvenido: eso es exactamente lo que vengo a defender, pero por razones que probablemente todavía no sospechas.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Y si fue &quot;la pregunta está mal planteada&quot;, bienvenido: eso es exactamente lo que vengo a defender, pero por razones que probablemente todavía no sospechas.">Leer en contexto ↓</button></p></div></div></div>
+  <details class="original" id="texto-villano">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">2 min<span class="pal"> · 357 palabras</span></span></summary>
+    <div class="texto" data-original="2.1">
 <p>Un cangrejo verde camina por el fondo de un estuario del Atlántico. Se detiene sobre una masa amarillenta adherida a su abdomen, la abanica con delicadeza, la ventila con las patas, la protege de la corriente. Cuando llegue el momento, subirá a una roca expuesta, adoptará la postura exacta de una hembra en desove y liberará la nube de larvas al agua, agitando las pinzas para dispersarlas.</p>
 <p>El cangrejo es macho.</p>
 <p>Los huevos no son suyos.</p>
@@ -323,7 +603,27 @@ li::marker{color:var(--lamp);}
 <p class="nota-final"><em>Sacculina</em> tiene menos sistema nervioso que casi cualquier animal que se te ocurra. El cangrejo tiene un cerebro artrópodo perfectamente funcional, ojos compuestos, aprendizaje espacial, reconocimiento de coespecíficos.</p>
 <p>¿Quién de los dos es el tonto de esta historia?</p>
 <p>Si tu respuesta fue "el cangrejo, obviamente", acabas de descubrir que tu concepto de inteligencia no medía lo que creías que medía. Y si fue "la pregunta está mal planteada", bienvenido: eso es exactamente lo que vengo a defender, pero por razones que probablemente todavía no sospechas.</p>
-<h3 id="ii-la-escalera-que-heredamos-sin-darnos-cuenta">II. La escalera que heredamos sin darnos cuenta</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#escalera"><span>Tema siguiente →</span><b>La escalera heredada</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-escalera" data-ruta="escalera" data-titulo="La escalera heredada">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">2 de 8<span class="en-rec"></span></span><a class="ant" href="#villano" aria-label="Tema anterior: El villano">←</a><a class="sig" href="#abeja" aria-label="Tema siguiente: La abeja y el hexágono">→</a></nav>
+  <p class="eyebrow">Tema II · 2 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="3.0">II. La escalera que heredamos sin darnos cuenta</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">La escalera de la inteligencia es más vieja que la ciencia, y sobrevivió a la teoría que la refutó.</p>
+    <ul class="puntos"><li>Aristóteles ordenó lo vivo por tipos de alma —vegetativa, sensitiva, racional—: una escala con cima.</li><li>El neoplatonismo y el cristianismo medieval la volvieron cosmología: la <button type="button" class="gl" aria-expanded="false" data-termino="Gran Cadena del Ser" data-def="La idea de que todo lo que existe forma una sola escala jerárquica, de lo más bajo hasta Dios. Lovejoy la llamó el supuesto de fondo más persistente del pensamiento occidental.">Gran Cadena del Ser</button>.</li><li>Darwin la mató en teoría. La evolución es un arbusto sin «arriba»: un pulpo y un humano son igual de actuales.</li><li>Pero sobrevivió: en los documentales, en los libros de texto y en el modo de decidir a quién le debemos consideración moral.</li><li>La pregunta que queda en el aire no es por qué es falsa, sino por qué la necesitamos tanto.</li></ul>
+  </div>
+  <div class="ix ix-linea" id="ix-escalera-1"><p class="k">Línea de tiempo</p><p class="ix-preg">La vida de una idea que no se deja matar</p><ol class="linea"><li><span class="cuando">s. IV a. C.</span><span class="quien">Aristóteles</span><span class="que">Ordena lo vivo por el alma que posee: vegetativa, sensitiva, racional. Cada nivel contiene a los de abajo.</span></li><li><span class="cuando">s. III</span><span class="quien">El neoplatonismo</span><span class="que">La extiende hacia arriba: ángeles, coros celestiales, Dios.</span></li><li><span class="cuando">Edad Media</span><span class="quien">El cristianismo</span><span class="que">La fija como cosmología oficial: la Gran Cadena del Ser.</span></li><li><span class="cuando">1859</span><span class="quien">Darwin, <em>El origen de las especies</em></span><span class="que">La evolución no produce una escalera sino un arbusto ramificado. En un cuaderno se había advertido: nunca digas superior o inferior.</span></li><li><span class="cuando">1936</span><span class="quien">Arthur Lovejoy</span><span class="que">Escribe su historia en <em>The Great Chain of Being</em>: el supuesto más persistente de Occidente, justo porque casi nunca se enunciaba.</span></li><li><span class="cuando">Hoy</span><span class="quien">Nosotros</span><span class="que">Sigue ahí: en los documentales, en los libros de texto y en a quién le concedemos consideración moral.</span></li></ol></div>
+  <details class="original" id="texto-escalera">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">2 min<span class="pal"> · 384 palabras</span></span></summary>
+    <div class="texto" data-original="3.1">
 <p>Todos llevamos una imagen en la cabeza cuando pensamos en inteligencia animal. Es una escalera. Abajo la lombriz, la almeja, el insecto. Más arriba el pez, luego el reptil. Después el ave. Luego el mamífero genérico, el perro, el delfín, el chimpancé. Y en el último peldaño, mirando hacia abajo, nosotros.</p>
 <p>Esa imagen no viene de la biología. Viene de Aristóteles.</p>
 <p>En la <em>Historia de los animales</em> y en <em>Sobre el alma</em>, Aristóteles organiza lo viviente según el tipo de alma que posee: vegetativa (nutrición y crecimiento), sensitiva (percepción y movimiento), racional (deliberación). El orden es jerárquico y acumulativo: cada nivel superior contiene a los inferiores y añade algo. Plantas, animales, humanos. La escala está completa y tiene una cima.</p>
@@ -332,7 +632,27 @@ li::marker{color:var(--lamp);}
 <p>Y sin embargo.</p>
 <p>El propio Darwin escribió en un cuaderno la advertencia que él mismo desobedecería: nunca digas superior o inferior. Perdió esa batalla contra sí mismo, y la perdimos todos. La escalera sobrevivió a la teoría que la refutaba. Sigue estructurando los documentales de naturaleza, los libros de texto de secundaria, las metáforas que usamos para hablar de otros pueblos, y —lo que más me interesa— el modo en que decidimos a quién le debemos consideración moral.</p>
 <p>La pregunta que quiero mantener en el aire durante todo el texto no es por qué la escalera es falsa. Eso lo resolveremos rápido. La pregunta es <strong>por qué la necesitamos tanto</strong>.</p>
-<h3 id="iii-la-abeja-que-resolvio-un-teorema-sin-saber-que-existia">III. La abeja que resolvió un teorema sin saber que existía</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#abeja"><span>Tema siguiente →</span><b>La abeja y el hexágono</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-abeja" data-ruta="abeja" data-titulo="La abeja y el hexágono">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">3 de 8<span class="en-rec"></span></span><a class="ant" href="#escalera" aria-label="Tema anterior: La escalera heredada">←</a><a class="sig" href="#cerebro" aria-label="Tema siguiente: Medir el cerebro">→</a></nav>
+  <p class="eyebrow">Tema III · 5 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="4.0">III. La abeja que resolvió un teorema sin saber que existía</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">La abeja es competente sin comprender: la razón del hexágono es real, pero no vive en ninguna mente.</p>
+    <ul class="puntos"><li>El hexágono reparte un plano en celdas iguales con el menor perímetro: menos cera, misma capacidad. Hales lo demostró en 1999.</li><li>El hexágono no está en el genoma. El genoma pone glándulas cereras, temperatura y reglas de espaciamiento; la cera fluida a unos 40 °C hace parte del resto.</li><li>Pero la abeja tampoco es una impresora: donde dos tamaños de celda no encajan, construye celdas de cinco y siete lados, y empieza a corregir antes de llegar al conflicto.</li><li>Dennett lo llama <button type="button" class="gl" aria-expanded="false" data-termino="competencia sin comprensión" data-def="Expresión de Dennett: hacer algo muy bien sin entender por qué funciona. La abeja construye el hexágono óptimo sin saber que el hexágono existe.">competencia sin comprensión</button>, con <button type="button" class="gl" aria-expanded="false" data-termino="razones flotantes" data-def="También de Dennett: razones reales, que explican por qué algo tiene la forma que tiene, sin estar alojadas en ninguna mente.">razones flotantes</button>; Kant, <button type="button" class="gl" aria-expanded="false" data-termino="finalidad sin fin" data-def="Kant, en la Crítica del Juicio: los organismos parecen hechos para algo, aunque la razón no pueda postular a quien los hizo.">finalidad sin fin</button>. Kant creyó que nadie lo explicaría. Darwin lo hizo.</li></ul>
+  </div>
+  <div class="ix ix-duelo" data-ix="duelo" id="ix-abeja-1"><p class="k">Duelo</p><p class="ix-preg">¿Quién hace el hexágono: la física o la abeja?</p><div class="lados"><div class="lado"><p class="lado-t">La física</p><p class="quien">Pirk et al. (2004); Karihaloo, Zhang y Wang (2013)</p><p>A unos 40 °C la cera fluye. Si se empaquetan celdas circulares, la tensión superficial lleva las uniones a 120° y el círculo se relaja solo hacia el hexágono, como la espuma de jabón.</p><blockquote class="cita">las abejas no construirían hexágonos. Construirían círculos.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="las abejas no construirían hexágonos. Construirían círculos.">Leer en contexto ↓</button></p></div><div class="vs" aria-hidden="true">vs</div><div class="lado"><p class="lado-t">La abeja</p><p class="quien">Bauer y Bienefeld (2013); Smith, Napp y Petersen (2021)</p><p>Las paredes son hexagonales desde el inicio y la abeja mide ángulos mientras deposita cera. En los empalmes imperfectos levanta celdas de cinco y siete lados, y las anticipa.</p><blockquote class="cita">Eso no es una plantilla ejecutándose.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Eso no es una plantilla ejecutándose.">Leer en contexto ↓</button></p></div></div><p class="k">¿Con quién te quedas?</p><div class="ops voto" role="group" aria-label="Tu voto"><button type="button" class="op" data-i="0" aria-pressed="false">La física<span class="marca-op tu">· tu voto</span></button><button type="button" class="op" data-i="1" aria-pressed="false">La abeja<span class="marca-op tu">· tu voto</span></button><button type="button" class="op" data-i="2" aria-pressed="false">Las dos<span class="marca-op tu">· tu voto</span></button></div><div class="veredicto" hidden aria-live="polite"><p class="k">Lo que dice el ensayo</p><blockquote class="cita">la física hace una fracción sustancial del trabajo, la abeja hace otra, y la proporción exacta no está cerrada.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="la física hace una fracción sustancial del trabajo, la abeja hace otra, y la proporción exacta no está cerrada.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-abeja">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">5 min<span class="pal"> · 958 palabras</span></span></summary>
+    <div class="texto" data-original="4.1">
 <p>Un panal de abeja melífera es una retícula de celdas hexagonales de precisión notable. El hexágono regular es la figura que minimiza el perímetro total al teselar un plano en celdas de área igual: menos cera, menos trabajo, misma capacidad.</p>
 <p>Darwin lo sabía y lo elogió sin reservas en <em>El origen de las especies</em>: absolutamente perfecto en economía de trabajo y de cera. Papo de Alejandría lo había conjeturado en el siglo IV, y —con un antropomorfismo que ya entonces era tentador— atribuyó a las abejas cierta previsión geométrica.</p>
 <p>Lo llamativo es cuándo se demostró. La Conjetura del Panal —que el mosaico hexagonal es efectivamente el óptimo— resistió a las matemáticas humanas hasta <strong>1999</strong>, cuando Thomas Hales publicó la prueba. Dos mil seiscientos años entre la conjetura y el teorema.</p>
@@ -356,7 +676,27 @@ li::marker{color:var(--lamp);}
 <p>Kant se estrelló contra este mismo muro en la <em>Crítica del Juicio</em>. Los organismos exhiben lo que él llamó finalidad sin fin: parecen diseñados, no puedes describirlos sin lenguaje teleológico, y sin embargo postular un diseñador es ilegítimo para la razón teórica. Su conclusión fue una profecía: jamás habrá un Newton de la brizna de hierba, jamás alguien explicará la aparente finalidad de lo vivo mediante leyes mecánicas.</p>
 <p>Darwin llegó setenta años después y fue exactamente eso.</p>
 <p>Guarda esa derrota de Kant. Vamos a necesitarla al final, porque no fue tan completa como parece.</p>
-<h3 id="iv-la-escalera-que-casi-funciona">IV. La escalera que casi funciona</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#cerebro"><span>Tema siguiente →</span><b>Medir el cerebro</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-cerebro" data-ruta="cerebro" data-titulo="Medir el cerebro">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">4 de 8<span class="en-rec"></span></span><a class="ant" href="#abeja" aria-label="Tema anterior: La abeja y el hexágono">←</a><a class="sig" href="#reparto" aria-label="Tema siguiente: La mente repartida">→</a></nav>
+  <p class="eyebrow">Tema IV · 10 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="5.0">IV. La escalera que casi funciona</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Dentro de un linaje se pueden construir escaleras; entre linajes no hay suelo común donde apoyarlas.</p>
+    <ul class="puntos"><li>Por masa absoluta gana el cachalote. Corregido por el cuerpo, con el <button type="button" class="gl" aria-expanded="false" data-termino="cociente de encefalización" data-def="EQ, de Jerison: el cerebro que un animal tiene, dividido entre el que se esperaría para su tamaño de cuerpo.">cociente de encefalización</button>, el capuchino le gana al chimpancé. Por neuronas, el elefante triplica al humano, casi todas en el cerebelo.</li><li>Los dos grandes estudios comparativos se contradicen: para MacLean (2014) predice la masa cruda; para Benson-Amram (2016), el tamaño relativo al cuerpo.</li><li>Lo que sí suma: neuronas asociativas, conectividad, neuromodulación, infancias largas y cultura.</li><li>Entre humanos, volumen cerebral e IQ apenas correlacionan: r ≈ 0.24–0.29.</li><li>El cuervo de Nueva Caledonia, con diez gramos de cerebro y sin corteza laminada, iguala o supera a primates con más neuronas. Es <button type="button" class="gl" aria-expanded="false" data-termino="convergencia evolutiva" data-def="Linajes separados que llegan por su cuenta a la misma función con diseños distintos, como el palio del cuervo y la corteza de los mamíferos.">convergencia evolutiva</button>: se copia la función, no el diseño.</li></ul>
+  </div>
+  <div class="ix ix-desliz" data-ix="desliz" id="ix-cerebro-1"><p class="k">Deslizador</p><p class="ix-preg">Elige la vara de medir. ¿Quién gana?</p><input type="range" min="0" max="3" step="1" value="0" aria-label="Elige la vara de medir. ¿Quién gana?"><div class="marcas" style="grid-template-columns:repeat(4,1fr)"><button type="button">Masa</button><button type="button">EQ</button><button type="button">Neuronas</button><button type="button">Corteza</button></div><div class="paso" data-i="0"><p class="paso-t">Masa absoluta</p><p class="paso-u">gramos de cerebro · tabla de la capa 1</p><div class="barras" role="list"><div class="fila anom" role="listitem" aria-label="Cachalote: ~7,800"><span class="nom">Cachalote<span class="etq">la anomalía</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:100.00%"></span></span><span class="val">~7,800</span></div><div class="fila" role="listitem" aria-label="Elefante africano: ~4,800"><span class="nom">Elefante africano</span><span class="pista" aria-hidden="true"><span class="b" style="width:61.54%"></span></span><span class="val">~4,800</span></div><div class="fila" role="listitem" aria-label="Delfín nariz de botella: ~1,600"><span class="nom">Delfín nariz de botella</span><span class="pista" aria-hidden="true"><span class="b" style="width:20.51%"></span></span><span class="val">~1,600</span></div><div class="fila yo" role="listitem" aria-label="Humano: ~1,350"><span class="nom">Humano<span class="etq">nosotros</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:17.31%"></span></span><span class="val">~1,350</span></div><div class="fila" role="listitem" aria-label="Vaca: ~440"><span class="nom">Vaca</span><span class="pista" aria-hidden="true"><span class="b" style="width:5.64%"></span></span><span class="val">~440</span></div></div><p class="paso-res">Gana: <b>Cachalote</b>. Nosotros: 4.º de 5.</p><blockquote class="cita">Si mandara la masa, el cachalote estaría escribiendo esto.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Si mandara la masa, el cachalote estaría escribiendo esto.">Leer en contexto ↓</button></p></div><div class="paso" data-i="1"><p class="paso-t">Cociente de encefalización</p><p class="paso-u">cerebro observado / esperado para ese cuerpo · la barra fina es el rango</p><div class="barras" role="list"><div class="fila yo" role="listitem" aria-label="Humano: 7.4 – 7.8"><span class="nom">Humano<span class="etq">nosotros</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:97.44%"></span><span class="rg" style="left:94.87%;width:5.13%"></span></span><span class="val">7.4 – 7.8</span></div><div class="fila" role="listitem" aria-label="Delfín nariz de botella: 4.1 – 4.5"><span class="nom">Delfín nariz de botella</span><span class="pista" aria-hidden="true"><span class="b" style="width:55.13%"></span><span class="rg" style="left:52.56%;width:5.13%"></span></span><span class="val">4.1 – 4.5</span></div><div class="fila anom" role="listitem" aria-label="Capuchino: 2.4 – 4.8"><span class="nom">Capuchino<span class="etq">la anomalía</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:46.15%"></span><span class="rg" style="left:30.77%;width:30.77%"></span></span><span class="val">2.4 – 4.8</span></div><div class="fila" role="listitem" aria-label="Chimpancé: 2.2 – 2.5"><span class="nom">Chimpancé</span><span class="pista" aria-hidden="true"><span class="b" style="width:30.13%"></span><span class="rg" style="left:28.21%;width:3.85%"></span></span><span class="val">2.2 – 2.5</span></div><div class="fila" role="listitem" aria-label="Elefante: 1.1 – 2.4"><span class="nom">Elefante</span><span class="pista" aria-hidden="true"><span class="b" style="width:22.44%"></span><span class="rg" style="left:14.10%;width:16.67%"></span></span><span class="val">1.1 – 2.4</span></div><div class="fila" role="listitem" aria-label="Perro: ~1.2"><span class="nom">Perro</span><span class="pista" aria-hidden="true"><span class="b" style="width:15.38%"></span></span><span class="val">~1.2</span></div><div class="fila" role="listitem" aria-label="Gato: ~1.0"><span class="nom">Gato</span><span class="pista" aria-hidden="true"><span class="b" style="width:12.82%"></span></span><span class="val">~1.0</span></div><div class="fila" role="listitem" aria-label="Rata: ~0.4"><span class="nom">Rata</span><span class="pista" aria-hidden="true"><span class="b" style="width:5.13%"></span></span><span class="val">~0.4</span></div><div class="fila" role="listitem" aria-label="Hipopótamo: ~0.3"><span class="nom">Hipopótamo</span><span class="pista" aria-hidden="true"><span class="b" style="width:3.85%"></span></span><span class="val">~0.3</span></div></div><p class="paso-res">Gana: <b>Humano</b>. Nosotros: 1.º de 9.</p><blockquote class="cita">El capuchino le gana al chimpancé.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="El capuchino le gana al chimpancé.">Leer en contexto ↓</button></p></div><div class="paso" data-i="2"><p class="paso-t">Neuronas totales</p><p class="paso-u">miles de millones · tabla de la capa 3</p><div class="barras" role="list"><div class="fila anom" role="listitem" aria-label="Elefante africano: ~257"><span class="nom">Elefante africano<span class="etq">la anomalía</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:100.00%"></span></span><span class="val">~257</span></div><div class="fila yo" role="listitem" aria-label="Humano: ~86"><span class="nom">Humano<span class="etq">nosotros</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:33.46%"></span></span><span class="val">~86</span></div><div class="fila" role="listitem" aria-label="Gorila: ~33"><span class="nom">Gorila</span><span class="pista" aria-hidden="true"><span class="b" style="width:12.84%"></span></span><span class="val">~33</span></div><div class="fila" role="listitem" aria-label="Chimpancé: ~28"><span class="nom">Chimpancé</span><span class="pista" aria-hidden="true"><span class="b" style="width:10.89%"></span></span><span class="val">~28</span></div><div class="fila" role="listitem" aria-label="Guacamaya: ~3"><span class="nom">Guacamaya</span><span class="pista" aria-hidden="true"><span class="b" style="width:1.17%"></span></span><span class="val">~3</span></div><div class="fila" role="listitem" aria-label="Cuervo grande: ~2"><span class="nom">Cuervo grande</span><span class="pista" aria-hidden="true"><span class="b" style="width:0.78%"></span></span><span class="val">~2</span></div></div><p class="paso-nota">Sin dato en la tabla: ballena piloto y macaco.</p><p class="paso-res">Gana: <b>Elefante africano</b>. Nosotros: 2.º de 6.</p><blockquote class="cita">El 98 % están en el cerebelo.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="El 98 % están en el cerebelo.">Leer en contexto ↓</button></p></div><div class="paso" data-i="3"><p class="paso-t">Neuronas corticales o paliales</p><p class="paso-u">miles de millones · tabla de la capa 3</p><div class="barras" role="list"><div class="fila anom" role="listitem" aria-label="Ballena piloto: ~37"><span class="nom">Ballena piloto<span class="etq">la anomalía</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:100.00%"></span></span><span class="val">~37</span></div><div class="fila yo" role="listitem" aria-label="Humano: ~16"><span class="nom">Humano<span class="etq">nosotros</span></span><span class="pista" aria-hidden="true"><span class="b" style="width:43.24%"></span></span><span class="val">~16</span></div><div class="fila" role="listitem" aria-label="Gorila: ~9"><span class="nom">Gorila</span><span class="pista" aria-hidden="true"><span class="b" style="width:24.32%"></span></span><span class="val">~9</span></div><div class="fila" role="listitem" aria-label="Chimpancé: ~6–7"><span class="nom">Chimpancé</span><span class="pista" aria-hidden="true"><span class="b" style="width:17.57%"></span><span class="rg" style="left:16.22%;width:2.70%"></span></span><span class="val">~6–7</span></div><div class="fila" role="listitem" aria-label="Elefante africano: ~5.6"><span class="nom">Elefante africano</span><span class="pista" aria-hidden="true"><span class="b" style="width:15.14%"></span></span><span class="val">~5.6</span></div><div class="fila" role="listitem" aria-label="Guacamaya: ~1.9"><span class="nom">Guacamaya</span><span class="pista" aria-hidden="true"><span class="b" style="width:5.14%"></span></span><span class="val">~1.9</span></div><div class="fila" role="listitem" aria-label="Macaco: ~1.7"><span class="nom">Macaco</span><span class="pista" aria-hidden="true"><span class="b" style="width:4.59%"></span></span><span class="val">~1.7</span></div><div class="fila" role="listitem" aria-label="Cuervo grande: ~1.2"><span class="nom">Cuervo grande</span><span class="pista" aria-hidden="true"><span class="b" style="width:3.24%"></span></span><span class="val">~1.2</span></div></div><p class="paso-res">Gana: <b>Ballena piloto</b>. Nosotros: 2.º de 8.</p><blockquote class="cita">Este es un problema abierto y honesto.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Este es un problema abierto y honesto.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-cerebro">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">10 min<span class="pal"> · 1,930 palabras</span></span></summary>
+    <div class="texto" data-original="5.1">
 <p>Hasta aquí he estado demoliendo. Es momento de construir lo que sí se puede construir, porque la posición de que "todo es incomparable" es tan perezosa como la escalera que critico.</p>
 <p>La pregunta operativa es directa: <strong>¿el tamaño del cerebro predice la inteligencia?</strong></p>
 <p>La respuesta es no, pero la manera en que falla —cuatro veces, cada arreglo generando un problema nuevo— es más informativa que la negación.</p>
@@ -400,7 +740,27 @@ li::marker{color:var(--lamp);}
 <p>La convergencia evolutiva no copia el diseño. Copia la función.</p>
 <p>Y de ahí el veredicto sobre las escaleras: <strong>dentro de un linaje se pueden construir</strong>, porque los miembros comparten arquitectura y las métricas significan lo mismo en todos. <strong>Entre linajes no se pueden empalmar.</strong> Son escaleras paralelas apoyadas contra paredes distintas, y preguntar cuál llega más alto exige un suelo común que no existe.</p>
 <p>Colapsar un fenómeno multidimensional en un solo escalar no es medir. Es elegir, y ocultar que se eligió.</p>
-<h3 id="v-donde-vive-la-mente-cuando-no-esta-en-la-cabeza">V. Dónde vive la mente cuando no está en la cabeza</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#reparto"><span>Tema siguiente →</span><b>La mente repartida</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-reparto" data-ruta="reparto" data-titulo="La mente repartida">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">5 de 8<span class="en-rec"></span></span><a class="ant" href="#cerebro" aria-label="Tema anterior: Medir el cerebro">←</a><a class="sig" href="#ascidia" aria-label="Tema siguiente: La ascidia">→</a></nav>
+  <p class="eyebrow">Tema V · 3 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="6.0">V. Dónde vive la mente cuando no está en la cabeza</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">La mente no siempre está en una cabeza: a veces se reparte entre el genoma, el material, la obra y los otros.</p>
+    <ul class="puntos"><li>En el panal la información vive en cinco sitios: el genoma, la física de la cera, la estructura ya construida, la cognición de cada abeja y la transmisión social.</li><li>La <button type="button" class="gl" aria-expanded="false" data-termino="estigmergia" data-def="Término de Grassé (1959): coordinación a través de la obra, no de la comunicación. Lo que uno deja construido le dice al siguiente qué hacer.">estigmergia</button>: el obrero no habla con el obrero, habla con la obra. Clark y Chalmers lo llamarían <button type="button" class="gl" aria-expanded="false" data-termino="mente extendida" data-def="Clark y Chalmers: parte del pensamiento ocurre fuera del cuerpo, en las herramientas y el entorno que lo sostienen.">mente extendida</button>.</li><li>La medusa caja aprende sin cerebro; el moho <em>Physarum</em>, sin una neurona, reproduce la red ferroviaria de Tokio; el estentor, una sola célula, muestra <button type="button" class="gl" aria-expanded="false" data-termino="habituación" data-def="Dejar de responder a un estímulo repetido que no trae consecuencias. Es la forma más elemental de aprendizaje.">habituación</button>.</li><li>Si la habituación está en todas partes, el «puro instinto» casi no existe: hay un gradiente entre lo escrito de fábrica y lo que se actualiza en línea.</li></ul>
+  </div>
+  <div class="ix ix-pregunta" data-ix="pregunta" id="ix-reparto-1"><p class="k">Pregunta rápida</p><p class="ix-preg">¿Cuántas neuronas hacen falta para aprender algo?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Un cerebro, por pequeño que sea<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Unas cuantas: el gusano <em>C. elegans</em> tiene 302<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op correcta" data-i="2" aria-pressed="false">Ninguna<span class="marca-op tu">· tu respuesta</span><span class="marca-op bien">· la respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden></div><div class="r" data-i="1" hidden></div><div class="r" data-i="2" hidden></div><p>Ninguna. El estentor es una sola célula y se habitúa; la medusa caja aprende por asociación sin tener cerebro.</p><blockquote class="cita">Una sola célula. Sin neuronas. Con algo que cumple la definición operativa de aprendizaje.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Una sola célula. Sin neuronas. Con algo que cumple la definición operativa de aprendizaje.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-reparto">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">3 min<span class="pal"> · 663 palabras</span></span></summary>
+    <div class="texto" data-original="6.1">
 <p>Volvamos al panal, porque quedó una pregunta pendiente: si el hexágono no está en el genoma ni enteramente en la física ni enteramente en la abeja, ¿dónde está?</p>
 <p>Está repartido. Y el reparto es el hallazgo.</p>
 <div class="tabla"><div class="tabla-scroll"><table><thead><tr><th>Dónde vive la información</th><th>Qué aporta</th></tr></thead><tbody><tr><td>Genoma</td><td>Glándulas cereras, reglas de espaciamiento, conducta de termorregulación</td></tr><tr><td>Física del material</td><td>La cera fluida a 40 °C encuentra el hexágono sola</td></tr><tr><td>Estructura ya construida</td><td>Cada celda terminada indica a la siguiente obrera dónde depositar cera</td></tr><tr><td>Cognición individual</td><td>La celda de cinco lados que resuelve el empalme</td></tr><tr><td>Transmisión social</td><td>Lo que la colonia aprende y propaga entre generaciones</td></tr></tbody></table></div></div>
@@ -414,7 +774,27 @@ li::marker{color:var(--lamp);}
 <p>La habituación —dejar de responder a un estímulo repetido e inconsecuente— es la forma más elemental de aprendizaje, y aparece en <em>todas</em> partes: en el gusano <em>C. elegans</em> con sus 302 neuronas y su conectoma completamente mapeado, en la babosa marina <em>Aplysia</em> que le dio a Kandel el Nobel por las bases moleculares de la memoria, en organismos unicelulares sin sistema nervioso alguno.</p>
 <p>Si la habituación es universal, entonces "puro instinto" —conducta cien por ciento preespecificada, absolutamente inmodificable por la experiencia— es una categoría con población cercana a cero.</p>
 <p>No existen animales que reaccionen solo por instinto. Existe un continuo: qué proporción del programa conductual viene escrita de fábrica y qué proporción se actualiza en línea. Los insectos sociales están cargados hacia lo preespecificado; córvidos, primates y cefalópodos hacia lo actualizable. Es un gradiente, no un interruptor. Y la propia etología clásica —Lorenz, Tinbergen— abandonó hace décadas la dicotomía tajante que el lenguaje popular sigue usando con total naturalidad.</p>
-<h3 id="vi-la-ascidia-que-se-comio-su-propio-cerebro">VI. La ascidia que se comió su propio cerebro</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#ascidia"><span>Tema siguiente →</span><b>La ascidia</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-ascidia" data-ruta="ascidia" data-titulo="La ascidia">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">6 de 8<span class="en-rec"></span></span><a class="ant" href="#reparto" aria-label="Tema anterior: La mente repartida">←</a><a class="sig" href="#gallina" aria-label="Tema siguiente: La gallina">→</a></nav>
+  <p class="eyebrow">Tema VI · 2 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="7.0">VI. La ascidia que se comió su propio cerebro</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Pensar es caro, y solo se paga mientras haya decisiones que tomar.</p>
+    <ul class="puntos"><li>La larva de ascidia —pariente invertebrado cercano nuestro— nada con notocorda, cordón nervioso y un ganglio cerebral.</li><li>Al fijarse a una roca reabsorbe la cola, la notocorda y casi todo su sistema nervioso.</li><li>El cerebro humano gasta cerca del 20 % del metabolismo basal: un lujo que la selección desmonta cuando deja de rendir.</li><li><em>Sacculina</em>, los mixozoos y algunas salamandras cuentan lo mismo: la complejidad es una estrategia, no un destino.</li></ul>
+  </div>
+  <div class="ix ix-cita" id="ix-ascidia-1"><p class="k">Cita</p><blockquote class="cita">El sistema nervioso existe para moverse.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="El sistema nervioso existe para moverse.">Leer en contexto ↓</button></p></div>
+  <details class="original" id="texto-ascidia">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">2 min<span class="pal"> · 332 palabras</span></span></summary>
+    <div class="texto" data-original="7.1">
 <p>Hay un animal que hace explícito lo que todo lo anterior insinúa.</p>
 <p>Las ascidias son tunicados, y los tunicados son nuestros parientes invertebrados más cercanos. La larva de una ascidia es un renacuajo diminuto con notocorda, cordón nervioso dorsal y un ganglio cerebral. Nada libremente, detecta luz y gravedad, busca sustrato.</p>
 <p>Cuando encuentra la roca adecuada, se fija por la cabeza. Y entonces se desmonta: reabsorbe la cola, reabsorbe la notocorda, reabsorbe la mayor parte de su sistema nervioso, incluido el ganglio cerebral. Lo que queda es un saco filtrador adherido a la piedra, sin nada que se parezca a un cerebro.</p>
@@ -422,7 +802,27 @@ li::marker{color:var(--lamp);}
 <p>La lección real es más afilada. <strong>El sistema nervioso existe para moverse.</strong> Es el órgano del animal que debe decidir a dónde ir. Es carísimo —en el humano, el 20 % del metabolismo basal— y esa factura solo se justifica si hay decisiones que tomar. Si dejas de moverte, pensar deja de ser una ventaja y pasa a ser un lujo insostenible. La selección natural lo desmantela.</p>
 <p>Y una vez que ves ese principio, aparece por todas partes. <em>Sacculina</em>, nuestro villano inicial, es exactamente el mismo fenómeno llevado al extremo: un crustáceo que abandonó ojos, apéndices, segmentación y sistema nervioso porque, hundido dentro de un cangrejo, no tiene ninguna decisión que tomar. Los mixozoos, parásitos descendientes de cnidarios, se han reducido a puñados de células. Ciertas salamandras pletodóntidas tienen cerebros secundariamente simplificados por una restricción distinta y fascinante: genomas gigantescos que obligan a células enormes, y por tanto a menos células por unidad de volumen. La evolución del cerebro también está sujeta a la física del material con que se construye.</p>
 <p>Nada de esto encaja en una escalera. Son animales que estuvieron "arriba" y bajaron, porque abajo se vivía mejor. La dirección que la escalera presupone no existe: la complejidad no es un destino, es una estrategia, y como toda estrategia se abandona cuando deja de rendir.</p>
-<h3 id="vii-la-gallina-y-la-paradoja-de-la-carne">VII. La gallina y la paradoja de la carne</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#gallina"><span>Tema siguiente →</span><b>La gallina</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-gallina" data-ruta="gallina" data-titulo="La gallina">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">7 de 8<span class="en-rec"></span></span><a class="ant" href="#ascidia" aria-label="Tema anterior: La ascidia">←</a><a class="sig" href="#pulpo" aria-label="Tema siguiente: El pulpo y la experiencia">→</a></nav>
+  <p class="eyebrow">Tema VII · 4 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="8.0">VII. La gallina y la paradoja de la carne</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">La atribución de mente cae justo antes de comer: la clasificación sigue al acto y lo justifica.</p>
+    <ul class="puntos"><li>La gallina suma y resta con objetos ocultos, ordena cantidades de izquierda a derecha, espera por una recompensa mayor y deduce jerarquías.</li><li>Los gallos ajustan sus llamadas según quién escucha; las gallinas reaccionan en el cuerpo al estrés de sus pollitos.</li><li>Los cerebros de ave empaquetan neuronas a densidades que ningún mamífero alcanza.</li><li>La <button type="button" class="gl" aria-expanded="false" data-termino="paradoja de la carne" data-def="Loughnan, Bastian y Haslam: nos importan los animales y aun así los comemos. Para reducir el conflicto, les negamos mente.">paradoja de la carne</button>: basta recordarle a alguien que va a comer carne para que le atribuya al animal menos capacidad de sufrir.</li><li>El ensayo no dice qué hacer con esto. Deja el dato solo.</li></ul>
+  </div>
+  <div class="ix ix-opina" data-ix="opina" id="ix-gallina-1"><p class="k">¿Tú qué piensas?</p><p class="ix-preg">Antes de seguir: ¿dónde pondrías a la gallina?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Casi un autómata con plumas<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Más o menos a la altura de un perro<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">En la mitad superior del reino animal<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden><p>Es la respuesta de casi todo el mundo: «cerebro de pájaro» es un insulto en casi todos los idiomas europeos.</p></div><div class="r" data-i="1" hidden><p>Más cerca. El expediente dice algo más incómodo todavía.</p></div><div class="r" data-i="2" hidden><p>Coincides con el expediente. La pregunta interesante es por qué casi nadie más lo cree.</p></div><blockquote class="cita">La gallina está en la mitad superior del reino animal en prácticamente cualquier métrica cognitiva razonable, y por encima de varios mamíferos en tareas de numerosidad y autocontrol.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="La gallina está en la mitad superior del reino animal en prácticamente cualquier métrica cognitiva razonable, y por encima de varios mamíferos en tareas de numerosidad y autocontrol.">Leer en contexto ↓</button></p><blockquote class="cita">No decidimos que la gallina es tonta y en consecuencia la comemos. La comemos, y en consecuencia decidimos que es tonta.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="No decidimos que la gallina es tonta y en consecuencia la comemos. La comemos, y en consecuencia decidimos que es tonta.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-gallina">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">4 min<span class="pal"> · 799 palabras</span></span></summary>
+    <div class="texto" data-original="8.1">
 <p>Ahora quiero cobrar la deuda que abrí en la segunda sección: por qué necesitamos tanto la escalera.</p>
 <p>Pregúntale a cualquiera qué animal es tonto. Con altísima probabilidad la respuesta incluirá a la gallina. "Cerebro de pájaro" es un insulto en prácticamente todos los idiomas europeos. La gallina es el arquetipo cultural del autómata emplumado.</p>
 <p>Veamos el expediente. La síntesis de referencia es la de Lori Marino, <em>Thinking chickens</em>, publicada en <em>Animal Cognition</em> en 2017, que compila décadas de trabajo experimental.</p>
@@ -443,7 +843,27 @@ li::marker{color:var(--lamp);}
 <p>Y funciona con una elegancia notable. Fíjate en la estructura del argumento clásico: la consideración moral se debe a los seres con capacidades mentales suficientes; determinamos las capacidades mentales por observación; la observación coloca a estos animales abajo; por lo tanto podemos hacer con ellos lo que queramos. Cada paso parece impecable. El truco está en que el tercero no es independiente del cuarto. Medimos con una regla que ya sabe qué resultado necesitamos.</p>
 <p>No voy a decirte qué hacer con esto. No es mi trabajo y además sería más cómodo para ti que lo hiciera: convertir el argumento en un sermón te da permiso de rechazar el sermón y quedarte con la conciencia intacta.</p>
 <p>Prefiero dejarte el dato solo, que es peor.</p>
-<h3 id="viii-dos-veces-se-invento-la-mente-y-no-se-parecen">VIII. Dos veces se inventó la mente, y no se parecen</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#pulpo"><span>Tema siguiente →</span><b>El pulpo y la experiencia</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-pulpo" data-ruta="pulpo" data-titulo="El pulpo y la experiencia">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">8 de 8<span class="en-rec"></span></span><a class="ant" href="#gallina" aria-label="Tema anterior: La gallina">←</a><a class="sig" href="#referencias" aria-label="Referencias">→</a></nav>
+  <p class="eyebrow">Tema VIII · 3 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="9.0">VIII. Dos veces se inventó la mente, y no se parecen</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Darwin explicó el diseño, no la experiencia: ahí la derrota de Kant fue solo parcial.</p>
+    <ul class="puntos"><li>Dos tercios de las ~500 millones de neuronas del pulpo están en los brazos. No está claro si ahí hay uno, ocho o nueve sujetos.</li><li>Nuestro último ancestro común vivió hace unos 600 millones de años: su mente y la nuestra se construyeron por separado.</li><li>Nagel: puedo saberlo todo sobre la ecolocación y no saber cómo es tenerla.</li><li>Sabemos por qué el panal es hexagonal; no sabemos si se siente algo al ser la abeja. El <button type="button" class="gl" aria-expanded="false" data-termino="problema difícil" data-def="Explicar por qué hay experiencia —por qué se siente algo— y no solo cómo funciona lo que la produce. El nombre es de Chalmers.">problema difícil</button> sigue abierto.</li><li>La escalera cae dos veces: empíricamente y moralmente.</li></ul>
+  </div>
+  <div class="ix ix-duelo" data-ix="duelo" id="ix-pulpo-1"><p class="k">Duelo</p><p class="ix-preg">¿Qué le quitó Darwin a Kant, y qué no?</p><div class="lados"><div class="lado"><p class="lado-t">El diseño</p><p class="quien">Lo explicó Darwin</p><p>La aparente finalidad de lo vivo —el panal hexagonal— se explica sin propósito ni diseñador: reglas locales, física de la cera y selección acumulada.</p><blockquote class="cita">Competencia sin comprensión. Razones flotantes que no pertenecen a nadie.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Competencia sin comprensión. Razones flotantes que no pertenecen a nadie.">Leer en contexto ↓</button></p></div><div class="vs" aria-hidden="true">vs</div><div class="lado"><p class="lado-t">La experiencia</p><p class="quien">Sigue abierta</p><p>Si hay algo que se siente al ser esa abeja, nadie lo ha explicado. Nagel lo planteó en 1974; Chalmers le puso nombre.</p><blockquote class="cita">Darwin explicó el diseño. No explicó la experiencia.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Darwin explicó el diseño. No explicó la experiencia.">Leer en contexto ↓</button></p></div></div><div class="veredicto" aria-live="polite"><p class="k">Lo que dice el ensayo</p><blockquote class="cita">La derrota de Kant fue real y fue parcial: perdió el terreno del diseño y conservó, sin quererlo, el de la experiencia.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="La derrota de Kant fue real y fue parcial: perdió el terreno del diseño y conservó, sin quererlo, el de la experiencia.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-pulpo">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">3 min<span class="pal"> · 543 palabras</span></span></summary>
+    <div class="texto" data-original="9.1">
 <p>Un pulpo tiene alrededor de 500 millones de neuronas. Dos tercios de ellas no están en el cerebro central sino en los brazos. Cada brazo procesa información táctil y química, resuelve problemas locales y ejecuta movimientos con considerable autonomía respecto del centro. Un brazo seccionado sigue explorando, alcanzando, retirándose ante estímulos nocivos.</p>
 <p>Lo que hace esto vertiginoso no es la cifra. Es que la pregunta "¿qué está pensando el pulpo?" no tiene un sujeto claramente definido. No sabemos si hay uno, ocho, o nueve.</p>
 <p>Peter Godfrey-Smith construyó sobre esto los argumentos de <em>Other Minds</em> y <em>Metazoa</em>, y el punto central es cronológico. Nuestro último ancestro común con el pulpo vivió hace unos 600 millones de años y era, con toda probabilidad, algo parecido a un gusano plano con un sistema nervioso rudimentario. Todo lo que un pulpo tiene de mente y todo lo que nosotros tenemos de mente se construyó <strong>por separado</strong>, desde ese punto, sin comunicación.</p>
@@ -458,7 +878,18 @@ li::marker{color:var(--lamp);}
 <p>Y se cae moralmente: porque nunca fue un instrumento de medición. La construimos para saber a quién le debemos algo, y la calibramos —sin darnos cuenta, o dándonos cuenta apenas lo suficiente— para que la respuesta fuera la que nos convenía.</p>
 <p>La escalera nunca fue un mapa del mundo.</p>
 <p>Fue una coartada.</p>
-<h3 id="referencias">Referencias</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#referencias"><span>Al final →</span><b>Referencias</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-referencias" data-ruta="referencias" data-titulo="Referencias">
+  <nav class="tema-nav" aria-label="Navegación"><a href="#inicio">← Temas</a><span class="cuenta"></span><a class="ant" href="#pulpo" aria-label="Último tema">←</a></nav>
+  <h2 class="titulo" data-original="10.0">Referencias</h2>
+  <div class="texto" data-original="10.1">
 <p><strong>Sobre la escalera y su historia</strong></p>
 <ul><li>Lovejoy, A. (1936). <em>The Great Chain of Being</em>. Harvard University Press.</li><li>Aristóteles, <em>Historia de los animales</em>; <em>De anima</em>.</li></ul>
 <p><strong>Abejas y geometría</strong></p>
@@ -475,69 +906,180 @@ li::marker{color:var(--lamp);}
 <ul><li>Loughnan, S., Haslam, N., Bastian, B. (2010). The role of meat consumption in the denial of moral status and mind to meat animals. <em>Appetite</em> 55(1).</li><li>Bastian, B. et al. (2012). Don't mind meat? The denial of mind to animals used for human consumption. <em>Personality and Social Psychology Bulletin</em> 38(2).</li></ul>
 <p><strong>Parásitos y simplificación secundaria</strong></p>
 <ul><li>Høeg, J. (1995). The biology and life cycle of the Rhizocephala. <em>Journal of the Marine Biological Association</em> 75.</li><li>Roth, G., Blanke, J., Wake, D. (1994). Cell size predicts morphological complexity in the brains of frogs and salamanders. <em>PNAS</em> 91.</li></ul>
-  <footer class="end">
-    <span>Alejandro Vázquez · 2026</span>
-    <a href="#portada">Volver al inicio ↑</a>
-  </footer>
+</div>
+  <nav class="tema-pie" aria-label="Seguir"><a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a></nav>
+</section>
 </main>
 
+<div class="gl-pop" id="gl-pop" role="dialog" aria-modal="false" hidden></div>
+<script type="application/json" id="datos-app">{"pieza": "inteligencia-animal", "titulo": "No hay escalera de la inteligencia animal", "orden": ["villano", "escalera", "abeja", "cerebro", "reparto", "ascidia", "gallina", "pulpo"], "recorrido": ["villano", "escalera", "abeja", "cerebro", "gallina", "pulpo"], "nombres": {"villano": "El villano", "escalera": "La escalera heredada", "abeja": "La abeja y el hexágono", "cerebro": "Medir el cerebro", "reparto": "La mente repartida", "ascidia": "La ascidia", "gallina": "La gallina", "pulpo": "El pulpo y la experiencia"}, "alias": {"resumen": {"r": "inicio", "ancla": "resumen"}, "i-el-villano-entra-primero": {"r": "villano", "texto": true}, "ii-la-escalera-que-heredamos-sin-darnos-cuenta": {"r": "escalera", "texto": true}, "iii-la-abeja-que-resolvio-un-teorema-sin-saber-que-existia": {"r": "abeja", "texto": true}, "iv-la-escalera-que-casi-funciona": {"r": "cerebro", "texto": true}, "v-donde-vive-la-mente-cuando-no-esta-en-la-cabeza": {"r": "reparto", "texto": true}, "vi-la-ascidia-que-se-comio-su-propio-cerebro": {"r": "ascidia", "texto": true}, "vii-la-gallina-y-la-paradoja-de-la-carne": {"r": "gallina", "texto": true}, "viii-dos-veces-se-invento-la-mente-y-no-se-parecen": {"r": "pulpo", "texto": true}, "referencias": {"r": "referencias"}, "temas": {"r": "inicio", "ancla": "temas"}, "introduccion": {"r": "inicio"}}}</script>
 <script>
 (function(){
-  var bar=document.getElementById('bar'),t=document.getElementById('toggle');
-  function prog(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;
-    bar.style.width=(m>0?(h.scrollTop/m)*100:0)+'%';}
-  addEventListener('scroll',prog,{passive:true});prog();
-  t.addEventListener('click',function(){
-    var r=document.documentElement,cur=r.getAttribute('data-theme');
-    if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
-    var nx=cur==='dark'?'light':'dark';r.setAttribute('data-theme',nx);
-    try{localStorage.setItem('av-tema',nx);}catch(e){}
-  });
-  try{var sv=localStorage.getItem('av-tema');if(sv)document.documentElement.setAttribute('data-theme',sv);}catch(e){}
-  var links=[].slice.call(document.querySelectorAll('#rail a'));
-  var secs=links.map(function(a){return document.getElementById(a.dataset.target);}).filter(Boolean);
-  if('IntersectionObserver' in window && secs.length){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){
-      if(e.isIntersecting){links.forEach(function(a){
-        a.classList.toggle('on',a.dataset.target===e.target.id);});}});},
-      {rootMargin:'-20% 0px -70% 0px'});
-    secs.forEach(function(s){io.observe(s);});
-  }
+'use strict';
+var D=JSON.parse(document.getElementById('datos-app').textContent);
+var raiz=document.documentElement, app=document.getElementById('app');
+var LS='av-app-'+D.pieza+':';
+function lee(k,d){try{var v=localStorage.getItem(LS+k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function guarda(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}}
+function sesion(k,v){try{if(v===undefined)return sessionStorage.getItem(LS+k);if(v===null)sessionStorage.removeItem(LS+k);else sessionStorage.setItem(LS+k,v);}catch(e){}}
+function cada(sel,fn,base){[].forEach.call((base||document).querySelectorAll(sel),fn);}
 
-  // la barra flotante se esconde al bajar y reaparece al subir — solo en
-  // móvil, donde el texto ocupa todo el ancho y la barra le caía encima.
-  //
-  // SIN requestAnimationFrame a propósito. La primera versión usaba un rAF
-  // como amortiguador, con un cerrojo que solo se soltaba dentro del propio
-  // rAF; cuando el navegador lo suspende —pestaña en segundo plano, o el modo
-  // de bajo consumo del iPhone, que Safari estrangula sin piedad— el cerrojo
-  // se quedaba echado y la barra no volvía NUNCA. El trabajo real son dos
-  // comparaciones y un toggle de clase: hacerlo directo en el listener pasivo
-  // es más barato que el andamio que lo protegía.
-  // La decisión vive en una función pura —sin DOM, sin efectos— para poder
-  // probarla con una tabla de verdad. UMBRAL: no se esconde en los primeros
-  // 240px, para que la portada nunca aparezca sin barra. HISTERESIS de 6px:
-  // sin ella, el rebote elástico de iOS la haría parpadear.
-  function decidirBarra(y,ult,movil){
-    if(!movil){return 'mostrar';}
-    if(y>ult+6&&y>240){return 'ocultar';}
-    if(y<ult-6){return 'mostrar';}
-    return 'nada';
+/* ── tema claro / oscuro: el mismo interruptor que las páginas del archivo ── */
+try{var sv=localStorage.getItem('av-tema');if(sv)raiz.setAttribute('data-theme',sv);}catch(e){}
+document.getElementById('toggle').addEventListener('click',function(){
+  var cur=raiz.getAttribute('data-theme');
+  if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  var nx=cur==='dark'?'light':'dark';raiz.setAttribute('data-theme',nx);
+  try{localStorage.setItem('av-tema',nx);}catch(e){}
+});
+
+/* ── barra de avance de la pantalla y barra flotante que se esconde al bajar (móvil) ── */
+var bar=document.getElementById('bar');
+function prog(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.width=(m>0?(h.scrollTop/m)*100:0)+'%';}
+addEventListener('scroll',prog,{passive:true});
+var tb=document.querySelector('.topbar'),ult=0,mv=matchMedia('(max-width:640px)');
+addEventListener('scroll',function(){
+  var y=scrollY>0?scrollY:0;
+  if(mv.matches&&y>ult+6&&y>240)tb.classList.add('oculta');else if(!mv.matches||y<ult-6)tb.classList.remove('oculta');
+  ult=y;
+},{passive:true});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){tb.classList.remove('oculta');}});
+
+/* ── los interactivos: se enganchan antes de despegar las pantallas ── */
+function marcaOps(el,i){cada('.op',function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-i')===String(i)));},el.querySelector('.ops'));}
+var IX={
+  opina:function(el){
+    var resp=el.querySelector('.resp');
+    function elige(i,guardar){marcaOps(el,i);resp.hidden=false;
+      cada('.r',function(r){r.hidden=r.getAttribute('data-i')!==String(i);},resp);
+      if(guardar)guarda(el.id,i);}
+    cada('.op',function(b){b.addEventListener('click',function(){elige(b.getAttribute('data-i'),true);});},el);
+    var g=lee(el.id,null);if(g!==null)elige(g,false);
+  },
+  pregunta:function(el){IX.opina(el);
+    function marca(){if(el.querySelector('.op[aria-pressed="true"]'))el.classList.add('respondida');}
+    cada('.op',function(b){b.addEventListener('click',marca);},el);marca();
+  },
+  duelo:function(el){
+    var ver=el.querySelector('.veredicto'),ops=el.querySelector('.ops.voto');if(!ops)return;
+    function elige(i,guardar){marcaOps(el,i);ver.hidden=false;if(guardar)guarda(el.id,i);}
+    cada('.op',function(b){b.addEventListener('click',function(){elige(b.getAttribute('data-i'),true);});},ops);
+    var g=lee(el.id,null);if(g!==null)elige(g,false);
+  },
+  desliz:function(el){
+    var r=el.querySelector('input[type=range]'),pasos=el.querySelectorAll('.paso'),ms=el.querySelectorAll('.marcas button');
+    function ve(i){i=+i;r.value=i;
+      [].forEach.call(pasos,function(p,k){p.hidden=k!==i;});
+      [].forEach.call(ms,function(m,k){m.setAttribute('aria-current',String(k===i));});
+      r.setAttribute('aria-valuetext',ms[i]?ms[i].textContent:'');}
+    r.addEventListener('input',function(){ve(r.value);});
+    [].forEach.call(ms,function(m,k){m.addEventListener('click',function(){ve(k);});});
+    ve(0);
   }
-  var tb=document.querySelector('.topbar'),ult=0,mv=matchMedia('(max-width:640px)');
-  addEventListener('scroll',function(){
-    var y=scrollY>0?scrollY:0, d=decidirBarra(y,ult,mv.matches);
-    if(d==='ocultar'){tb.classList.add('oculta');}
-    else if(d==='mostrar'){tb.classList.remove('oculta');}
-    ult=y;
-  },{passive:true});
-  // dos redes de seguridad: al volver a la pestaña y al cambiar de tamaño,
-  // la barra reaparece pase lo que pase.
-  mv.addEventListener('change',function(){tb.classList.remove('oculta');});
-  document.addEventListener('visibilitychange',function(){
-    if(!document.hidden){tb.classList.remove('oculta');ult=scrollY>0?scrollY:0;}
-  });
+};
+cada('[data-ix]',function(el){var f=IX[el.getAttribute('data-ix')];if(f)f(el);},app);
+
+/* ── las pantallas: solo la activa vive en <main> ── */
+var P={};cada('.pantalla',function(s){P[s.getAttribute('data-ruta')]=s;},app);
+raiz.classList.add('js');
+Object.keys(P).forEach(function(k){if(P[k].parentNode)P[k].parentNode.removeChild(P[k]);});
+var vistos=lee('vistos',{});
+
+function rutaDe(h){
+  h=(h||'').replace(/^#/,'');try{h=decodeURIComponent(h);}catch(e){}
+  if(!h||h==='inicio'||h==='portada')return {r:'inicio'};
+  if(h==='recorrido')return {r:'recorrido'};
+  if(P[h])return {r:h};
+  if(D.alias[h])return D.alias[h];
+  return {r:'inicio'};
+}
+function pintaVistos(){
+  var n=0;
+  cada('.tema-btn',function(a){var v=!!vistos[a.getAttribute('data-tema')];a.classList.toggle('visto',v);if(v)n++;},P.inicio);
+  var pr=P.inicio.querySelector('.progreso');
+  if(pr){pr.hidden=!n;var t=pr.querySelector('.cuantos');if(t)t.textContent='Has visto '+n+' de '+D.orden.length+' temas';}
+}
+function pintaRecorrido(r){
+  var en=sesion('modo')==='recorrido',k=D.recorrido.indexOf(r);
+  raiz.classList.toggle('recorriendo',en&&k>=0);
+  if(!(en&&k>=0))return;
+  var s=P[r],sig=D.recorrido[k+1],a=s.querySelector('.sig-rec'),c=s.querySelector('.en-rec');
+  if(c)c.textContent='Recorrido '+(k+1)+' de '+D.recorrido.length;
+  if(a){if(sig){a.href='#'+sig;a.querySelector('b').textContent=D.nombres[sig];a.querySelector('span').textContent='Sigue en el recorrido →';}
+        else{a.href='#inicio';a.querySelector('b').textContent='Volver a los temas';a.querySelector('span').textContent='Fin del recorrido';}}
+}
+var actual=null,primera=true;
+function muestra(){
+  var x=rutaDe(location.hash);
+  if(x.r==='recorrido'){sesion('modo','recorrido');location.replace('#'+D.recorrido[0]);return;}
+  var s=P[x.r]||P.inicio;
+  if(actual!==s){while(app.firstChild)app.removeChild(app.firstChild);app.appendChild(s);actual=s;}
+  if(s.classList.contains('tema')){vistos[x.r]=1;guarda('vistos',vistos);}
+  pintaVistos();pintaRecorrido(x.r);
+  document.title=(s.getAttribute('data-titulo')?s.getAttribute('data-titulo')+' · ':'')+D.titulo;
+  var destino=null;
+  if(x.texto){var d=s.querySelector('details.original');if(d){d.open=true;destino=d;}}
+  if(x.ancla){destino=s.querySelector('[id="'+x.ancla+'"]');if(destino&&destino.tagName==='DETAILS')destino.open=true;}
+  /* cambiar de pantalla es instantáneo: el scroll suave de «la madrugada»
+     haría que la pantalla nueva aparezca a media altura y luego suba */
+  if(destino)destino.scrollIntoView({behavior:'instant'});else scrollTo({top:0,left:0,behavior:'instant'});
+  if(!primera){var h=s.querySelector('h2.titulo')||s.querySelector('h1');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}
+  primera=false;tb.classList.remove('oculta');prog();
+}
+addEventListener('hashchange',muestra);
+/* elegir un tema desde la entrada saca del recorrido; el botón del recorrido lo arma */
+app.addEventListener('click',function(e){
+  var a=e.target.closest('a.tema-btn');if(a)sesion('modo',null);
+});
+var reinicio=P.inicio.querySelector('.reiniciar');
+if(reinicio)reinicio.addEventListener('click',function(){vistos={};guarda('vistos',vistos);pintaVistos();});
+
+/* ← → entre temas, salvo si el foco está en un control */
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.key==='Escape'){cierraGl();var z=document.querySelector('.zoom');if(z)z.remove();return;}
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  var t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+  if(!actual||!actual.classList.contains('tema'))return;
+  var a=actual.querySelector(e.key==='ArrowRight'?'.tema-nav .sig':'.tema-nav .ant');
+  if(a&&a.getAttribute('aria-disabled')!=='true'){e.preventDefault();location.hash=a.getAttribute('href');}
+});
+
+/* ── glosario emergente ── */
+var pop=document.getElementById('gl-pop'),popDe=null;
+function cierraGl(){pop.hidden=true;if(popDe){popDe.setAttribute('aria-expanded','false');popDe=null;}}
+function abreGl(b){
+  if(popDe===b){cierraGl();return;}cierraGl();
+  pop.innerHTML='';var t=document.createElement('b');t.textContent=b.getAttribute('data-termino');
+  var p=document.createElement('span');p.textContent=b.getAttribute('data-def');pop.appendChild(t);pop.appendChild(p);
+  pop.hidden=false;popDe=b;b.setAttribute('aria-expanded','true');
+  var r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+  var x=Math.max(12,Math.min(r.left,innerWidth-w-12)),y=r.bottom+8;
+  if(y+h>innerHeight-12)y=Math.max(12,r.top-h-8);
+  pop.style.left=x+'px';pop.style.top=y+'px';
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.gl');
+  if(b){e.preventDefault();abreGl(b);return;}
+  if(!e.target.closest('.gl-pop'))cierraGl();
+  /* «leer en contexto»: abre el tramo íntegro y señala el pasaje */
+  var c=e.target.closest('.en-contexto');
+  if(c){var s=c.closest('.pantalla'),d=s&&s.querySelector('details.original');if(!d)return;
+    d.open=true;var q=norm(c.getAttribute('data-cita')).slice(0,60),hit=null;
+    cada('p,li,td,blockquote,h4',function(n){if(!hit&&norm(n.textContent).indexOf(q)>=0)hit=n;},d);
+    if(hit){hit.classList.add('resalta');hit.scrollIntoView({block:'center'});setTimeout(function(){hit.classList.remove('resalta');},2600);}
+    else d.scrollIntoView();
+    return;}
+  /* figuras del texto íntegro: un toque las amplía */
+  var im=e.target.closest('.texto figure.fig img');
+  if(im){var z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Figura ampliada');
+    var c2=im.cloneNode();c2.removeAttribute('loading');z.appendChild(c2);z.addEventListener('click',function(){z.remove();});document.body.appendChild(z);}
+});
+addEventListener('scroll',function(){if(!pop.hidden)cierraGl();},{passive:true});
+function norm(t){return (t||'').replace(/[*\s ]+/g,' ').trim().toLowerCase();}
+
+muestra();
 })();
 </script>
-<script src="/comentarios.js" data-pieza="inteligencia-animal" data-endpoint="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" defer></script>
+<script src="/comentarios.js" data-pieza="inteligencia-animal" data-modo="app" data-endpoint="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" defer></script>
 </html>

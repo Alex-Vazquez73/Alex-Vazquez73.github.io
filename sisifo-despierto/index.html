@@ -1,5 +1,22 @@
 <!doctype html>
-<html lang="es">
+<!--
+  plantilla_ensayo_app.html — la plantilla común de los ensayos interactivos
+  del Archivo (Fase 2, 2026-12-06). NO se edita el HTML de salida a mano:
+  el contenido vive en el *_app.md de cada pieza y en su .md original, y
+  construir_app_ensayo.py rellena los huecos {{…}} de aquí.
+
+  Cómo funciona la página:
+  - Todas las pantallas (entrada, un tema por tramo, referencias) se
+    escriben en el HTML. Sin JavaScript se leen una tras otra, como una
+    página larga: nada queda escondido para siempre.
+  - Con JavaScript, la app despega las pantallas y deja en <main> solo la
+    activa, según el #hash. Así el botón «atrás» funciona, cada tema tiene
+    su enlace, y el buzón (/comentarios.js) sabe qué tema se está leyendo:
+    busca el título en main h2/h3.
+  - Lo que el lector elige (temas vistos, respuestas) se guarda en su
+    navegador (localStorage, clave av-app-<pieza>:…). No se manda a nadie.
+-->
+<html lang="es" class="c-fil">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Imaginar a Sísifo despierto</title>
@@ -281,46 +298,300 @@ li::marker{color:var(--lamp);}
 .cat b{color:var(--ink);font-weight:500;}
 .cat:hover{color:var(--ink);}
 .cat:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
+
+/* ══ la app de ensayo (común a todo el archivo) ═════════════════════════ */
+.k{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--ink-soft);margin:0 0 .95rem;display:flex;
+  align-items:center;gap:.55rem;flex-wrap:wrap;font-weight:400;}
+/* la marca «Borrador de Claude»: solo existe mientras Alex revisa */
+.tag{display:none;font-family:"IBM Plex Mono",monospace;font-size:.56rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-soft);border:1px dashed var(--ink-soft);
+  border-radius:2px;padding:.12rem .45rem;line-height:1.4;font-style:normal;font-weight:400;}
+.borrador .tag{display:inline-block;}
+.aviso-borrador{display:none;}
+.borrador .aviso-borrador{display:block;margin:4.6rem 0 0;padding:1rem 1.15rem;
+  border:1px dashed var(--ink-soft);border-radius:2px;font-family:"IBM Plex Mono",monospace;
+  font-size:.72rem;line-height:1.7;color:var(--ink-soft);}
+.borrador .aviso-borrador strong{color:var(--ink);font-weight:500;}
+.borrador #p-inicio .cover{padding-top:2.6rem;}
+
+/* ── entrada ── */
+.pregunta{margin:3.2rem 0 2.6rem;}
+.pregunta blockquote{margin:0 0 .9rem;font-size:clamp(1.55rem,5.6vw,2.15rem);line-height:1.22;
+  letter-spacing:-.01em;text-wrap:balance;}
+.fuente{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.06em;color:var(--ink-soft);margin:0;}
+.treinta{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
+  border-radius:2px;padding:1.35rem 1.3rem .6rem;margin:0 0 1.2rem;}
+.treinta p{margin:0 0 1rem;}
+.progreso{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.08em;color:var(--ink-soft);
+  margin:-.3rem 0 1.1rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;}
+.progreso[hidden]{display:none;}
+.progreso button{font:inherit;color:var(--ink-soft);background:none;border:0;border-bottom:1px dotted var(--ink-soft);
+  padding:.3rem 0;cursor:pointer;}
+.progreso button:hover{color:var(--ink);}
+.temas{list-style:none;margin:0 0 2.2rem;padding:0;display:grid;gap:.7rem;}
+.temas li{margin:0;padding:0;}
+.tema-btn{display:grid;grid-template-columns:2.3rem 1fr;gap:.15rem .6rem;height:100%;
+  padding:1rem 1.05rem .95rem;background:var(--surface);border:1px solid var(--rule);border-radius:2px;
+  text-decoration:none;color:inherit;transition:border-color .2s,box-shadow .2s;}
+.tema-btn:hover{border-color:var(--ink-soft);}
+.tema-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-btn .rn{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.08em;color:var(--lamp);padding-top:.3rem;}
+.tema-btn .nm{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;line-height:1.25;font-weight:400;}
+.tema-btn .ds{grid-column:2;font-size:.97rem;line-height:1.45;color:var(--ink-soft);font-style:italic;}
+.tema-btn .meta{grid-column:2;display:flex;gap:.9rem;margin-top:.4rem;font-family:"IBM Plex Mono",monospace;
+  font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-btn .ok{display:none;color:var(--ink);}
+.tema-btn .ok i{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--c);margin-right:.35rem;}
+.tema-btn.visto{box-shadow:inset 2px 0 0 var(--c);}
+.tema-btn.visto .ok{display:inline;}
+.acciones{display:flex;flex-wrap:wrap;gap:.65rem;margin:0 0 1rem;}
+.btn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.9rem;padding:.55rem 1.05rem;
+  background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:2px;
+  font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+  text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s;}
+.btn:hover{border-color:var(--ink-soft);}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.btn.principal{color:var(--lamp);border-color:var(--lamp);background:var(--lamp-glow);}
+.btn small{font-size:inherit;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;}
+
+/* ── el texto íntegro, plegado ── */
+details.original{margin:1.6rem 0 2.6rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+details.original>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.65rem;
+  min-height:3.1rem;padding:.55rem 0;font-family:"IBM Plex Mono",monospace;font-size:.7rem;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);}
+details.original>summary::-webkit-details-marker{display:none;}
+details.original>summary:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+details.original>summary .fl{display:inline-block;transition:transform .2s;}
+details.original[open]>summary .fl{transform:rotate(90deg);}
+details.original>summary .min{margin-left:auto;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;}
+details.original>summary .plegar{display:none;}
+details.original[open]>summary .plegar{display:inline;}
+details.original[open]>summary .abrir{display:none;}
+details.original .texto{padding:.8rem 0 1.4rem;}
+details.original h3.sub-tramo{scroll-margin-top:1.5rem;}
+/* lo que el .md trae entre el título y el primer tramo (la firma, un enlace al mapa) */
+.cab-extra p{font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.04em;color:var(--ink-soft);margin:0 0 .9rem;}
+.cab-extra a{color:var(--lamp);}
+details.original .texto>:first-child{margin-top:.6rem;}
+#p-inicio details.original .texto{font-size:.97em;}
+
+/* ── un tema ── */
+.tema-nav{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:0 0 2.4rem;
+  font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-nav a{display:inline-flex;align-items:center;min-height:2.6rem;min-width:2.6rem;justify-content:center;
+  padding:0 .7rem;border:1px solid var(--rule);border-radius:2px;color:var(--ink-soft);text-decoration:none;background:var(--surface);}
+.tema-nav a:hover{color:var(--ink);border-color:var(--ink-soft);}
+.tema-nav a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-nav .cuenta{margin-right:auto;padding-left:.35rem;line-height:1.5;}
+.tema-nav .en-rec{display:none;color:var(--lamp);}
+.recorriendo .tema-nav .en-rec{display:inline;}
+.tema-nav .en-rec::before{content:" · ";}
+.tema-nav [aria-disabled="true"]{opacity:.35;pointer-events:none;}
+.pantalla.tema{padding-top:5rem;}
+.tema .eyebrow{margin:0 0 1.2rem;}
+h2.titulo{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:clamp(1.95rem,6.6vw,2.7rem);
+  line-height:1.1;letter-spacing:-.016em;margin:0 0 2.2rem;text-wrap:balance;}
+h2.titulo:focus{outline:none;}
+.capa{margin:0 0 1rem;}
+.idea{font-family:"Fraunces",Georgia,serif;font-weight:300;font-size:1.36rem;line-height:1.38;
+  margin:0 0 1.5rem;text-wrap:pretty;}
+.puntos{margin:0 0 1.2rem;}
+.puntos li{margin:0 0 .7rem;}
+.tema-pie{display:grid;gap:.6rem;margin:3rem 0 0;padding-top:1.6rem;border-top:1px solid var(--rule);}
+.tema-pie a{display:flex;flex-direction:column;gap:.2rem;padding:.85rem 1rem;border:1px solid var(--rule);
+  border-radius:2px;background:var(--surface);text-decoration:none;color:var(--ink);}
+.tema-pie a:hover{border-color:var(--ink-soft);}
+.tema-pie a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-pie a span{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-pie a b{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.08rem;}
+.tema-pie a.sig-rec{display:none;border-color:var(--lamp);}
+.tema-pie a.sig-rec span{color:var(--lamp);}
+.recorriendo .tema-pie a.sig-rec{display:flex;}
+
+/* ── interactivos (catálogo cerrado) ── */
+.ix{background:var(--surface);border:1px solid var(--rule);border-radius:2px;padding:1.3rem 1.2rem 1.15rem;margin:2.4rem 0;}
+.ix-preg{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.22rem;line-height:1.35;margin:0 0 1.15rem;text-wrap:pretty;}
+.ops{display:grid;gap:.55rem;}
+.op{display:block;width:100%;text-align:left;font:inherit;font-size:1.02rem;line-height:1.4;color:var(--ink);
+  background:var(--ground);border:1px solid var(--rule);border-radius:2px;padding:.75rem .95rem;min-height:3rem;cursor:pointer;
+  transition:border-color .2s,box-shadow .2s;}
+.op:hover{border-color:var(--ink-soft);}
+.op:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.op[aria-pressed="true"]{border-color:var(--lamp);box-shadow:inset 3px 0 0 var(--lamp);}
+.op .marca-op{display:none;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;margin-left:.5rem;color:var(--ink-soft);}
+.op[aria-pressed="true"] .tu{display:inline;}
+.ix-pregunta.respondida .op.correcta{border-color:var(--c);box-shadow:inset 3px 0 0 var(--c);}
+.ix-pregunta.respondida .op.correcta .bien{display:inline;color:var(--ink);}
+.resp{margin-top:1.25rem;padding-top:1.15rem;border-top:1px solid var(--rule);}
+.resp[hidden],.r[hidden],.veredicto[hidden]{display:none;}
+.resp p{margin:0 0 .9rem;}
+.resp .r{margin:0 0 .4rem;}
+blockquote.cita{margin:.2rem 0 .5rem;padding-left:1.1rem;font-size:1.12rem;line-height:1.48;}
+.cita-pie{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.07em;color:var(--ink-soft);
+  margin:0 0 1rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;}
+/* dentro de un duelo o una respuesta, «.lado p» y «.resp p» le ganarían */
+.ix p.cita-pie{font-size:.64rem;line-height:1.5;margin:0 0 1rem;}
+.en-contexto{font:inherit;letter-spacing:inherit;color:var(--lamp);background:none;border:0;padding:.35rem 0;cursor:pointer;
+  border-bottom:1px dotted var(--lamp);}
+.en-contexto:hover{color:var(--ink);}
+.ix-cita{background:none;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);border-radius:0;padding:1.6rem 0 .6rem;}
+.ix-cita blockquote.cita{font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.28;border-left:0;padding:0;margin:0 0 1rem;}
+.ix-cita blockquote.cita::before{content:"«";color:var(--lamp);}
+.ix-cita blockquote.cita::after{content:"»";color:var(--lamp);}
+/* línea de tiempo */
+.linea{list-style:none;margin:.4rem 0 .2rem;padding:0 0 0 1.15rem;border-left:1px solid var(--rule);}
+.linea li{position:relative;margin:0 0 1.25rem;padding-left:.55rem;}
+.linea li:last-child{margin-bottom:.2rem;}
+.linea li::before{content:"";position:absolute;left:-1.15rem;top:.42rem;width:.6rem;height:.6rem;border-radius:50%;
+  background:var(--lamp);transform:translateX(-50%);box-shadow:0 0 0 3px var(--surface);}
+.linea .cuando{display:block;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lamp);}
+.linea .quien{display:block;font-family:"Fraunces",Georgia,serif;font-size:1.08rem;line-height:1.3;margin:.1rem 0 .15rem;}
+.linea .que{display:block;font-size:.97rem;line-height:1.5;color:var(--ink-soft);}
+/* duelo */
+.lados{display:grid;gap:.8rem;margin:0 0 1.1rem;}
+.lado{background:var(--ground);border:1px solid var(--rule);border-radius:2px;padding:1rem 1rem .4rem;}
+.lado-t{font-family:"Fraunces",Georgia,serif;font-size:1.18rem;margin:0 0 .15rem;}
+.lado .quien{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.06em;color:var(--ink-soft);margin:0 0 .8rem;}
+.lado p{font-size:1rem;line-height:1.55;margin:0 0 .8rem;}
+.lado blockquote.cita{font-size:1.02rem;}
+.vs{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--lamp);text-align:center;}
+.veredicto{margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--rule);}
+.ops.voto{margin:0 0 .2rem;}
+/* deslizador con datos */
+.ix-desliz input[type=range]{width:100%;margin:.2rem 0 .1rem;accent-color:var(--lamp);min-height:2.75rem;cursor:pointer;}
+.marcas{display:grid;gap:.25rem;margin:0 0 1.1rem;}
+.marcas button{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);background:none;border:0;border-top:2px solid var(--rule);padding:.5rem .1rem;min-height:2.6rem;
+  cursor:pointer;text-align:center;line-height:1.3;}
+.marcas button[aria-current="true"]{color:var(--ink);border-top-color:var(--lamp);}
+.marcas button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.paso[hidden]{display:none;}
+.paso-t{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;margin:0 0 .15rem;}
+.paso-u{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.07em;color:var(--ink-soft);margin:0 0 .9rem;}
+.barras{display:grid;gap:.3rem;margin:0 0 1rem;}
+.fila{display:grid;grid-template-columns:minmax(6.4rem,9.5rem) 1fr 4.4rem;align-items:center;gap:.6rem;min-height:1.95rem;}
+.fila .nom{font-size:.92rem;line-height:1.15;color:var(--ink-soft);}
+.fila .val{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--ink-soft);text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap;}
+.pista{position:relative;height:.72rem;}
+.pista .b{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--ink-soft);opacity:.42;min-width:2px;}
+.pista .rg{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--ink);}
+.pista .rg::before,.pista .rg::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--ink);}
+.pista .rg::before{left:0;} .pista .rg::after{right:0;}
+.fila.yo .b{background:var(--lamp);opacity:1;}
+.fila.yo .nom,.fila.yo .val{color:var(--ink);font-weight:600;}
+.fila.anom .b{background:var(--ink);opacity:.85;}
+.fila.anom .nom{color:var(--ink);}
+.fila .etq{font-family:"IBM Plex Mono",monospace;font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);display:block;margin-top:.1rem;font-weight:400;}
+.paso-res{font-size:.98rem;margin:0 0 .9rem;}
+.paso-nota{font-family:"IBM Plex Mono",monospace;font-size:.64rem;color:var(--ink-soft);margin:-.4rem 0 1rem;}
+/* glosario emergente */
+.gl{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;
+  border-bottom:1px dotted var(--lamp);text-align:inherit;line-height:inherit;}
+.gl:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.gl-pop{position:fixed;z-index:70;max-width:min(23rem,calc(100vw - 1.5rem));background:var(--surface);color:var(--ink);
+  border:1px solid var(--rule);border-left:2px solid var(--lamp);border-radius:2px;padding:.9rem 1rem .85rem;
+  box-shadow:0 10px 34px rgba(0,0,0,.22);font-size:.98rem;line-height:1.5;}
+.gl-pop[hidden]{display:none;}
+.gl-pop b{display:block;font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);font-weight:500;margin:0 0 .4rem;}
+/* «leer en contexto» y figuras ampliables */
+.resalta{background:var(--lamp-glow);box-shadow:0 0 0 .45rem var(--lamp-glow);border-radius:2px;transition:background .8s,box-shadow .8s;}
+.texto figure.fig img{cursor:zoom-in;}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(8,10,14,.9);display:flex;align-items:center;justify-content:center;padding:1rem;cursor:zoom-out;}
+.zoom img{max-width:100%;max-height:100%;border-radius:2px;}
+/* sin JavaScript: todas las pantallas una tras otra */
+html:not(.js) .pantalla+.pantalla{margin-top:5rem;padding-top:3rem;border-top:1px solid var(--rule);}
+html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:none;}
+.pantalla:focus{outline:none;}
+
+@media (max-width:640px){
+  .borrador .aviso-borrador{margin-top:4.2rem;font-size:.7rem;}
+  .idea{font-size:1.3rem;}
+  .ix{padding:1.15rem 1rem 1rem;margin:2rem -.3rem;}
+  .ix-cita{margin:2rem 0;padding:1.4rem 0 .5rem;}
+  .fila{grid-template-columns:6.2rem 1fr 3.9rem;gap:.45rem;}
+  .fila .nom{font-size:.86rem;}
+  .marcas button{font-size:.54rem;letter-spacing:.05em;}
+  .tema-nav{margin-bottom:2rem;}
+  details.original>summary .pal{display:none;}
+  .tema-nav{flex-wrap:nowrap;}
+  .recorriendo .tema-nav .en-rec{display:block;}
+  .tema-nav .en-rec::before{content:none;}
+}
+@media (min-width:700px){
+  .temas{grid-template-columns:1fr 1fr;}
+  .lados{grid-template-columns:1fr auto 1fr;align-items:stretch;}
+  .vs{align-self:center;}
+  .tema-pie{grid-template-columns:1fr 1fr;}
+  .tema-pie a.sig-rec{grid-column:1 / -1;}
+}
+@media (min-width:1024px){
+  .pantalla.tema{padding-top:7rem;}
+  .borrador .aviso-borrador{margin-top:6rem;}
+  .idea{font-size:1.62rem;}
+  .tema-btn .nm{font-size:1.22rem;}
+  .tema-btn .ds{font-size:1.02rem;}
+  .ix{padding:1.7rem 1.8rem 1.5rem;}
+  .ix-preg{font-size:1.4rem;}
+  .op{font-size:1.1rem;}
+  .fila{grid-template-columns:10rem 1fr 5rem;min-height:2.2rem;}
+  .fila .nom{font-size:1rem;}
+  .fila .val{font-size:.78rem;}
+  .lado p{font-size:1.1rem;}
+  .linea .que{font-size:1.05rem;}
+  .gl-pop{font-size:1.05rem;}
+}
 </style>
 
 <div id="bar"></div>
 <div class="topbar"><a href="../">Archivo</a><a href="../aplicaciones/">Aplicaciones</a><button id="toggle" type="button" aria-label="Cambiar tema">Tema</button></div>
-<nav id="rail" aria-label="Partes">
-  <ul>
-      <li><a href="#introduccion" data-target="introduccion"><span class="num">—</span><span class="lbl">Introducción</span></a></li>
-      <li><a href="#movimiento-i-la-angustia" data-target="movimiento-i-la-angustia"><span class="num">I</span><span class="lbl">Movimiento I</span></a></li>
-      <li><a href="#movimiento-ii-el-sinsentido" data-target="movimiento-ii-el-sinsentido"><span class="num">II</span><span class="lbl">Movimiento II</span></a></li>
-      <li><a href="#movimiento-iii-el-absurdo" data-target="movimiento-iii-el-absurdo"><span class="num">III</span><span class="lbl">Movimiento III</span></a></li>
-      <li><a href="#coda-el-viaje-como-espiral" data-target="coda-el-viaje-como-espiral"><span class="num">◇</span><span class="lbl">Coda</span></a></li>
-  </ul>
-</nav>
 
-<main class="wrap">
-<header class="cover" id="portada">
-  <div class="lamp" aria-hidden="true"></div>
-  <p class="eyebrow">Ensayo · Filosofía existencialista</p>
-  <h1>Imaginar a Sísifo despierto</h1>
-  <p class="subtitle">El sinsentido, el absurdo y la angustia</p>
-  <p class="byline">Alejandro Vázquez — 22 de agosto de 2026</p>
-  <p class="stats"><span>15,326 palabras</span><span>~77 min de lectura</span><span>Tres movimientos y coda</span></p>
-  <p class="catline"><a class="cat c-fil" href="../aplicaciones/#fil/Existencialismo"><i></i><b>Filosofía</b>· Existencialismo</a></p>
-  <div class="cartucho">
-    <p class="lead">El viaje, en tres estaciones</p>
-    <div class="st-grid">
-      <a class="st" href="#movimiento-i-la-angustia"><span class="rn">I</span><span><span class="nm">El vértigo</span><span class="ds">La angustia — cómo se siente. La puerta.</span></span></a>
-      <a class="st" href="#movimiento-ii-el-sinsentido"><span class="rn">II</span><span><span class="nm">El cráter</span><span class="ds">El sinsentido — qué se ve. El paisaje.</span></span></a>
-      <a class="st" href="#movimiento-iii-el-absurdo"><span class="rn">III</span><span><span class="nm">La piedra</span><span class="ds">El absurdo — qué se hace. La postura.</span></span></a>
-    </div>
-  </div>
-</header>
-<section class="part" id="introduccion">
-<div class="abstract"><h3 id="resumen">Resumen</h3>
+<main class="wrap" id="app">
+<section class="pantalla" id="p-inicio" data-ruta="inicio">
+  <header class="cover" id="portada">
+    <div class="lamp" aria-hidden="true"></div>
+    <p class="eyebrow">Ensayo · Filosofía existencialista</p>
+    <h1 data-original="0.0">Imaginar a Sísifo despierto</h1>
+    <p class="subtitle" data-original="0.1">El sinsentido, el absurdo y la angustia</p><div class="cab-extra" data-original="0.2"><p><em>Alejandro Vázquez — 22 de agosto de 2026</em></p></div>
+    
+    <p class="stats"><span>15,326 palabras</span><span>12 temas</span><span>~77 min de lectura íntegra</span></p>
+    <p class="catline"><a class="cat c-fil" href="../aplicaciones/#fil/Existencialismo"><i></i><b>Filosofía</b>· Existencialismo</a></p>
+  </header>
+  <div class="pregunta"><p class="k">La pregunta</p><blockquote>Si la piedra ya sube sola, ¿qué le queda a Sísifo?</blockquote>
+    <p class="fuente"></p></div>
+  <p class="k">En 30 segundos</p>
+  <div class="treinta"><p>«La vida no tiene sentido, todo es absurdo, y por eso ando angustiado» suena a una sola idea dicha tres veces. Son tres cosas distintas: la angustia es un temple sin objeto (la puerta), el sinsentido es una tesis sobre el mundo (el paisaje) y el absurdo es lo que uno decide hacer con eso (la postura).</p><p>En cada estación, nuestra época hizo lo mismo: que el hallazgo dejara de doler sin resolverlo. La angustia se volvió ansiedad; el nihilismo, comodidad; el absurdo, niebla. Por eso el ensayo desobedece la última línea de Camus: a Sísifo no hay que imaginarlo feliz, sino despierto.</p></div>
+  <details class="original" id="resumen"><summary><span class="fl" aria-hidden="true">▸</span><span><span data-original="1.0">Resumen</span> del autor</span><span class="min">3 min</span></summary><div class="texto" data-original="1.1">
 <p>Este ensayo sostiene que tres palabras que solemos usar como sinónimos —<strong>angustia</strong>, <strong>sinsentido</strong> y <strong>absurdo</strong>— nombran cosas distintas, y que confundirlas arruina cualquier discusión seria sobre el tema. La angustia es un temple, no una tesis: su rasgo definitorio es que <strong>no tiene objeto</strong>, y por eso no se discute, se padece. El sinsentido sí es una tesis sobre el mundo, argumentable y refutable: el fundamento de los valores fue retirado. Y el absurdo no es una propiedad de las cosas —nada es absurdo por sí solo— sino una <em>relación</em> entre una exigencia de sentido y un mundo que no la satisface, y por lo tanto una decisión sobre qué hacer con ella. Puerta, paisaje y postura: tres estaciones de un mismo viaje, recorridas aquí en el orden en que le ocurren a una persona y no en el orden histórico.</p>
 <p>El recorrido son tres movimientos. El primero, <strong>la angustia</strong>, va de Kierkegaard —que la descubre como el vértigo de la libertad— a Heidegger, Sartre, Unamuno y Cioran, y establece la distinción fundacional: el miedo tiene objeto, la angustia no. El segundo, <strong>el sinsentido</strong>, pasa por Schopenhauer, Nietzsche, Tolstói y Dostoyevski, y lee el «Dios ha muerto» no como un anuncio de emancipación sino como el parte de un crimen que sus propios autores no han terminado de registrar. El tercero, <strong>el absurdo</strong>, es Camus: las dos salidas prohibidas —no matarse, no saltar—, la inversión que devuelve todo el peso a esta vida, y el giro tardío que casi nadie cita, <em>me rebelo, luego somos</em>, donde el absurdo desemboca en solidaridad y no en heroísmo solitario.</p>
 <p>Sobre esa arquitectura corre una segunda tesis, que no estaba prevista. <strong>En cada una de las tres estaciones, nuestra época ejecutó la misma operación: hizo que el hallazgo insoportable dejara de doler sin haberlo resuelto nunca.</strong> La angustia se convirtió en <em>ansiedad</em>, un síntoma con código diagnóstico, y perdimos lo que revelaba. El nihilismo no llegó como catástrofe sino como comodidad: los valores sobrevivieron sin problema a la desaparición de su fundamento, y nadie sintió el derrumbe. Y el absurdo se volvió <em>opaco</em> —cadenas causales más largas que nuestra capacidad de recorrerlas, indicadores en lugar de hechos— hasta quedarse sin un rostro contra el cual rebelarse. A esas tres se suma una cuarta, más irónica: construimos el archivo que no olvida, el anti-infierno perfecto, sólo para descubrir que el castigo de Sísifo nunca fue la no-acumulación sino el trabajo sin conciencia.</p>
 <p>El ensayo no consuela, y descarta explícitamente los tres consuelos disponibles: el repliegue artesanal, la transparencia por acumulación y creer en la misión declarada —que es el viejo salto con presentación institucional—. Lo que propone en su lugar es más modesto: <strong>construir legibilidad local</strong>, conocer con certeza una consecuencia real del propio trabajo antes de pretender despreciar nada; y el <em>desprecio</em> camusiano, que no es cinismo sino seguir haciendo la obra mientras se le niega la reverencia. Termina desobedeciendo la línea más famosa de Camus. No hay que imaginar a Sísifo feliz —eso es carácter, no argumento—: hay que imaginarlo <strong>despierto</strong>, que es más difícil y es lo único que Camus realmente demostró. La coda cierra con dos herramientas para el camino: que la incertidumbre no es relativismo, y que la emoción es la facultad por la que algo importa.</p>
-</div>
-<h3 id="introduccion-tres-palabras-que-no-significan-lo-mismo">Introducción: tres palabras que no significan lo mismo</h3>
+</div></details>
+  <h2 class="k" id="temas">Elige por dónde entrar</h2>
+  <p class="progreso" hidden><span class="cuantos"></span><button type="button" class="reiniciar">Empezar de cero</button></p>
+  <ol class="temas"><li><a class="tema-btn" href="#palabras" data-tema="palabras"><span class="rn">1</span><span class="nm">Tres palabras</span><span class="ds">Angustia, sinsentido y absurdo no son sinónimos: son tres estaciones.</span><span class="meta"><span>5 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#angustia" data-tema="angustia"><span class="rn">2</span><span class="nm">El vértigo</span><span class="ds">Cinco voces para un temple que, a diferencia del miedo, no tiene objeto.</span><span class="meta"><span>11 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#ansiedad" data-tema="ansiedad"><span class="rn">3</span><span class="nm">De angustia a ansiedad</span><span class="ds">La angustia cambió de nombre, y con el síntoma se fue el mensaje.</span><span class="meta"><span>3 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#crater" data-tema="crater"><span class="rn">4</span><span class="nm">El cráter</span><span class="ds">El fundamento de los valores fue retirado, y lo retiramos nosotros.</span><span class="meta"><span>9 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#novelistas" data-tema="novelistas"><span class="rn">5</span><span class="nm">Los novelistas rusos</span><span class="ds">Tolstói, Iván y Kirillov ponen al vacío nombre, apellido y fecha.</span><span class="meta"><span>4 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#comodidad" data-tema="comodidad"><span class="rn">6</span><span class="nm">El nihilismo cómodo</span><span class="ds">Nietzsche pronosticó un cataclismo. Llegó la agenda.</span><span class="meta"><span>3 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#salidas" data-tema="salidas"><span class="rn">7</span><span class="nm">Ni matarse ni saltar</span><span class="ds">El absurdo es una relación frágil, y hay dos maneras de soltarla.</span><span class="meta"><span>6 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#rebeldia" data-tema="rebeldia"><span class="rn">8</span><span class="nm">Me rebelo, luego somos</span><span class="ds">Sin un allá que compense, todo ocurre aquí. Y nadie se rebela solo.</span><span class="meta"><span>4 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#descenso" data-tema="descenso"><span class="rn">9</span><span class="nm">El descenso abolido</span><span class="ds">Automatizamos justo la hora en que Sísifo sabía lo que hacía.</span><span class="meta"><span>8 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#opaco" data-tema="opaco"><span class="rn">10</span><span class="nm">El absurdo opaco</span><span class="ds">El trabajo de hoy no tiene piedra: tiene reportes sobre la piedra.</span><span class="meta"><span>7 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#despierto" data-tema="despierto"><span class="rn">11</span><span class="nm">Despierto, no feliz</span><span class="ds">No hay que imaginar a Sísifo feliz, sino despierto.</span><span class="meta"><span>5 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#espiral" data-tema="espiral"><span class="rn">12</span><span class="nm">La espiral</span><span class="ds">Se vuelve a la angustia del principio, un piso más arriba.</span><span class="meta"><span>8 min</span><span class="ok"><i></i>visto</span></span></a></li></ol>
+  <div class="acciones">
+    <a class="btn principal" href="#recorrido">Recorrido sugerido <small>8 temas · ~45 min</small> →</a>
+    <a class="btn" href="texto/">Leer de corrido</a>
+    
+  </div>
+  <footer class="end"><span>Alejandro Vázquez · 2026</span><a href="texto/">El ensayo de corrido</a></footer>
+</section>
+<section class="pantalla tema" id="p-palabras" data-ruta="palabras" data-titulo="Tres palabras">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">1 de 12<span class="en-rec"></span></span><a class="ant" href="#inicio" aria-disabled="true" aria-label="No hay tema anterior">←</a><a class="sig" href="#angustia" aria-label="Tema siguiente: El vértigo">→</a></nav>
+  <p class="eyebrow">Tema 1 · 5 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="2.0">Introducción: tres palabras que no significan lo mismo</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Quien dice «todo es absurdo y por eso ando angustiado» dice tres cosas de registros distintos, y además las dice al revés.</p>
+    <ul class="puntos"><li>«Ando angustiado» no es una tesis: describe un <button type="button" class="gl" aria-expanded="false" data-termino="temple" data-def="Un estado afectivo, no una proposición: no se discute, se padece. La angustia es un temple; el sinsentido, en cambio, es una tesis.">temple</button> sin objeto. No se discute, se padece.</li><li>«La vida no tiene sentido» sí es una tesis: se argumenta y se refuta. «Todo es absurdo», tal como está dicha, es falsa: el absurdo no es una propiedad de las cosas, sino una relación.</li><li>El «por eso» está al revés: nadie llega a la angustia por deducción. Llega primero, sin permiso y sin causa, normalmente de madrugada; después uno averigua qué fue.</li><li>Puerta, paisaje, postura: la angustia responde a cómo se siente; el sinsentido, a qué se ve; el absurdo, a qué se hace. El orden es fenomenológico, no histórico: los autores no gobiernan los capítulos, los sirven.</li><li>La segunda tesis apareció al escribir: en las tres estaciones, nuestra época hizo que el hallazgo insoportable dejara de doler sin resolverlo nunca. La tercera parte se dice desde adentro, desde quien construye tableros y automatiza procesos.</li></ul>
+  </div>
+  <div class="ix ix-pregunta" data-ix="pregunta" id="ix-palabras-1"><p class="k">Pregunta rápida</p><p class="ix-preg">«La vida no tiene sentido, todo es absurdo, y por eso ando angustiado.» De las tres afirmaciones, ¿cuál es falsa tal como está dicha?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">«La vida no tiene sentido»<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op correcta" data-i="1" aria-pressed="false">«Todo es absurdo»<span class="marca-op tu">· tu respuesta</span><span class="marca-op bien">· la respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">«Ando angustiado»<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden></div><div class="r" data-i="1" hidden></div><div class="r" data-i="2" hidden></div><p>«Todo es absurdo». Nada es absurdo por sí solo, igual que nada es «lejano» por sí solo: hace falta un segundo término, alguien que exija sentido. «Ando angustiado» ni siquiera es una tesis, y «la vida no tiene sentido» sí lo es: puede defenderse y refutarse.</p><blockquote class="cita">Un universo sin nadie que pregunte no es absurdo. Es sólo un universo.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Un universo sin nadie que pregunte no es absurdo. Es sólo un universo.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-palabras">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">5 min<span class="pal"> · 922 palabras</span></span></summary>
+    <div class="texto" data-original="2.1">
 <p>Alguien dice, en una sobremesa o a las tres de la mañana:</p>
 <blockquote><em>La vida no tiene sentido, todo es absurdo, y por eso ando angustiado.</em></blockquote>
 <p>Suena coherente. Parece una sola idea repetida tres veces para dar énfasis, como quien golpea el mismo clavo. Y sin embargo esa frase contiene <strong>tres afirmaciones distintas</strong>, de registros distintos, con grados de verdad distintos — y el orden causal que propone está invertido.</p>
@@ -329,7 +600,7 @@ li::marker{color:var(--lamp);}
 <p class="nota-final"><strong>«La vida no tiene sentido» sí es una tesis.</strong> Se puede formular, argumentar, defender y refutar. Es una afirmación sobre el mundo, del mismo tipo lógico que «el universo se expande» o «los valores morales son convenciones». Pertenece al registro cognitivo. Exige razones, y hay razones — buenas, incómodas y muy antiguas.</p>
 <p class="nota-final"><strong>Y «todo es absurdo» es, tal como está dicha, falsa.</strong> No porque el absurdo no exista, sino porque <strong>el absurdo no es una propiedad de las cosas</strong>. Nada es absurdo por sí solo, del mismo modo que nada es «lejano» por sí solo: hace falta un segundo término. El absurdo es una <em>relación</em> — el choque entre una exigencia de sentido y un mundo que no la satisface. Un universo sin nadie que pregunte no es absurdo. Es sólo un universo.</p>
 <p>Falta el detalle final, que es el que ordena el libro entero: <strong>el «por eso» está al revés.</strong> La frase sugiere que primero se concluye que la vida carece de sentido y que, en consecuencia, se instala la angustia. En la vida real ocurre exactamente lo contrario. Nadie llega a la angustia por deducción. <strong>La angustia llega primero, sin permiso y sin causa</strong>, normalmente de madrugada, y sólo después uno se pone a averiguar qué fue eso.</p>
-<h3 id="la-tesis">La tesis</h3>
+</div><h3 class="sub-tramo" id="la-tesis" data-original="3.0">La tesis</h3><div class="texto" data-original="3.1">
 <p>De ahí la tesis de este ensayo, que es simple de enunciar y difícil de sostener:</p>
 <blockquote><strong>El sinsentido, el absurdo y la angustia no son sinónimos. Son tres estaciones de un mismo viaje, y confundirlas es el error más común de todo lo que se escribe sobre el tema.</strong></blockquote>
 <p>Cada una responde a una pregunta distinta.</p>
@@ -337,32 +608,50 @@ li::marker{color:var(--lamp);}
 <p class="nota-final"><strong>El sinsentido responde a <em>qué se ve</em>.</strong> Es cognitivo. Es el paisaje del otro lado de la puerta: el fundamento de los valores fue retirado, y no por un enemigo — lo retiramos nosotros, y seguimos caminando sin enterarnos.</p>
 <p class="nota-final"><strong>El absurdo responde a <em>qué se hace</em>.</strong> Es ético. No es una descripción del mundo sino una decisión sobre qué hacer con la descripción: sostener la tensión sin matarse y sin creer, que son las dos maneras de dejar de sostenerla.</p>
 <p>Puerta, paisaje, postura. Ese es el viaje, y en ese orden se recorre aquí.</p>
-<h3 id="sobre-el-metodo-y-una-advertencia">Sobre el método, y una advertencia</h3>
+</div><h3 class="sub-tramo" id="sobre-el-metodo-y-una-advertencia" data-original="4.0">Sobre el método, y una advertencia</h3><div class="texto" data-original="4.1">
 <p>El orden elegido es <strong>fenomenológico</strong>, no histórico. Podría haberse contado como linaje —Kierkegaard engendró a Nietzsche, que engendró a Heidegger, que engendró a Sartre— y habría quedado una historia de las ideas perfectamente respetable. Se cuenta al revés, en el orden en que la cosa le ocurre a una persona: primero se siente, luego se entiende, después se decide.</p>
 <p>Esto tiene una consecuencia que conviene anunciar: <strong>los autores no gobiernan los capítulos, los sirven.</strong> Kierkegaard abre el primer movimiento como descubridor de la angustia y reaparece en el tercero como acusado. Nietzsche diagnostica en el segundo y es corregido en el mismo. Camus llega tarde, ocupa casi todo el final y termina siendo desobedecido en la última página. Nadie tiene la razón por antigüedad.</p>
 <p>Y una advertencia sobre el tono. <strong>Este ensayo no consuela.</strong> No porque el consuelo sea despreciable, sino porque casi todo lo que circula bajo el nombre de estos tres autores es consuelo disfrazado de lucidez: la versión de taza de café del absurdo, que invierte el argumento hasta convertirlo en una técnica de supervivencia laboral. Si algo se ofrece aquí al final, será mucho más modesto que un consuelo y bastante más exigente.</p>
 <p>Hay además una segunda tesis, que no estaba prevista y que fue apareciendo mientras se escribía. La enuncio ahora para que el lector la vea venir: <strong>en cada una de las tres estaciones, nuestra época ejecutó la misma operación.</strong> Encontró el hallazgo insoportable e hizo que dejara de doler sin haberlo resuelto nunca. Tres veces, con tres técnicas distintas, presentadas siempre como progreso. Esa repetición es la aportación más propia de este ensayo: no la encontré formulada así en ninguno de los autores que lo habitan.</p>
 <p>Un último apunte de honestidad. La tercera parte abandona la tercera persona y habla desde un lugar concreto: el de alguien que en 2026 se gana la vida construyendo tableros, automatizando procesos y enseñando a convertir datos en historias. No es una licencia literaria. Es que el argumento de esa parte <strong>sólo se puede hacer desde adentro</strong>, y sería deshonesto simular una distancia que no tengo. Quien fabrica máquinas de esperanza tiene algo que decir sobre la esperanza, aunque —o precisamente porque— lo que tiene que decir no lo deja bien parado.</p>
 <p>Empecemos, entonces, por donde empieza siempre: de madrugada, sin motivo aparente.</p>
-
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#angustia"><span>Tema siguiente →</span><b>El vértigo</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
 </section>
-<section class="part" id="movimiento-i-la-angustia"><h2 class="part-title">Movimiento I — La angustia</h2>
+<section class="pantalla tema" id="p-angustia" data-ruta="angustia" data-titulo="El vértigo">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">2 de 12<span class="en-rec"></span></span><a class="ant" href="#palabras" aria-label="Tema anterior: Tres palabras">←</a><a class="sig" href="#ansiedad" aria-label="Tema siguiente: De angustia a ansiedad">→</a></nav>
+  <p class="eyebrow">Tema 2 · 11 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="5.0">Movimiento I — La angustia</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">«Tengo ansiedad, no sé de qué» no confiesa una falla: es la definición exacta de la angustia. Su falta de objeto no es el defecto, es el dato.</p>
+    <ul class="puntos"><li>El miedo tiene objeto, y por eso orienta: se identifica la amenaza y se decide. La angustia no: si se le pregunta ante qué, responde que ante nada, porque la nada es la respuesta.</li><li>Kierkegaard (1844) la llama el <button type="button" class="gl" aria-expanded="false" data-termino="vértigo de la libertad" data-def="La imagen de Kierkegaard: el que se asoma al abismo no se marea solo porque sea profundo, sino porque descubre que podría saltar. El abismo es la ocasión; la libertad, la causa.">vértigo de la libertad</button>: el que se asoma al abismo no se marea porque sea profundo, sino porque descubre que podría saltar. Y vuelve a asomarse: la angustia horroriza y atrae a la vez.</li><li>Heidegger (1927): la angustia no destruye el mundo del <button type="button" class="gl" aria-expanded="false" data-termino="uno impersonal" data-def="En Heidegger, el sujeto que no es nadie y decide casi todo: se dice, se opina, se hace carrera. Nos da un mundo ya interpretado y nos ahorra la tarea de existir.">uno impersonal</button>, lo desactiva. Todo sigue ahí y ya no dice nada; uno queda fuera de casa (<em>Unheimlichkeit</em>). Es la falla de una máquina hecha para no enterarnos de que vamos a morir.</li><li>Sartre (1943): la angustia es ante mí mismo. En el sendero sin barandal, nada me obliga a seguir pegado a la pared. Estamos condenados a ser libres; la <button type="button" class="gl" aria-expanded="false" data-termino="mala fe" data-def="En Sartre, el arte de mentirse a uno mismo sobre la propia libertad haciéndose pasar por cosa: «yo soy así», «no tuve opción». Es la anestesia de la angustia.">mala fe</button> es la anestesia, y casi todo lo que llamamos personalidad es mala fe bien administrada.</li><li>Unamuno la escribe con el cuerpo: la razón dice que nos morimos, la vida exige no morir, y él se queda a vivir en esa agonía, que en griego es lucha. Cioran, desde el insomnio, se niega a convertirla en medio, y deja la sospecha que recorre el ensayo: ¿conclusión, o carácter con bibliografía?</li></ul>
+  </div>
+  <div class="ix ix-duelo" data-ix="duelo" id="ix-angustia-1"><p class="k">Duelo</p><p class="ix-preg">¿Grados de la misma cosa, o cosas distintas?</p><div class="lados"><div class="lado"><p class="lado-t">El miedo</p><p class="quien">Tiene objeto</p><p>Se teme al perro, al despido, al diagnóstico, al avión que se sacude. Se identifica la amenaza, se calcula la probabilidad, se toma la decisión.</p><blockquote class="cita">El miedo es, en el fondo, una forma de conocimiento práctico — desagradable, pero orientadora.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="El miedo es, en el fondo, una forma de conocimiento práctico — desagradable, pero orientadora.">Leer en contexto ↓</button></p></div><div class="vs" aria-hidden="true">vs</div><div class="lado"><p class="lado-t">La angustia</p><p class="quien">No tiene objeto</p><p>No se angustia uno ante algo: se angustia y punto. No señala hacia un ente del mundo, sino hacia el hecho de que hay mundo, y de que ese mundo no descansa sobre nada.</p><blockquote class="cita">la angustia no es un error de percepción. Es una percepción.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="la angustia no es un error de percepción. Es una percepción.">Leer en contexto ↓</button></p></div></div><div class="veredicto" aria-live="polite"><p class="k">Lo que dice el ensayo</p><blockquote class="cita">Ve algo que el miedo, ocupado en su objeto, no puede ver. Ve el fondo — o más bien, ve que no lo hay.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Ve algo que el miedo, ocupado en su objeto, no puede ver. Ve el fondo — o más bien, ve que no lo hay.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-angustia">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">11 min<span class="pal"> · 2,158 palabras</span></span></summary>
+    <div class="texto" data-original="5.1">
 <h4>Lo que la razón no ve pero el cuerpo ya sabe</h4>
-<h3 id="la-distincion-que-casi-nadie-hace">La distinción que casi nadie hace</h3>
+</div><h3 class="sub-tramo" id="la-distincion-que-casi-nadie-hace" data-original="6.0">La distinción que casi nadie hace</h3><div class="texto" data-original="6.1">
 <p>Hay una frase que se repite en terapias, en libros de aeropuerto y en conversaciones de sobremesa: <em>tengo ansiedad, no sé de qué</em>. Se dice como quien confiesa una falla del sistema, un error de cálculo del organismo. Y sin embargo, esa frase —<em>no sé de qué</em>— es la definición más exacta de lo que la filosofía lleva ciento ochenta años llamando angustia. No es el defecto: es el dato.</p>
 <p>Porque la angustia y el miedo no son grados distintos de la misma cosa. Son cosas distintas, y la diferencia lo decide todo.</p>
 <p class="nota-final"><strong>El miedo tiene objeto.</strong> Se teme al perro, al despido, al diagnóstico, al avión que se sacude. El miedo señala hacia algo del mundo, y por eso se puede manejar: se identifica la amenaza, se calcula la probabilidad, se toma la decisión. El miedo es, en el fondo, una forma de conocimiento práctico — desagradable, pero orientadora. Tiene dirección.</p>
 <p class="nota-final"><strong>La angustia no tiene objeto.</strong> No se angustia uno <em>ante</em> algo; se angustia y punto. Y si se le pregunta al angustiado ante qué se angustia, tendrá que responder que ante nada — no porque no sepa la respuesta, sino porque <em>la nada es la respuesta</em>. La angustia no señala hacia un ente del mundo. Señala hacia el hecho de que hay mundo, y de que ese mundo no descansa sobre nada.</p>
 <p>De ahí lo que sigue, que es incómodo: <strong>la angustia no es un error de percepción. Es una percepción.</strong> Ve algo que el miedo, ocupado en su objeto, no puede ver. Ve el fondo — o más bien, ve que no lo hay.</p>
 <p>Lo que sigue son cinco maneras de decir esa misma cosa, cada una arrancada de un temperamento distinto. No son cinco teorías compitiendo por la misma silla. Son cinco personas que se asomaron por la misma ventana y describieron lo que vieron desde su altura.</p>
-<h3 id="1-kierkegaard-el-vertigo-de-la-libertad">1. Kierkegaard — el vértigo de la libertad</h3>
+</div><h3 class="sub-tramo" id="1-kierkegaard-el-vertigo-de-la-libertad" data-original="7.0">1. Kierkegaard — el vértigo de la libertad</h3><div class="texto" data-original="7.1">
 <p>En 1844, un danés de treinta y un años publica bajo pseudónimo un libro breve y endiablado: <em>El concepto de la angustia</em>. La tesis es tan extraña que costó un siglo digerirla.</p>
 <p>Kierkegaard busca el momento anterior a la primera culpa. Adán está en el jardín. Todavía no hay pecado, todavía no hay bien ni mal, todavía no hay nada que temer — y sin embargo, cuando se le dice <em>no comas de ese árbol</em>, algo se enciende en él. No entiende la prohibición: no sabe qué es el bien, no sabe qué es el mal, no puede saber qué está en juego. Pero entiende una cosa: <strong>que puede.</strong> Que hay algo que él podría hacer.</p>
 <p>Eso que se enciende en Adán es la angustia. Y su objeto no es el castigo, ni la muerte, ni Dios: es <strong>la posibilidad misma de poder</strong>. Kierkegaard la llama, con una fórmula que no ha sido mejorada, <em>la posibilidad de la libertad</em>.</p>
 <p>Y entonces viene la imagen que todo el mundo cita y casi nadie desarrolla: la angustia es <strong>el vértigo de la libertad</strong>. El que se asoma al abismo se marea. Pero Kierkegaard hace notar algo que la lectura apurada se salta: uno no se marea únicamente porque el abismo sea profundo. Se marea porque, al asomarse, descubre que <em>podría saltar</em>. El vértigo no viene de afuera hacia adentro. Viene de adentro. El abismo es la ocasión; la libertad es la causa.</p>
 <p>Hay un detalle más, y es el que vuelve a Kierkegaard insoportablemente preciso: la angustia, dice, es una <strong>simpatía antipática y una antipatía simpática</strong>. Traducido: nos horroriza y nos atrae al mismo tiempo. Huimos de ella sin soltarla. Nadie se asoma al abismo una sola vez. Volvemos.</p>
 <p>Quien haya sentido, parado en la orilla de algo, no el temor a caer sino la sospecha vergonzosa de que <em>nada le impide arrojarse</em>, ya leyó a Kierkegaard sin saberlo.</p>
-<h3 id="2-heidegger-el-temple-que-desmonta-el-mundo">2. Heidegger — el temple que desmonta el mundo</h3>
+</div><h3 class="sub-tramo" id="2-heidegger-el-temple-que-desmonta-el-mundo" data-original="8.0">2. Heidegger — el temple que desmonta el mundo</h3><div class="texto" data-original="8.1">
 <p>Ochenta años después, en <em>Ser y tiempo</em> (1927), Heidegger toma esa intuición y le da función arquitectónica. La angustia deja de ser un estado psicológico interesante y pasa a ser algo mucho más raro: <strong>un modo de acceso a la verdad</strong>.</p>
 <p>El punto de partida es una descripción de la vida ordinaria que resulta hiriente por lo exacta. Casi todo el tiempo no vivimos como nosotros mismos, sino como <em>se</em> vive: se dice, se piensa, se opina, se hace carrera, se compra casa, se tienen hijos a tal edad. Heidegger lo llama <strong>el uno impersonal</strong> — un sujeto que no es nadie y que sin embargo decide casi todo. Su función no es maligna: es tranquilizante. El uno impersonal nos ahorra la tarea de existir. Nos ofrece un mundo ya interpretado, con las cosas ya valoradas y los caminos ya trazados, y a cambio nos pide solamente que no preguntemos por qué.</p>
 <p>Y entonces, sin aviso y sin causa, aparece la angustia.</p>
@@ -370,28 +659,48 @@ li::marker{color:var(--lamp);}
 <p>Por eso a la pregunta <em>¿ante qué te angustias?</em> no hay respuesta posible. No es nada intramundano lo que angustia, porque es el mundo entero el que quedó en suspenso. La angustia, escribe, no es nada y no está en ninguna parte — y esa doble negación no es evasiva: es la descripción literal.</p>
 <p>De ahí sale el concepto más bello del capítulo: lo <strong>ominoso</strong>, <em>Unheimlichkeit</em>, que en alemán quiere decir literalmente <strong>el no-estar-en-casa</strong>. La angustia nos expulsa de la familiaridad. Y su función —aquí está el giro— es <em>reveladora</em>: al callar el mundo del uno impersonal, deja oír por primera vez que este existir es mío, que nadie lo va a vivir por mí, y que termina. La angustia individualiza. Es lo que arranca al hombre del <em>se</em> y lo deja, por un momento insoportable, siendo alguien.</p>
 <p>Heidegger no ofrece consuelo, y hay que decirlo con todas sus letras: para él, la vida cotidiana es una máquina extraordinariamente eficaz para no enterarse de que uno se va a morir. La angustia es la falla de esa máquina. Y la falla es lo único honesto que la máquina produce.</p>
-<h3 id="3-sartre-la-angustia-soy-yo">3. Sartre — la angustia soy yo</h3>
+</div><h3 class="sub-tramo" id="3-sartre-la-angustia-soy-yo" data-original="9.0">3. Sartre — la angustia soy yo</h3><div class="texto" data-original="9.1">
 <p>Sartre, en <em>El ser y la nada</em> (1943), afina el instrumento hasta la punta. Su formulación es la más brutal de las cinco: <strong>el miedo es miedo de las cosas del mundo; la angustia es angustia ante mí mismo.</strong></p>
 <p>Y da el ejemplo que ya no se olvida. Camino por un sendero estrecho al borde de un precipicio, sin barandal. Siento miedo: la piedra puede ceder, el viento puede empujarme. Ese miedo trata de mí como <em>cosa</em>, como objeto sometido a la física, y tiene remedio: pego el hombro a la pared, camino despacio, miro dónde piso. Pero en el momento en que me sé capaz de tomar precauciones, ocurre algo peor. Porque si de mí depende cuidarme, entonces también <strong>de mí depende no hacerlo</strong>. Nada, absolutamente nada, me obliga a seguir caminando pegado a la pared. Ninguna ley, ningún instinto, ninguna esencia mía garantiza que en el próximo paso no vaya a arrojarme.</p>
 <p>Eso —no la altura, no la piedra suelta— es la angustia. Es la conciencia de que mi conducta futura no está asegurada por mi conducta pasada. De que lo que soy no determina lo que haré. Sartre lo dice de otro modo con el ejemplo del jugador que decidió ayer, con toda su alma, no volver a apostar; y hoy, frente a la mesa, descubre con horror que <strong>aquella decisión está ahí, intacta, y no tiene ninguna fuerza</strong>. Hay que volver a decidir. Otra vez. Y mañana otra vez.</p>
 <p>De ahí la frase que se ha vuelto eslogan y que conviene devolver a su dureza original: <strong>estamos condenados a ser libres.</strong> Condenados, no premiados. La libertad no es aquí una conquista política ni una sensación de amplitud: es la ausencia de excusas. No hay naturaleza humana que me haga ser así, no hay Dios que me asigne función, no hay pasado que me determine. Cargo con todo.</p>
 <p>Y como eso es efectivamente insoportable, Sartre describe con precisión de entomólogo lo que hacemos para no cargarlo: <strong>la mala fe</strong>. Hacernos pasar por cosas. <em>Yo soy así.</em> <em>No tuve opción.</em> <em>Es mi carácter.</em> <em>Es mi trabajo, no yo.</em> La mala fe no es mentir a otro: es el arte —cotidiano, universal, ejercido con enorme talento— de mentirse a uno mismo sobre la propia libertad. Es la anestesia que le administramos a la angustia.</p>
 <p>Aquí conviene detenerse, porque es donde el ensayo pincha al lector: casi todo lo que llamamos <em>personalidad</em> es mala fe bien administrada.</p>
-<h3 id="4-unamuno-el-hombre-de-carne-y-hueso">4. Unamuno — el hombre de carne y hueso</h3>
+</div><h3 class="sub-tramo" id="4-unamuno-el-hombre-de-carne-y-hueso" data-original="10.0">4. Unamuno — el hombre de carne y hueso</h3><div class="texto" data-original="10.1">
 <p>Los tres anteriores describen la angustia. Unamuno la <strong>sangra</strong>.</p>
 <p class="nota-final"><em>Del sentimiento trágico de la vida en los hombres y en los pueblos</em> (1913) abre con una declaración de guerra a la filosofía profesional: el sujeto de la filosofía no debe ser el sujeto pensante abstracto de los tratados, sino <strong>el hombre de carne y hueso, el que nace, sufre y muere —sobre todo muere—</strong>. No el cogito. El que va a morir.</p>
 <p>Y desde ahí Unamuno instala una contradicción que se niega a resolver, y en esa negativa está toda su fuerza. Por un lado, la razón. La razón, si se la deja hablar sin sobornarla, dice una sola cosa sobre este asunto: que nos morimos, que se acaba, que no hay continuación. Por el otro, lo que él llama el corazón, la vida, la voluntad: y esa parte <strong>exige no morir</strong>. No desea vagamente seguir: <em>exige</em>, con hambre física, la inmortalidad. Unamuno no la disfraza de argumento. La confiesa como apetito: no queremos morirnos, y tampoco queremos querer morirnos.</p>
 <p>La razón dice que no. La vida dice que sí. Y Unamuno se niega a las dos salidas fáciles: no sacrifica la razón para creer cómodo (eso sería el salto que Camus llamará más tarde suicidio filosófico), ni sacrifica el hambre para ser lúcido y quedarse tranquilo (eso sería mutilarse). Se queda <strong>en la contradicción, viviendo dentro de ella</strong>.</p>
 <p>A ese quedarse le da un nombre que en español se lee mal: <strong>agonía</strong>. Pero agonía, en su sentido griego, es <em>agón</em>: lucha, certamen, combate. La agonía unamuniana no es el estertor del moribundo; es el estado de quien pelea sin esperanza de ganar y sin permiso para rendirse. Su fe no es una convicción tranquila: es una fe que duda, que se despierta de noche, que discute consigo misma. Una fe agónica.</p>
 <p>Por eso Unamuno le da al ensayo algo que Kierkegaard, Heidegger y Sartre no le dan: <strong>carne</strong>. Los otros tres piensan la angustia; Unamuno la escribe desde dentro, con el cuerpo puesto. Y aporta la observación que ninguno de los otros formula tan bien — que esto no es un problema teórico. Que el que se angustia no es una conciencia: es un hombre con un cuerpo que se va a enfriar.</p>
-<h3 id="5-cioran-el-que-se-niega-a-salir">5. Cioran — el que se niega a salir</h3>
+</div><h3 class="sub-tramo" id="5-cioran-el-que-se-niega-a-salir" data-original="11.0">5. Cioran — el que se niega a salir</h3><div class="texto" data-original="11.1">
 <p>Falta el que no ofrece nada.</p>
 <p>Cioran empezó a escribir desde el insomnio. En los años treinta, en Sibiu, pasó noches enteras despierto caminando por las calles, y de ahí sacó una convicción que nunca abandonó: que la lucidez y el sueño son incompatibles, y que lo que el día tapa, la noche lo enseña. El que duerme, dice, interrumpe su vida y descansa de sí mismo cada noche. El insomne no. El insomne está condenado a la continuidad — a ser él mismo, sin pausa, durante horas en que nada distrae.</p>
 <p>Su aporte al movimiento es exactamente este: <strong>la angustia sin promesa</strong>. Kierkegaard la usa para llegar a la fe. Heidegger la usa para llegar a la autenticidad. Sartre la usa para llegar a la responsabilidad. Unamuno la usa para llegar a la lucha. Los cuatro, cada uno a su modo, la convierten en <strong>medio</strong>.</p>
 <p>Cioran se niega. Para él la angustia no lleva a ninguna parte porque no hay ninguna parte a donde llevar. Se queda ahí, despierto, sin extraer. Y en esa negativa hay una honestidad que resulta difícil de refutar: quien no promete nada no puede ser acusado de vender consuelo disfrazado.</p>
 <p>Pero hay que decir también lo que se le puede objetar, porque el ensayo no está para hacer hagiografías. Cioran acusó a Camus de que su conclusión luminosa no era filosofía sino fisiología —el temperamento de un mediterráneo sano—. Y la acusación se le devuelve entera: <strong>su propia desesperación es también un temperamento</strong>. Si la alegría de Camus es sospechosa por venir del sol, la desolación de Cioran es sospechosa por venir del insomnio. Ninguno de los dos argumentó su temple: lo padeció y lo escribió muy bien.</p>
 <p>Queda entonces, en el fondo del movimiento, una pregunta que no se puede contestar desde adentro: <strong>¿alguna de estas posiciones es una conclusión, o todas son un carácter con bibliografía?</strong></p>
-<h3 id="6-la-provocacion-de-la-angustia-a-la-ansiedad">6. La provocación: de la angustia a la ansiedad</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#ansiedad"><span>Tema siguiente →</span><b>De angustia a ansiedad</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-ansiedad" data-ruta="ansiedad" data-titulo="De angustia a ansiedad">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">3 de 12<span class="en-rec"></span></span><a class="ant" href="#angustia" aria-label="Tema anterior: El vértigo">←</a><a class="sig" href="#crater" aria-label="Tema siguiente: El cráter">→</a></nav>
+  <p class="eyebrow">Tema 3 · 3 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="12.0">6. La provocación: de la angustia a la ansiedad</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Cuando el único vocabulario para el malestar es el clínico, todo malestar se lee como falla, y al tratar el síntoma se pierde el mensaje.</p>
+    <ul class="puntos"><li>En el siglo XIX y buena parte del XX, la angustia fue un órgano de conocimiento: mostraba la libertad, la finitud, la responsabilidad, el hambre de eternidad. Nadie proponía eliminarla.</li><li>Hoy se llama ansiedad y tiene código diagnóstico, escalas, protocolos, fármacos y talleres corporativos. El trastorno es real y merece tratamiento real: esto no es un panfleto contra la psiquiatría.</li><li>La pregunta es más fina: qué pasa cuando una cultura se queda sin categoría para la angustia que no es enfermedad. Quien a los cuarenta despierta sintiendo que su vida es un arreglo y no un destino no está enfermo: tiene el <button type="button" class="gl" aria-expanded="false" data-termino="temple" data-def="Un estado afectivo, no una proposición: no se discute, se padece. La angustia es un temple; el sinsentido, en cambio, es una tesis.">temple</button> que describió Heidegger.</li><li>Aquí aparece por primera vez la operación que el ensayo encontrará tres veces: se elimina la incomodidad y, sin que nadie lo note, lo único que la incomodidad mostraba.</li><li>La angustia solo abre: señala que el suelo faltaba, no por qué. Del otro lado de la puerta está el paisaje, y Nietzsche lo nombró como quien reporta un crimen.</li></ul>
+  </div>
+  <div class="ix ix-cita" id="ix-ansiedad-1"><p class="k">Cita</p><blockquote class="cita">la medicalización del vocabulario nos quitó la angustia, que era la única parte reveladora del malestar.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="la medicalización del vocabulario nos quitó la angustia, que era la única parte reveladora del malestar.">Leer en contexto ↓</button></p></div>
+  <details class="original" id="texto-ansiedad">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">3 min<span class="pal"> · 518 palabras</span></span></summary>
+    <div class="texto" data-original="12.1">
 <p>Hay algo que hacer con todo esto, y no es histórico.</p>
 <p>En el siglo XIX y buena parte del XX, la angustia fue tratada como <strong>un órgano de conocimiento</strong>: incómoda, sí, pero reveladora. Mostraba la libertad (Kierkegaard), la finitud (Heidegger), la responsabilidad (Sartre), la contradicción entre razón y hambre de eternidad (Unamuno). Nadie proponía eliminarla, porque eliminarla equivalía a apagar la única luz encendida.</p>
 <p>En el nuestro, la angustia cambió de nombre. Se llama <strong>ansiedad</strong>, y ya no es una revelación: es un síntoma. Tiene código diagnóstico, escalas de medición, protocolos, fármacos eficaces y talleres corporativos de manejo del estrés. Y aquí hay que ser preciso, porque el argumento se arruina si se vuelve un panfleto contra la psiquiatría: <strong>el trastorno de ansiedad es real, produce sufrimiento real y merece tratamiento real</strong>. Quien lo padece no necesita a Kierkegaard: necesita atención, y a veces medicamento. Confundir una cosa con la otra sería exactamente el error contra el que este ensayo entero está escrito.</p>
@@ -399,22 +708,41 @@ li::marker{color:var(--lamp);}
 <p>Porque si el único vocabulario disponible para el malestar es el clínico, entonces todo malestar se lee como falla. El que a los cuarenta se despierta de madrugada con la sensación de que su vida es un arreglo y no un destino, no está enfermo: está teniendo el temple que Heidegger describió. El que siente vértigo ante una decisión que puede cambiarlo todo, no tiene un cuadro: tiene la libertad enfrente. El que no puede dejar de saber que se va a morir, no necesita ser corregido: está viendo bien.</p>
 <p>Y si a esas tres personas se les ofrece únicamente un tratamiento, se les está resolviendo el síntoma y quitándoles el mensaje.</p>
 <p>Aquí el movimiento se cierra sobre una simetría que ordena todo el ensayo. Más adelante veremos que la automatización nos quitó el descenso de Sísifo —el intervalo de conciencia, que era la única parte aprovechable del absurdo—. Esto es lo mismo un piso antes: <strong>la medicalización del vocabulario nos quitó la angustia, que era la única parte reveladora del malestar.</strong> En ambos casos la operación es idéntica y se presenta como progreso: se elimina la incomodidad y con ella se elimina, sin que nadie lo note, lo único que la incomodidad mostraba.</p>
-<h3 id="y-sin-embargo-la-puerta-se-abrio">Y sin embargo, la puerta se abrió</h3>
+</div><h3 class="sub-tramo" id="y-sin-embargo-la-puerta-se-abrio" data-original="13.0">Y sin embargo, la puerta se abrió</h3><div class="texto" data-original="13.1">
 <p>La angustia hizo su trabajo. Desactivó el mundo del uno impersonal, mostró que ninguna esencia me sostiene, que la libertad no tiene barandal y que esto se acaba.</p>
 <p>Pero la angustia solo <strong>abre</strong>. No dice qué hay del otro lado. Es un temple, no una tesis; señala que el suelo faltaba, no explica por qué faltaba ni qué hacer ahora.</p>
 <p>Para eso hace falta pasar del cómo se siente al qué se ve. De la puerta, al paisaje.</p>
 <p>Y el paisaje tiene nombre. Nietzsche lo anunció con una frase que se ha repetido tanto que perdió el filo: no dijo <em>Dios ha muerto</em> como quien celebra una emancipación. Lo dijo como quien reporta un crimen y sospecha que nadie ha calculado todavía las consecuencias.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#crater"><span>Tema siguiente →</span><b>El cráter</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
 </section>
-<section class="part" id="movimiento-ii-el-sinsentido"><h2 class="part-title">Movimiento II — El sinsentido</h2>
+<section class="pantalla tema" id="p-crater" data-ruta="crater" data-titulo="El cráter">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">4 de 12<span class="en-rec"></span></span><a class="ant" href="#ansiedad" aria-label="Tema anterior: De angustia a ansiedad">←</a><a class="sig" href="#novelistas" aria-label="Tema siguiente: Los novelistas rusos">→</a></nav>
+  <p class="eyebrow">Tema 4 · 9 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="14.0">Movimiento II — El sinsentido</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">El sinsentido no dice que el mundo salga mal en la evaluación: dice que la evaluación se quedó sin fundamento. No hay vara.</p>
+    <ul class="puntos"><li>Schopenhauer (1819): detrás de todo hay voluntad ciega, sin meta. El sufrimiento no es el contenido de la vida sino su forma, un péndulo entre el dolor y el aburrimiento; la felicidad es siempre negativa, la pausa de una carencia.</li><li>Y anota, de pasada, algo que volverá con Camus: el suicidio no es la negación de la voluntad, sino una de sus afirmaciones más rotundas.</li><li>Nietzsche en la plaza (<em>La gaya ciencia</em>, § 125): los que se ríen del loco son ateos. Lo que le importa no es el ateísmo sino la contabilidad: si Dios era el fundamento de los valores, lo retirado es el suelo. El loco comprende que llegó demasiado pronto.</li><li>El nihilismo pasivo es agotamiento y consuelo administrado; el activo demuele como trabajo previo a una obra, y pregunta por primera vez, sin coartada teológica, de dónde sale que algo valga.</li><li>El <button type="button" class="gl" aria-expanded="false" data-termino="eterno retorno" data-def="El experimento mental de Nietzsche en La gaya ciencia (§ 341): vivir esta misma vida infinitas veces, en el mismo orden. No es cosmología, sino una báscula de lo que tu vida puede sostener.">eterno retorno</button> (§ 341) no es cosmología: es una báscula de lo que tu vida puede sostener. Y Sísifo es literalmente el eterno retorno: Nietzsche lo propone como prueba de fuerza, Camus lo hereda como condena.</li></ul>
+  </div>
+  <div class="ix ix-opina" data-ix="opina" id="ix-crater-1"><p class="k">¿Tú qué piensas?</p><p class="ix-preg">Un demonio se te aparece en tu hora más solitaria: vivirás esta vida, exactamente esta, infinitas veces y en el mismo orden. ¿Qué le contestas?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Me tiro al suelo y lo maldigo<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Le digo que jamás oí nada más divino<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">Depende del día en que me lo pregunte<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden><p>La idea te aplasta. Para Nietzsche eso dice algo de ti, no del cosmos: la pregunta no es si el eterno retorno es verdad, sino cuánto peso aguanta tu vida.</p><blockquote class="cita">Nietzsche lo llamó el peso más grande: la idea que, según cómo te caiga encima, o te aplasta o te transforma.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Nietzsche lo llamó el peso más grande: la idea que, según cómo te caiga encima, o te aplasta o te transforma.">Leer en contexto ↓</button></p></div><div class="r" data-i="1" hidden><p>Es la respuesta que Nietzsche esperaba. Pero mira lo que acabas de abrazar: la misma piedra, la misma cuesta, infinitas veces.</p><blockquote class="cita">Sísifo es literalmente el eterno retorno.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Sísifo es literalmente el eterno retorno.">Leer en contexto ↓</button></p></div><div class="r" data-i="2" hidden><p>Quizá la más honesta, y justo la sospecha del ensayo: si la respuesta depende del temple con que se escucha, el argumento quedó decidido antes de formularse.</p><blockquote class="cita">Los hechos son idénticos y solo cambia la respuesta.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Los hechos son idénticos y solo cambia la respuesta.">Leer en contexto ↓</button></p></div><blockquote class="cita">o esta es la intuición más profunda del existencialismo, o es su evasión central</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="o esta es la intuición más profunda del existencialismo, o es su evasión central">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-crater">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">9 min<span class="pal"> · 1,728 palabras</span></span></summary>
+    <div class="texto" data-original="14.1">
 <h4>El crimen que nadie registró</h4>
-<h3 id="del-temple-a-la-tesis">Del temple a la tesis</h3>
+</div><h3 class="sub-tramo" id="del-temple-a-la-tesis" data-original="15.0">Del temple a la tesis</h3><div class="texto" data-original="15.1">
 <p>La angustia no dijo nada. Ese era su rasgo definitorio: un temple sin objeto, un mundo que se queda mudo sin desaparecer. Abrió la puerta y no explicó el paisaje.</p>
 <p>El sinsentido sí dice algo. Tiene contenido, se puede formular, se puede discutir, se puede refutar —o intentar—. Es una <strong>tesis sobre el mundo</strong>, y por eso pertenece a otro registro: donde la angustia era afectiva, esto es cognitivo. Ya no es cómo se siente. Es qué se ve.</p>
 <p>Y conviene desactivar de entrada dos malentendidos, porque contaminan todo lo que sigue.</p>
 <p class="nota-final"><strong>El sinsentido no es tristeza.</strong> No es un estado de ánimo particularmente bien argumentado, ni pesimismo de temperamento, ni la resaca moral de una mala racha. Se puede sostener la tesis del sinsentido con excelente humor —Nietzsche insistió en que su libro más devastador se llamara <em>La gaya ciencia</em>— y se puede vivir hundido en la melancolía sin haberla pensado jamás.</p>
 <p class="nota-final"><strong>Y sobre todo: el sinsentido no es la tesis de que el mundo es malo.</strong> Esa sería una queja, y una queja presupone una escala. Quien dice <em>el mundo es malo</em> todavía tiene una vara con qué medirlo, y por lo tanto todavía habita un cosmos ordenado, solo que en su versión pesimista. La tesis del sinsentido es más radical y más fría: <strong>no es que el mundo salga mal en la evaluación; es que la evaluación se quedó sin fundamento.</strong> No hay vara. Y la vara que usábamos —resulta— nunca estuvo apoyada en nada.</p>
 <p>Tres personas dijeron esto antes de que nadie lo llamara existencialismo. Uno lo dijo como metafísico, otro como forense, y los últimos lo dijeron en novelas, que es donde las ideas van a comprobarse si aguantan el peso de un cuerpo.</p>
-<h3 id="1-schopenhauer-el-sotano">1. Schopenhauer — el sótano</h3>
+</div><h3 class="sub-tramo" id="1-schopenhauer-el-sotano" data-original="16.0">1. Schopenhauer — el sótano</h3><div class="texto" data-original="16.1">
 <p>Antes de que Dios muriera, Schopenhauer ya había descrito una casa sin cimientos.</p>
 <p>En <em>El mundo como voluntad y representación</em> (1819) hay una tesis metafísica que conviene enunciar sin adorno: lo que hay detrás de todos los fenómenos no es una razón, ni un logos, ni un plan. Es <strong>voluntad</strong> — un impulso ciego, sin meta, sin propósito y sin destinatario. No quiere <em>algo</em>: quiere, y ya. La naturaleza entera es esa voluntad objetivándose, y nosotros somos uno de sus trozos, con la peculiaridad desgraciada de que este trozo se dio cuenta.</p>
 <p>De ahí sale la mecánica del sufrimiento, que es lo verdaderamente original y lo que hay que retener, porque casi todo el mundo lo cita al revés. Schopenhauer <strong>no dice que la vida contenga mucho sufrimiento</strong>. Dice algo peor: que el sufrimiento es su <strong>forma</strong>, no su contenido. Y lo demuestra con una estructura que cualquiera puede verificar sin leer una línea de filosofía:</p>
@@ -423,7 +751,7 @@ li::marker{color:var(--lamp);}
 <p>Su salida —hay que decirlo aunque el ensayo la rechace más tarde— es la <strong>extinción</strong>: el arte suspende temporalmente el querer, porque en la contemplación estética dejamos de mirar las cosas como medios para algo; la ascesis lo apaga de raíz. No se trata de vencer a la voluntad, sino de dejar de ser su instrumento.</p>
 <p>Y aquí Schopenhauer entrega, casi de pasada, la observación más fina de todo el movimiento, una que se anticipa en más de un siglo a lo que Camus dirá con otro vocabulario: <strong>el suicidio no es la negación de la voluntad. Es una de sus afirmaciones más rotundas.</strong> El que se mata no deja de querer vivir: quiere vivir tanto, y con condiciones tan precisas, que al no obtenerlas destruye el instrumento. No renuncia al deseo; renuncia al fracaso del deseo. Es un acto de voluntad hasta el final, y por eso no resuelve nada.</p>
 <p>Retén esa frase. Va a volver, dicha por otro, en el movimiento siguiente.</p>
-<h3 id="2-nietzsche-el-crimen-que-nadie-registro">2. Nietzsche — el crimen que nadie registró</h3>
+</div><h3 class="sub-tramo" id="2-nietzsche-el-crimen-que-nadie-registro" data-original="17.0">2. Nietzsche — el crimen que nadie registró</h3><div class="texto" data-original="17.1">
 <p>En 1865, un estudiante de veintiún años encuentra por casualidad un ejemplar de segunda mano de Schopenhauer en una librería de Leipzig. Lo lee de un tirón, casi sin dormir, y dirá después que fue como mirarse en un espejo. Ese estudiante pasará el resto de su vida intentando responderle.</p>
 <p>Porque Nietzsche acepta el diagnóstico y rechaza la actitud. Sí: no hay finalidad, no hay orden, no hay valores inscritos en las cosas. <strong>No: eso no es una razón para apagar la voluntad.</strong> Toda su obra es el intento de sostener la primera mitad sin caer en la segunda.</p>
 <h4>El loco en la plaza</h4>
@@ -444,7 +772,27 @@ li::marker{color:var(--lamp);}
 <p>¿Te tirarías al suelo rechinando los dientes y maldiciendo al demonio? ¿O habría un instante en que le contestaras que jamás oíste nada más divino?</p>
 <p>La pregunta no es si el eterno retorno es verdad. La pregunta es <strong>qué revela tu reacción sobre el peso que tu vida es capaz de sostener</strong>. Nietzsche lo llamó el peso más grande: la idea que, según cómo te caiga encima, o te aplasta o te transforma.</p>
 <p>Y aquí hay que anotar la objeción, porque el ensayo no está para venerar a nadie: <strong>Sísifo es literalmente el eterno retorno.</strong> La misma piedra, la misma cuesta, infinitas veces. Nietzsche lo propone como prueba de fuerza; Camus lo hereda como condena. Los hechos son idénticos y solo cambia la respuesta. Lo cual deja abierta una sospecha que ni uno ni otro pueden despejar desde dentro: si condena y bendición no se distinguen por los hechos sino por la actitud del que los mira, entonces <strong>o esta es la intuición más profunda del existencialismo, o es su evasión central</strong> — y no hay manera de decidirlo con argumentos, porque el argumento ya está tomado por el temperamento que lo formula.</p>
-<h3 id="3-los-novelistas-el-vacio-con-nombre-y-apellido">3. Los novelistas — el vacío con nombre y apellido</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#novelistas"><span>Tema siguiente →</span><b>Los novelistas rusos</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-novelistas" data-ruta="novelistas" data-titulo="Los novelistas rusos">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">5 de 12<span class="en-rec"></span></span><a class="ant" href="#crater" aria-label="Tema anterior: El cráter">←</a><a class="sig" href="#comodidad" aria-label="Tema siguiente: El nihilismo cómodo">→</a></nav>
+  <p class="eyebrow">Tema 5 · 4 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="18.0">3. Los novelistas — el vacío con nombre y apellido</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">En la novela las ideas tienen que aguantar el peso de un cuerpo: el sinsentido deja de ser estructura y se vuelve una cuerda escondida, un boleto devuelto y un suicidio razonado.</p>
+    <ul class="puntos"><li>Tolstói, en <em>Confesión</em> (hacia 1879), lo tiene todo: fama, fortuna, tierras, salud, familia. Una pregunta lo visita a diario, <em>¿y luego qué?</em>, y empieza a esconder la cuerda de su habitación para no colgarse de la viga.</li><li>Su caso muestra de dónde viene el sinsentido: no de que te vaya mal, sino de agotar antes que nadie las razones provisionales. El mirador de la cima es el mejor lugar para ver que no había cima.</li><li>Iván Karamázov (1880) no niega a Dios: concede el plan y la armonía final. Rechaza el mundo hecho por Él, porque el precio de entrada incluye la lágrima de un niño torturado, y devuelve su boleto.</li><li>Kirillov (<em>Los demonios</em>, 1872) razona que, si Dios no existe, el único acto absolutamente libre sería matarse sin motivo. Dostoyevski, creyente, lo construyó para mostrar adónde llega la premisa seguida sin trampas.</li><li>Kirillov es la puerta: la primera vez que alguien formula en su forma pura la pregunta del movimiento siguiente.</li></ul>
+  </div>
+  <div class="ix ix-pregunta" data-ix="pregunta" id="ix-novelistas-1"><p class="k">Pregunta rápida</p><p class="ix-preg">Cuando Tolstói empezó a esconder la cuerda de su habitación, ¿qué le faltaba?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Dinero: estaba arruinado<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Reconocimiento: nadie lo leía<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op correcta" data-i="2" aria-pressed="false">Nada: lo tenía todo<span class="marca-op tu">· tu respuesta</span><span class="marca-op bien">· la respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden></div><div class="r" data-i="1" hidden></div><div class="r" data-i="2" hidden></div><p>Nada. Tenía cincuenta años, salud, fortuna, tierras, familia y fama universal. Precisamente por eso agotó antes que los demás el repertorio de razones provisionales: los que todavía persiguen algo tienen la pregunta ocupada.</p><blockquote class="cita">El sinsentido no es un problema de la gente a la que le va mal. Es un problema que la gente a la que le va mal puede posponer.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="El sinsentido no es un problema de la gente a la que le va mal. Es un problema que la gente a la que le va mal puede posponer.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-novelistas">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">4 min<span class="pal"> · 742 palabras</span></span></summary>
+    <div class="texto" data-original="18.1">
 <p>Los filósofos describieron la estructura. Los novelistas rusos hicieron otra cosa: le pusieron cuerpo, dirección y fecha, y comprobaron si aguantaba de pie.</p>
 <h4>Tolstói, o el abismo en la cumbre</h4>
 <p>Alrededor de 1879, León Tolstói escribe <em>Confesión</em>, y lo que cuenta ahí es más incómodo que cualquier tratado.</p>
@@ -463,7 +811,27 @@ li::marker{color:var(--lamp);}
 <p>Kirillov razona así: si Dios no existe, entonces no hay ninguna instancia por encima de mi voluntad. Pero <strong>saberlo no basta</strong>; hay que demostrarlo con un acto. ¿Y cuál sería el acto que prueba la libertad absoluta? Cualquier cosa que yo haga por un motivo —miedo, deseo, dolor, esperanza— demuestra que algo me manda. El único acto absolutamente libre sería uno hecho <strong>sin ninguna razón</strong>, contra todo instinto, sin ganancia posible. Matarse sin motivo. Kirillov concluye que debe suicidarse, no por desesperación, sino como demostración: para ser el primer hombre que ejerce la divinidad vacante.</p>
 <p>Es una locura perfectamente razonada, y esa es su función literaria. Dostoyevski —que era creyente y escribía contra sus propios personajes— construyó a Kirillov para mostrar a dónde llega la premisa si se la sigue con rigor y sin trampas.</p>
 <p>Camus le dedicará un capítulo entero en <em>El mito de Sísifo</em>. No es casualidad: <strong>Kirillov es la puerta</strong>. Es la primera vez que alguien formula la pregunta del movimiento siguiente en su forma pura.</p>
-<h3 id="4-la-provocacion-el-nihilismo-no-llego-como-catastrofe-llego">4. La provocación: el nihilismo no llegó como catástrofe. Llegó como comodidad.</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#comodidad"><span>Tema siguiente →</span><b>El nihilismo cómodo</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-comodidad" data-ruta="comodidad" data-titulo="El nihilismo cómodo">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">6 de 12<span class="en-rec"></span></span><a class="ant" href="#novelistas" aria-label="Tema anterior: Los novelistas rusos">←</a><a class="sig" href="#salidas" aria-label="Tema siguiente: Ni matarse ni saltar">→</a></nav>
+  <p class="eyebrow">Tema 6 · 3 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="19.0">4. La provocación: el nihilismo no llegó como catástrofe. Llegó como comodidad.</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Nietzsche acertó en el diagnóstico y falló en la fenomenología: perder el suelo no se sintió como caer, porque los valores siguieron en pie sin nada debajo.</p>
+    <ul class="puntos"><li>Pronosticó crisis, guerras y el derrumbe de la moral europea en dos siglos. En 2026 seguimos indignándonos con la injusticia y hablando de dignidad humana sin metafísica debajo, y casi nadie siente la menor incomodidad.</li><li>Nos quedamos con los muebles después de demoler la casa, y los muebles se sostienen solos. O no se han caído todavía.</li><li>El <button type="button" class="gl" aria-expanded="false" data-termino="último hombre" data-def="La figura del prólogo de Así habló Zaratustra: el que hizo de la comodidad su horizonte, con su pequeño placer para el día y otro para la noche. Dice que inventó la felicidad, y parpadea.">último hombre</button> del <em>Zaratustra</em>, con su pequeño placer para el día y otro para la noche, dice que ha inventado la felicidad, y parpadea. Ese parpadeo es el gesto más exacto de la época.</li><li>Segunda vez la misma operación: la angustia se volvió ansiedad; el nihilismo, normalidad amueblada. La tercera planta será la opacidad.</li><li>Queda una pregunta que no es académica. Si el sentido no viene dado, seguir viviendo deja de ser automático y pide justificación: por eso Camus abre con el suicidio.</li></ul>
+  </div>
+  <div class="ix ix-duelo" data-ix="duelo" id="ix-comodidad-1"><p class="k">Duelo</p><p class="ix-preg">¿Cuál de los dos describe mejor la época en que vives?</p><div class="lados"><div class="lado"><p class="lado-t">El cataclismo</p><p class="quien">Lo que pronosticó Nietzsche</p><p>Una crisis como no la ha habido en la tierra, guerras como nunca las hubo y la moral europea entera abajo en el transcurso de dos siglos.</p><blockquote class="cita">Hizo, en suma, el pronóstico de un cataclismo.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Hizo, en suma, el pronóstico de un cataclismo.">Leer en contexto ↓</button></p></div><div class="vs" aria-hidden="true">vs</div><div class="lado"><p class="lado-t">La comodidad</p><p class="quien">Lo que pasó</p><p>Los valores sobrevivieron a la desaparición de su fundamento. La pregunta por el fundamento no está prohibida: simplemente no hace falta para nada práctico.</p><blockquote class="cita">No hay drama. Hay agenda.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="No hay drama. Hay agenda.">Leer en contexto ↓</button></p></div></div><p class="k">¿Con quién te quedas?</p><div class="ops voto" role="group" aria-label="Tu voto"><button type="button" class="op" data-i="0" aria-pressed="false">El cataclismo<span class="marca-op tu">· tu voto</span></button><button type="button" class="op" data-i="1" aria-pressed="false">La comodidad<span class="marca-op tu">· tu voto</span></button></div><div class="veredicto" hidden aria-live="polite"><p class="k">Lo que dice el ensayo</p><blockquote class="cita">No estamos más allá del nihilismo: estamos más acá, en la sala de espera, con calefacción.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="No estamos más allá del nihilismo: estamos más acá, en la sala de espera, con calefacción.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-comodidad">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">3 min<span class="pal"> · 612 palabras</span></span></summary>
+    <div class="texto" data-original="19.1">
 <p>Nietzsche predijo convulsiones. Escribió que su nombre quedaría asociado a una crisis como no la ha habido en la tierra, que habría guerras como nunca las hubo, que la moral europea entera se vendría abajo en el transcurso de dos siglos. Hizo, en suma, el pronóstico de un cataclismo.</p>
 <p>Y aquí estamos, en 2026, y no pasó así.</p>
 <p>No es que se equivocara en el diagnóstico —el fundamento se retiró, efectivamente—. Se equivocó en la <strong>fenomenología</strong>: creyó que perder el suelo se sentiría como caer. Y resulta que no se siente como nada, porque <strong>los valores sobrevivieron sin problema a la desaparición de su fundamento</strong>. Seguimos indignándonos con la injusticia, seguimos apreciando la verdad, seguimos considerando que la crueldad está mal, seguimos hablando de dignidad humana — y casi nadie experimenta la menor incomodidad al hacerlo sin ninguna metafísica debajo. Nos quedamos con los muebles después de demoler la casa, y descubrimos, con cierta sorpresa, que los muebles <strong>se sostienen solos</strong>. O al menos que no se han caído todavía.</p>
@@ -472,16 +840,35 @@ li::marker{color:var(--lamp);}
 <p>Ese parpadeo es el gesto más exacto de nuestra época. No es negación ni desesperación: es una leve dificultad para enfocar cuando la pregunta se acerca demasiado.</p>
 <p>Y aquí aparece —tercera vez en este ensayo, y ya no puede ser coincidencia— <strong>la misma operación</strong>. En el movimiento anterior vimos cómo la angustia se convirtió en ansiedad, un síntoma tratable, y perdimos con ello lo único que revelaba. Aquí vemos cómo el nihilismo se convirtió en normalidad amueblada, y perdimos con ello el cráter que había que mirar. En el movimiento siguiente veremos la tercera planta del mismo edificio: un absurdo que se volvió tan opaco que ya no ofrece rostro contra el cual rebelarse.</p>
 <p class="nota-final"><strong>Anestesia. Mobiliario heredado. Opacidad.</strong> Tres formas de que un hallazgo insoportable deje de doler sin haber sido nunca resuelto. No estamos más allá del nihilismo: estamos más acá, en la sala de espera, con calefacción.</p>
-<h3 id="la-pregunta-que-no-se-puede-aplazar">La pregunta que no se puede aplazar</h3>
+</div><h3 class="sub-tramo" id="la-pregunta-que-no-se-puede-aplazar" data-original="20.0">La pregunta que no se puede aplazar</h3><div class="texto" data-original="20.1">
 <p>El movimiento termina, y termina en un punto peligroso.</p>
 <p>Si Schopenhauer tiene razón y el sufrimiento es la forma de la vida; si Nietzsche tiene razón y el fundamento de todos los valores fue retirado por nosotros mismos; si Tolstói tiene razón y ningún sentido resiste el examen de la muerte; si Iván tiene razón y una armonía comprada con el dolor de un niño no merece aceptarse; si Kirillov tiene razón y el único acto libre es el que no tiene motivo —</p>
 <p>entonces queda una sola pregunta sobre la mesa, y no es académica. La formuló Camus en la primera línea de <em>El mito de Sísifo</em>, y con ella abre el movimiento final: <strong>no hay más que un problema filosófico verdaderamente serio, y es el suicidio.</strong></p>
 <p>No como provocación literaria. Como consecuencia estructural: si el sentido no viene dado, la continuación de la vida deja de ser automática y pasa a requerir justificación.</p>
 <p>Hasta aquí llegó el diagnóstico. Lo que sigue no es una descripción del mundo, sino una decisión sobre qué hacer con ella.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#salidas"><span>Tema siguiente →</span><b>Ni matarse ni saltar</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
 </section>
-<section class="part" id="movimiento-iii-el-absurdo"><h2 class="part-title">Movimiento III — El absurdo</h2>
+<section class="pantalla tema" id="p-salidas" data-ruta="salidas" data-titulo="Ni matarse ni saltar">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">7 de 12<span class="en-rec"></span></span><a class="ant" href="#comodidad" aria-label="Tema anterior: El nihilismo cómodo">←</a><a class="sig" href="#rebeldia" aria-label="Tema siguiente: Me rebelo, luego somos">→</a></nav>
+  <p class="eyebrow">Tema 7 · 6 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="21.0">Movimiento III — El absurdo</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">El absurdo no está en el mundo ni en el sujeto, sino en el choque entre los dos; por eso solo existe mientras alguien lo sostenga.</p>
+    <ul class="puntos"><li>Es un divorcio: de un lado, la exigencia humana de claridad; del otro, un mundo que no es hostil, sino ajeno. El universo no niega el sentido: no está enterado de la pregunta.</li><li>Primera salida prohibida, matarse: suprime uno de los dos términos en lugar de resolver la relación. Y se contradice, porque un veredicto sobre el mundo presupone la escala cuya ausencia lo motivó.</li><li>Schopenhauer había llegado a lo mismo desde una metafísica opuesta. Kirillov fracasa por exceso de coherencia: se mata para demostrar algo, y un acto que demuestra no es un acto sin motivo.</li><li>Segunda salida prohibida, saltar: Dios en Kierkegaard, lo irracional en Chestov, la Historia en los marxistas. Camus lo llama <button type="button" class="gl" aria-expanded="false" data-termino="suicidio filosófico" data-def="Así llama Camus a reponer el sentido saltando a algo que trasciende la situación: Dios, lo irracional, la Historia. Donde el suicida elimina al hombre, el creyente elimina el silencio del mundo.">suicidio filosófico</button>: donde el suicida elimina al hombre, el creyente elimina el silencio del mundo.</li><li>Kierkegaard, que abrió el viaje como descubridor de la angustia, vuelve como el acusado principal. Y podría contestar, y bien, que preferir la tensión a resolverla es una preferencia estética, no una prueba.</li></ul>
+  </div>
+  <div class="ix ix-cita" id="ix-salidas-1"><p class="k">Cita</p><blockquote class="cita">Es un objeto frágil. Se mantiene por trabajo, no por naturaleza.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Es un objeto frágil. Se mantiene por trabajo, no por naturaleza.">Leer en contexto ↓</button></p></div>
+  <details class="original" id="texto-salidas">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">6 min<span class="pal"> · 1,115 palabras</span></span></summary>
+    <div class="texto" data-original="21.1">
 <h4>Ni feliz ni resignado: despierto</h4>
-<h3 id="de-la-descripcion-a-la-decision">De la descripción a la decisión</h3>
+</div><h3 class="sub-tramo" id="de-la-descripcion-a-la-decision" data-original="22.0">De la descripción a la decisión</h3><div class="texto" data-original="22.1">
 <p>Los dos movimientos anteriores describieron. Este decide.</p>
 <p>La angustia mostró que no hay suelo. El sinsentido explicó por qué no lo hay: el fundamento de los valores fue retirado, y nosotros lo retiramos. Ninguna de las dos cosas dice qué hacer al respecto — y en el punto donde termina el segundo movimiento hay un hombre razonando con lógica impecable que debe matarse sin motivo para probar que es libre.</p>
 <p>El absurdo empieza exactamente ahí.</p>
@@ -489,7 +876,7 @@ li::marker{color:var(--lamp);}
 <p>El absurdo es una <strong>relación</strong>. Un divorcio. Nace del choque entre dos términos que por separado no tienen nada de absurdo: por un lado la exigencia humana de claridad, la necesidad casi fisiológica de que las cosas signifiquen; por el otro el silencio del mundo, que no es hostil ni burlón sino sencillamente ajeno a esa demanda. El universo no niega el sentido: <strong>no está enterado de la pregunta.</strong></p>
 <p>De ahí se sigue algo decisivo. Quítese cualquiera de los dos términos y el absurdo desaparece. Un mundo sin hombres no es absurdo. Un hombre que dejara de exigir sentido tampoco lo sería. El absurdo vive únicamente en la confrontación, <strong>y por eso solo existe mientras alguien la sostenga.</strong></p>
 <p>Es un objeto frágil. Se mantiene por trabajo, no por naturaleza. Y las dos maneras de dejar de trabajarlo son precisamente las dos salidas prohibidas.</p>
-<h3 id="1-la-primera-salida-prohibida-matarse">1. La primera salida prohibida: matarse</h3>
+</div><h3 class="sub-tramo" id="1-la-primera-salida-prohibida-matarse" data-original="23.0">1. La primera salida prohibida: matarse</h3><div class="texto" data-original="23.1">
 <p>Camus abre <em>El mito de Sísifo</em> con la frase que todo el mundo cita y casi nadie sitúa: no hay más que un problema filosófico verdaderamente serio, y es el suicidio. Juzgar si la vida merece o no ser vivida es responder a la pregunta fundamental; todo lo demás —si el mundo tiene tres dimensiones, si el espíritu tiene nueve o doce categorías— viene después.</p>
 <p>No es provocación literaria. Es consecuencia estructural, y es la que arrastramos desde el movimiento anterior: <strong>si el sentido no viene dado, la continuación de la vida deja de ser automática y pasa a requerir justificación.</strong></p>
 <p>Y entonces Camus responde que no, y da dos razones que no se parecen en nada a las razones habituales.</p>
@@ -502,13 +889,33 @@ li::marker{color:var(--lamp);}
 <p>Kirillov razonó bien. Si no hay instancia superior, la voluntad es mía; y el único acto que probaría una libertad absoluta sería uno sin ningún motivo, contra todo instinto, sin ganancia posible. Matarse sin razón. Camus reconoce la coherencia y señala exactamente dónde se rompe: <strong>Kirillov se mata para demostrar algo.</strong> Su suicidio tiene una tesis, una finalidad, un destinatario — quiere inaugurar al hombre-dios, quiere que otros comprendan. Es un suicidio <em>pedagógico</em>.</p>
 <p>Y un acto que demuestra no es un acto sin motivo. Kirillov, buscando el gesto absolutamente gratuito, produjo el gesto más cargado de sentido de toda la novela. Fracasó por exceso de coherencia: quiso probar que nada tiene sentido mediante un acto que sólo funciona si tiene sentido.</p>
 <p>Hay una nota editorial que vale la pena, porque el azar la volvió irónica. El capítulo sobre Kirillov ocupó, en la primera edición francesa de 1942, el lugar del ensayo sobre Kafka: las autoridades de la ocupación no permitían el elogio de un autor judío, y el texto fue retirado. Se restituyó después. Guarda ese dato — <strong>el texto que refuta el suicidio lógico desplazó, por censura, al texto que contiene la refutación del libro entero.</strong> Vuelve en la sección 9.</p>
-<h3 id="2-la-segunda-salida-prohibida-saltar">2. La segunda salida prohibida: saltar</h3>
+</div><h3 class="sub-tramo" id="2-la-segunda-salida-prohibida-saltar" data-original="24.0">2. La segunda salida prohibida: saltar</h3><div class="texto" data-original="24.1">
 <p>La otra manera de dejar de sostener la tensión es reponer el sentido apelando a algo que trascienda la situación. Dios en Kierkegaard, lo irracional divinizado en Chestov, la revelación por el fracaso en Jaspers. La Historia en los marxistas de su época.</p>
 <p>Camus los llama <strong>suicidas filosóficos</strong>, y la acusación es rigurosamente simétrica a la anterior: donde el suicida elimina al hombre, el creyente elimina el silencio del mundo. Ambos evitan la tensión; ambos son honestos en su desesperación y deshonestos en su conclusión. <strong>Partieron de que la razón no alcanza y terminaron construyendo con ella una salida.</strong></p>
 <p>Aquí el ensayo se cierra sobre sí mismo de una manera que conviene señalar. <strong>Kierkegaard, que abrió el primer movimiento como el descubridor de la angustia, reaparece en el tercero como el acusado principal.</strong> No es una contradicción: es el arco. El mismo hombre que encontró el vértigo de la libertad fue el que decidió que del vértigo se sale saltando. Camus le concede el diagnóstico y le niega la salida.</p>
 <p>Y hay que ser justos con el acusado, porque el ensayo no está para repartir medallas. Kierkegaard podría contestar —y contestaría bien— que la acusación de <em>suicidio filosófico</em> presupone lo que debía demostrar: que mantener la tensión es más honesto que resolverla. Eso no está probado en ninguna parte. Es una preferencia estética por la incomodidad, disfrazada de superioridad epistémica. Camus también eligió, y eligió la opción que lo dejaba mejor parado.</p>
 <p>Queda anotado. Vuelve al final.</p>
-<h3 id="3-la-inversion">3. La inversión</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#rebeldia"><span>Tema siguiente →</span><b>Me rebelo, luego somos</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-rebeldia" data-ruta="rebeldia" data-titulo="Me rebelo, luego somos">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">8 de 12<span class="en-rec"></span></span><a class="ant" href="#salidas" aria-label="Tema anterior: Ni matarse ni saltar">←</a><a class="sig" href="#descenso" aria-label="Tema siguiente: El descenso abolido">→</a></nav>
+  <p class="eyebrow">Tema 8 · 4 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="25.0">3. La inversión</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Sin un allá que compense, esta vida deja de ser antesala: la falta de sentido no la vacía, la vuelve la única sede de todo lo que existe.</p>
+    <ul class="puntos"><li>Con un sentido trascendente viviríamos en preparación. Sin él no hay compensación posterior ni segunda instancia: la falta de sentido es un argumento contra el aplazamiento, no contra la vida.</li><li>De ahí tres consecuencias: la rebeldía (la confrontación mantenida, sin esperanza de victoria), la libertad (la desaparición de la autoridad de los fines) y la pasión (no vivir lo mejor, sino lo más posible).</li><li>En <em>El hombre rebelde</em> (1951), el que dice no afirma un límite que reconoce en cualquier otro. Me rebelo, luego somos: el absurdo termina en solidaridad, el único valor que se deriva sin apelar a nada externo.</li><li>Por eso rompió con Sartre en 1952: para Camus, el compromiso histórico era el salto en versión secular, la Historia como dios nuevo.</li><li>Nagel (1971) acepta el absurdo y ataca el tono: si nada importa, tampoco importa que nada importe. Lo adecuado no es el heroísmo, sino la ironía.</li></ul>
+  </div>
+  <div class="ix ix-duelo" data-ix="duelo" id="ix-rebeldia-1"><p class="k">Duelo</p><p class="ix-preg">Ante un universo que no está enterado de la pregunta, ¿rebeldía o ironía?</p><div class="lados"><div class="lado"><p class="lado-t">La rebeldía</p><p class="quien">Albert Camus</p><p>La confrontación mantenida día tras día entre el hombre que pregunta y el mundo que calla. No espera ganar; consiste en no aceptar. Y al rebelarse descubre que la condición es compartida.</p><blockquote class="cita">me rebelo, luego somos.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="me rebelo, luego somos.">Leer en contexto ↓</button></p></div><div class="vs" aria-hidden="true">vs</div><div class="lado"><p class="lado-t">La ironía</p><p class="quien">Thomas Nagel, «The Absurd» (1971)</p><p>El drama del absurdo se alimenta de una seriedad que la propia tesis debería haber cancelado. El ensayo concede que probablemente tiene razón.</p><blockquote class="cita">si desde esa perspectiva nada importa, entonces tampoco importa que nada importe.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="si desde esa perspectiva nada importa, entonces tampoco importa que nada importe.">Leer en contexto ↓</button></p></div></div><p class="k">¿Con quién te quedas?</p><div class="ops voto" role="group" aria-label="Tu voto"><button type="button" class="op" data-i="0" aria-pressed="false">La rebeldía<span class="marca-op tu">· tu voto</span></button><button type="button" class="op" data-i="1" aria-pressed="false">La ironía<span class="marca-op tu">· tu voto</span></button></div><div class="veredicto" hidden aria-live="polite"><p class="k">Lo que dice el ensayo</p><blockquote class="cita">¿es la ironía más lúcida que la rebeldía, o es la rebeldía de alguien con menos en juego?</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="¿es la ironía más lúcida que la rebeldía, o es la rebeldía de alguien con menos en juego?">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-rebeldia">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">4 min<span class="pal"> · 778 palabras</span></span></summary>
+    <div class="texto" data-original="25.1">
 <p>Y aquí está el giro que hace de Camus algo más que un pesimista bien escrito, y lo que salva a este movimiento de ser un catálogo de prohibiciones.</p>
 <p><strong>La ausencia de sentido no es un argumento contra la vida. Es un argumento contra el aplazamiento.</strong></p>
 <p>Si hubiera un sentido trascendente, esta vida sería un tránsito, un examen, una antesala. Todo lo que ocurre aquí valdría en función de algo que ocurre allá, y la consecuencia práctica sería posponer: vivir en preparación. Pero si no hay allá, entonces todo lo que hay ocurre aquí, ocurre ahora, y no habrá compensación posterior ni segunda instancia. Lejos de vaciar la vida, la falta de sentido <strong>la convierte en la única sede de todo lo que existe</strong>.</p>
@@ -516,21 +923,41 @@ li::marker{color:var(--lamp);}
 <p class="nota-final"><strong>La rebeldía.</strong> No es protesta ni esperanza de victoria. Es la confrontación mantenida, día tras día, entre el hombre que pregunta y el mundo que calla. Es lo que le da precio a la vida: un espectáculo que dura lo que dura una existencia y que consiste enteramente en no aceptar.</p>
 <p class="nota-final"><strong>La libertad.</strong> Sin futuro garantizado, sin plan al que ajustarse, desaparecen las jerarquías que ordenaban las decisiones. No hay una vida que <em>deba</em> vivirse. No es la libertad metafísica del libre albedrío —de esa Camus no dice nada— sino algo más concreto: <strong>la desaparición de la autoridad de los fines.</strong></p>
 <p class="nota-final"><strong>La pasión.</strong> Como ninguna escala permite decidir cuál vida es mejor, lo que queda es la cantidad. No vivir lo mejor posible: vivir lo más posible. Agotar el campo de lo dado. No es hedonismo: es aritmética aplicada a un universo sin valores.</p>
-<h3 id="4-me-rebelo-luego-somos">4. Me rebelo, luego somos</h3>
+</div><h3 class="sub-tramo" id="4-me-rebelo-luego-somos" data-original="26.0">4. Me rebelo, luego somos</h3><div class="texto" data-original="26.1">
 <p>Hay una parte que la lectura popular pierde siempre, y sin ella Camus queda reducido a un solitario heroico admirando su propia lucidez.</p>
 <p>Diez años después del <em>Mito</em>, en <em>El hombre rebelde</em> (1951), completa el argumento con el paso que faltaba.</p>
 <p>La rebeldía empieza siendo un gesto privado: un hombre que dice no. Pero en el momento en que dice no, <strong>afirma que hay algo en él que merece ser defendido</strong> — un límite que no debe cruzarse. Y eso que defiende no es su particularidad: es algo que reconoce en cualquier otro. El rebelde, que actuaba solo, descubre en el acto mismo de rebelarse que aquello por lo que se rebela lo excede.</p>
 <p>De ahí la fórmula que reescribe a Descartes: <strong>me rebelo, luego somos.</strong></p>
 <p>Es el giro decisivo. El absurdo, tomado en serio hasta el final, no termina en el individuo aislado: termina en la solidaridad. No porque la solidaridad tenga fundamento metafísico —no lo tiene— sino porque es <strong>el único valor que se puede derivar sin apelar a nada externo</strong>. La rebeldía es el hallazgo de que la condición es compartida, y ese hallazgo es todo lo que un universo silencioso nos permite tener en común.</p>
 <p>Fue también lo que le costó la ruptura con Sartre en 1952. Para el círculo de Sartre, la rebeldía metafísica era una postura elegante que permitía no comprometerse políticamente. Camus respondía que el compromiso histórico era <strong>el salto en versión secular</strong> — la Historia como el dios nuevo, con su promesa de sentido futuro que justifica cualquier costo presente. Es la misma discusión que se repite hoy cada vez que alguien acusa a una posición existencial de ser un privilegio.</p>
-<h3 id="5-nagel-o-el-que-ataca-el-tono">5. Nagel, o el que ataca el tono</h3>
+</div><h3 class="sub-tramo" id="5-nagel-o-el-que-ataca-el-tono" data-original="27.0">5. Nagel, o el que ataca el tono</h3><div class="texto" data-original="27.1">
 <p>Antes de llegar a lo nuestro hay que dejar entrar a la única objeción que no discute el contenido sino <strong>el registro</strong>.</p>
 <p>En su ensayo de 1971, Thomas Nagel acepta que el absurdo es real. Nace, dice, del choque entre la seriedad inevitable con que vivimos y nuestra capacidad de vernos desde afuera, <em>sub specie aeternitatis</em>, como una criatura breve en un planeta pequeño. Hasta ahí, Camus.</p>
 <p>Y entonces hace la observación que desarma todo el aparato heroico: <strong>si desde esa perspectiva nada importa, entonces tampoco importa que nada importe.</strong> El drama del absurdo se alimenta de una seriedad que la propia tesis del absurdo debería haber cancelado. Camus se comporta como quien descubre que el escenario es de cartón y decide actuar con más intensidad para compensarlo.</p>
 <p>La respuesta adecuada, concluye Nagel, no es el heroísmo ni la desesperación: es la <strong>ironía</strong>. Hay algo cómico en tomarse tan en serio la falta de seriedad del universo.</p>
 <p>Es incómoda porque probablemente tiene razón. Y es la única postura de todo el ensayo que uno no puede refutar sin darle la razón: cualquier indignación contra Nagel confirma exactamente lo que Nagel señala.</p>
 <p>Queda pendiente una sospecha, eso sí: <strong>¿es la ironía más lúcida que la rebeldía, o es la rebeldía de alguien con menos en juego?</strong> Es fácil recomendar liviandad desde una vida cómoda.</p>
-<h3 id="6-los-tres-requisitos-ocultos">6. Los tres requisitos ocultos</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#descenso"><span>Tema siguiente →</span><b>El descenso abolido</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-descenso" data-ruta="descenso" data-titulo="El descenso abolido">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">9 de 12<span class="en-rec"></span></span><a class="ant" href="#rebeldia" aria-label="Tema anterior: Me rebelo, luego somos">←</a><a class="sig" href="#opaco" aria-label="Tema siguiente: El absurdo opaco">→</a></nav>
+  <p class="eyebrow">Tema 9 · 8 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="28.0">6. Los tres requisitos ocultos</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Optimizamos la parte equivocada del mito: vencimos al olvido y automatizamos la bajada, que era donde vivía la conciencia.</p>
+    <ul class="puntos"><li>La ética de Camus da por hechas tres cosas que nuestra época incumple: que el absurdo sea visible, que se puedan sostener sus dos términos y que la futilidad sea cierta. Escribió para condenados que ven su condena.</li><li>A Sísifo no lo condenaron a trabajar mucho, sino a que nada se acumulara. Nosotros construimos el <button type="button" class="gl" aria-expanded="false" data-termino="anti-infierno" data-def="Lo que construimos contra el castigo de Sísifo, que era que nada se acumulara: el archivo que no olvida. Vence al olvido y deja intacto el trabajo sin conciencia.">anti-infierno</button>: Git, logs, fechas ISO, el <em>data warehouse</em>, un índice maestro que cataloga treinta y tres proyectos. La sensación de vacío no se movió ni un milímetro.</li><li>Camus solo analiza con detalle la bajada: la hora de la conciencia, cuando Sísifo sabe. A las 6:14 llega el correo de que el proceso terminó sin errores: 355 mil temblores ordenados, y el autor no tocó nada.</li><li>Queda un condenado sin trabajo, todavía atado a la roca: la responsabilidad intacta, el contacto con la piedra evaporado.</li><li>Peor: para Camus la esperanza es el enemigo, y un tablero con su flecha verde, o un AUC que sube de 0.921 a 0.930, es una máquina de esperanza. Convertir el mundo en reserva disponible (el <em>Bestand</em> de Heidegger) es otra manera de no mirarlo.</li></ul>
+  </div>
+  <div class="ix ix-opina" data-ix="opina" id="ix-descenso-1"><p class="k">¿Tú qué piensas?</p><p class="ix-preg">«Un buen proceso es el que corre solo; si tienes que abrir el archivo cada mañana, algo hiciste mal.» ¿Estás de acuerdo?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Sí: para eso se automatiza<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Sí, pero algo se pierde<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">No: alguien tiene que bajar la montaña<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden><p>Es lo que el autor enseña, sin ironía, en su curso, y no piensa dejar de hacerlo. Lo que el ensayo señala es lo que se fue con el intervalo.</p><blockquote class="cita">Programé el intervalo donde Camus ubicó la conciencia para que no exista, lo hice con orgullo profesional, lo llamé eficiencia</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Programé el intervalo donde Camus ubicó la conciencia para que no exista, lo hice con orgullo profesional, lo llamé eficiencia">Leer en contexto ↓</button></p></div><div class="r" data-i="1" hidden><p>Eso es lo que costó nombrar: no aburrimiento, ni sospecha de inutilidad, sino haber sido desalojado del propio trabajo.</p><blockquote class="cita">De llegar y encontrar que alguien ya movió la piedra.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="De llegar y encontrar que alguien ya movió la piedra.">Leer en contexto ↓</button></p></div><div class="r" data-i="2" hidden><p>Es adonde llega el ensayo, sin renunciar a nada: el proceso seguirá corriendo de madrugada. Lo que se conserva es la bajada, aunque ya no haga falta.</p></div><blockquote class="cita">La automatización no nos liberó del absurdo. Nos liberó de la conciencia del absurdo, que era lo único aprovechable que Camus encontró en toda esta historia.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="La automatización no nos liberó del absurdo. Nos liberó de la conciencia del absurdo, que era lo único aprovechable que Camus encontró en toda esta historia.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-descenso">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">8 min<span class="pal"> · 1,659 palabras</span></span></summary>
+    <div class="texto" data-original="28.1">
 <p>Hasta aquí, el canon. Ahora lo que le falta, y que sólo se ve desde 2026.</p>
 <p>La ética de Camus tiene tres requisitos que él nunca tuvo que enunciar —eran obvios en su mundo— y que el nuestro incumple los tres.</p>
 <p class="nota-final"><strong>Primero: el absurdo debe ser visible.</strong> Es una relación, y toda relación necesita dos partes presentes. Si uno de los términos se vuelve inaccesible, no hay choque: hay una vaga incomodidad sin objeto.</p>
@@ -538,7 +965,7 @@ li::marker{color:var(--lamp);}
 <p class="nota-final"><strong>Tercero, y es el requisito olvidado: la futilidad debe ser cierta.</strong> No probable: cierta. Sísifo no <em>cree</em> que la piedra caerá; lo sabe con la certeza de quien lo ha visto miles de veces. Esa certeza es lo que convierte su indiferencia en una postura y no en un mecanismo de defensa. Un Sísifo que sospechara que quizá algún día la piedra podría quedarse arriba no sería un rebelde: sería un hombre que aguanta. Y aguantar es lo contrario de rebelarse, porque el que aguanta lo hace en nombre de una posibilidad futura.</p>
 <p>Los tres comparten un presupuesto: <strong>información completa</strong>. Camus escribió una ética para condenados que ven su condena.</p>
 <p>Lo que sigue son tres maneras en que nuestra época incumplió ese presupuesto — y la primera es la más desconcertante, porque parecía una victoria.</p>
-<h3 id="7-el-anti-infierno-perfecto">7. El anti-infierno perfecto</h3>
+</div><h3 class="sub-tramo" id="7-el-anti-infierno-perfecto" data-original="29.0">7. El anti-infierno perfecto</h3><div class="texto" data-original="29.1">
 <p>Conviene detenerse en algo que casi siempre se pasa por alto: <strong>qué castigaron los dioses exactamente.</strong></p>
 <p>Sísifo delató a los dioses, encadenó a la Muerte, engañó a Plutón y regresó de los infiernos para volver a ver el mar. Por eso lo condenaron. Pero mírese bien la condena: no lo condenaron a trabajar mucho, ni duro, ni para siempre. <strong>Lo condenaron a que nada se acumulara.</strong> La piedra sube y vuelve a caer. Cada mañana empieza en cero absoluto. Camus lo dice con una frialdad que suele leerse demasiado rápido: los dioses habían pensado, con razón, que no hay castigo más terrible que el trabajo inútil y sin esperanza.</p>
 <p><em>Inútil y sin esperanza.</em> Las dos palabras cargan el peso. No «agotador». No «repetitivo». <strong>El horror es que no queda registro.</strong></p>
@@ -549,7 +976,7 @@ li::marker{color:var(--lamp);}
 <p>Entonces, ¿por qué la sensación de vacío administrativo?</p>
 <p>Porque <strong>optimizamos la parte equivocada del mito.</strong></p>
 <p class="nota-final"><em>(Una nota que el propio ensayo se ganó: cuando escribí la primera versión de esto, en julio, confesé que llevaba semanas queriendo construir un índice maestro que recorriera todas mis carpetas y generara un mapa de todo lo que he producido —un índice de los índices— y que la razón de no haberlo escrito no era técnica sino que me daba flojera; pero que la razón de quererlo sí era interesante: me aterra que algo se pierda. Un mes después existe. Corre cada mañana, cataloga treinta y tres proyectos y me dice cuáles llevan semanas sin que los toque. Construí el anti-infierno con mis propias manos, y la sensación de vacío no se movió ni un milímetro. La hipótesis quedó probada en carne propia, que es la peor manera de probar una hipótesis y la única concluyente.)</em></p>
-<h3 id="8-el-descenso-abolido">8. El descenso abolido</h3>
+</div><h3 class="sub-tramo" id="8-el-descenso-abolido" data-original="30.0">8. El descenso abolido</h3><div class="texto" data-original="30.1">
 <p>A las 6:14 de la mañana recibo un correo que dice que el proceso terminó sin errores. No lo abro: ya sé lo que dice, porque lo he sabido las últimas ciento cuarenta veces. En algún momento entre las tres y las seis de la madrugada, un programa que yo escribí descargó el catálogo del Servicio Sismológico Nacional, lo limpió, recalculó la magnitud de completitud y dejó todo esperándome en un archivo con la fecha de hoy en el nombre.</p>
 <p>Trescientos cincuenta y cinco mil temblores, ordenados. Yo no toqué nada.</p>
 <p>Hay algo en esa escena que costó nombrar. No es aburrimiento —el proyecto sigue interesándome—. Tampoco es sospecha de inutilidad; sé para qué sirve. Es la sensación de haber sido <strong>desalojado de mi propio trabajo</strong>. De llegar y encontrar que alguien ya movió la piedra.</p>
@@ -572,7 +999,27 @@ li::marker{color:var(--lamp);}
 <p>Un catálogo sísmico es <em>Bestand</em> en estado puro. Trescientos cincuenta y cinco mil desgarramientos de la corteza terrestre —cada uno, en su momento, un acontecimiento físico brutal, algunos catástrofes con nombre y muertos— convertidos en filas con latitud, longitud, profundidad y magnitud, esperando a que yo les corra una agregación.</p>
 <p>No estoy diciendo que esté mal: es mi oficio y lo defiendo, porque la única forma de anticipar el próximo temblor es tratar los anteriores como datos. Estoy diciendo que la operación tiene un <strong>costo epistémico</strong> que casi nunca contabilizamos, y que ese costo se parece mucho al que Camus describe. <strong>Convertir el mundo en reserva disponible es otra manera de no mirarlo.</strong></p>
 <p>Es la misma máquina que en el primer movimiento apagaba la angustia, operando ahora sobre el objeto en vez del sujeto.</p>
-<h3 id="9-el-absurdo-opaco">9. El absurdo opaco</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#opaco"><span>Tema siguiente →</span><b>El absurdo opaco</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-opaco" data-ruta="opaco" data-titulo="El absurdo opaco">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">10 de 12<span class="en-rec"></span></span><a class="ant" href="#descenso" aria-label="Tema anterior: El descenso abolido">←</a><a class="sig" href="#despierto" aria-label="Tema siguiente: Despierto, no feliz">→</a></nav>
+  <p class="eyebrow">Tema 10 · 7 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="31.0">9. El absurdo opaco</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Sísifo tenía un infierno con planos. El <button type="button" class="gl" aria-expanded="false" data-termino="absurdo opaco" data-def="Un absurdo sin rostro: la cadena entre lo que uno hace y su efecto es más larga de lo que nadie puede recorrer, y lo que llega es un indicador, no el hecho. No admite confrontación.">absurdo opaco</button> no tiene rostro, y sin rostro no hay contra quién rebelarse.</p>
+    <ul class="puntos"><li>Sísifo tenía información completa: sabía qué hacer, hasta dónde, cuánto duraría y por qué estaba ahí. Su castigo era brutal, pero legible.</li><li>K., en <em>El castillo</em>, no puede rebelarse porque no sabe contra qué, y el sistema jamás confirma nada. Camus tuvo que leer a Kafka como un creyente encubierto: leerlo literalmente era admitir un absurdo frente al cual su ética no ofrece nada.</li><li>Lo que en Kafka era pesadilla se volvió organigrama: la cadena causal entre lo que uno hace y su efecto es más larga de lo que nadie puede recorrer, y lo que llega es un indicador, no el hecho. La futilidad deja de confirmarse.</li><li>La roca de Sísifo era un privilegio: responde, un objeto que no miente. Por eso la pregunta de Camus, cómo vivir sin apelación, nos llega desfasada; la nuestra es anterior y menos noble: cómo averiguar qué estamos haciendo.</li><li>La figura completa: anestesia, mobiliario heredado, opacidad. Tres pisos de la misma operación, y una cuarta, más íntima: el <button type="button" class="gl" aria-expanded="false" data-termino="anti-infierno" data-def="Lo que construimos contra el castigo de Sísifo, que era que nada se acumulara: el archivo que no olvida. Vence al olvido y deja intacto el trabajo sin conciencia.">anti-infierno</button> que optimizó la parte equivocada del mito.</li></ul>
+  </div>
+  <div class="ix ix-linea" id="ix-opaco-1"><p class="k">Línea de tiempo</p><p class="ix-preg">La niebla tiene genealogía</p><ol class="linea"><li><span class="cuando">1905</span><span class="quien">Max Weber</span><span class="que">La racionalización produce un orden de eficacia creciente y sentido decreciente. La jaula de hierro no aprisiona por dura, sino por opaca.</span></li><li><span class="cuando">1925–1926</span><span class="quien">Franz Kafka, <em>El proceso</em> y <em>El castillo</em></span><span class="que">Un hombre procesado sin que jamás se le comunique el cargo. Otro, convocado —o no— por una autoridad que nunca aparece.</span></li><li><span class="cuando">1942</span><span class="quien">Camus, <em>El mito de Sísifo</em></span><span class="que">Lee a Kafka como un creyente encubierto. La censura de la ocupación retira ese ensayo de la primera edición; en su lugar entra el de Kirillov.</span></li><li><span class="cuando">1970</span><span class="quien">Hannah Arendt</span><span class="que">La burocracia como el gobierno de Nadie: no queda nadie con quien discutir. Un tirano puede ser confrontado; un procedimiento, no.</span></li><li><span class="cuando">2018</span><span class="quien">David Graeber</span><span class="que">En los empleos que sus ocupantes consideran inútiles, el sufrimiento viene de no poder establecer si aquello importaba.</span></li><li><span class="cuando">2026</span><span class="quien">Nosotros</span><span class="que">Trabajamos con descripciones de la piedra, elaboradas por otros, según criterios que no fijamos.</span></li></ol></div>
+  <details class="original" id="texto-opaco">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">7 min<span class="pal"> · 1,457 palabras</span></span></summary>
+    <div class="texto" data-original="31.1">
 <p>El segundo hallazgo es más grave, porque no ataca la respuesta de Camus sino la posibilidad misma de darla.</p>
 <p>Sísifo tenía información completa: sabía qué hacer, hasta dónde, qué pasaría después, cuánto duraría y por qué estaba ahí. No hay una sola incógnita en su situación. Su castigo era brutal pero <strong>legible</strong>. Es un infierno con planos.</p>
 <h4>Lo que Kafka vio</h4>
@@ -603,7 +1050,7 @@ li::marker{color:var(--lamp);}
 <p>La roca de Sísifo es un privilegio. No por su peso, evidentemente, sino por su comportamiento: <strong>responde</strong>. Empujada, sube; soltada, cae. Devuelve información veraz, inmediata y no mediada sobre el estado del mundo. Es un instrumento epistemológico perfecto disfrazado de castigo. En un universo que Camus definió por su silencio, Sísifo posee lo único que ese universo no suele conceder: <strong>un objeto que no miente.</strong></p>
 <p>Nosotros trabajamos sin piedra. Trabajamos con descripciones de la piedra, elaboradas por otros, según criterios que no fijamos, en representación de procesos que no observamos.</p>
 <p>Por eso la pregunta de Camus —¿cómo vivir sin apelación?— nos llega desfasada. <strong>No es todavía nuestra pregunta.</strong> La nuestra es anterior y menos noble: cómo averiguar qué estamos haciendo.</p>
-<h3 id="10-la-figura-completa">10. La figura completa</h3>
+</div><h3 class="sub-tramo" id="10-la-figura-completa" data-original="32.0">10. La figura completa</h3><div class="texto" data-original="32.1">
 <p>Y aquí el ensayo entero se cierra sobre una sola operación, repetida en tres pisos.</p>
 <p><strong>Piso uno, la angustia: anestesia.</strong> El temple que revelaba la libertad, la finitud y la falta de suelo se convirtió en un síntoma con código diagnóstico. Se trata el malestar y se pierde el mensaje.</p>
 <p class="nota-final"><strong>Piso dos, el sinsentido: mobiliario heredado.</strong> El fundamento se retiró y los valores siguieron en pie, como muebles que no se caen aunque la casa fue demolida. Nadie sintió el derrumbe. El último hombre inventó la felicidad y parpadea.</p>
@@ -611,7 +1058,27 @@ li::marker{color:var(--lamp);}
 <p>Tres formas de que un hallazgo insoportable deje de doler <strong>sin haber sido nunca resuelto</strong>. En los tres casos la operación se presenta como progreso, y en los tres se elimina la incomodidad junto con lo único que la incomodidad mostraba.</p>
 <p>Y hay una cuarta versión, más íntima, que este movimiento agregó sin buscarla: <strong>construimos el anti-infierno perfecto —la acumulación total, el archivo que no olvida— y descubrimos que habíamos optimizado la parte equivocada del mito.</strong> El castigo nunca fue que nada se guardara. El castigo era el trabajo sin conciencia. Y eso lo dejamos intacto mientras celebrábamos haber vencido al olvido.</p>
 <p>No estamos más allá del nihilismo, ni más allá del absurdo. Estamos más acá, en la sala de espera, con calefacción.</p>
-<h3 id="11-lo-que-queda-y-que-no-es-heroico">11. Lo que queda, y que no es heroico</h3>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#despierto"><span>Tema siguiente →</span><b>Despierto, no feliz</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-despierto" data-ruta="despierto" data-titulo="Despierto, no feliz">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">11 de 12<span class="en-rec"></span></span><a class="ant" href="#opaco" aria-label="Tema anterior: El absurdo opaco">←</a><a class="sig" href="#espiral" aria-label="Tema siguiente: La espiral">→</a></nav>
+  <p class="eyebrow">Tema 11 · 5 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="33.0">11. Lo que queda, y que no es heroico</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Lo que queda no genera mitos: ver una consecuencia real del propio trabajo, y seguir haciéndolo sin rendirle culto.</p>
+    <ul class="puntos"><li>Tres consuelos fallan: el repliegue artesanal (nostalgia que no escala), la transparencia por acumulación (más medición produce más pantalla) y creer en la misión declarada, que es el <button type="button" class="gl" aria-expanded="false" data-termino="suicidio filosófico" data-def="Así llama Camus a reponer el sentido saltando a algo que trasciende la situación: Dios, lo irracional, la Historia. Donde el suicida elimina al hombre, el creyente elimina el silencio del mundo.">suicidio filosófico</button> con presentación institucional.</li><li>Lo que queda es <button type="button" class="gl" aria-expanded="false" data-termino="legibilidad local" data-def="La propuesta del ensayo: elegir deliberadamente conocer con certeza una consecuencia real del propio trabajo, aunque sea pequeña y no aparezca en ningún reporte.">legibilidad local</button>: conocer con certeza una consecuencia real del propio trabajo. Hablar con quien usa lo que uno produce; rastrear un caso completo hasta el final, una vez, aunque no sea rentable.</li><li>Y el <button type="button" class="gl" aria-expanded="false" data-termino="desprecio" data-def="El mépris de Camus. No es cinismo, que se retira y se burla desde afuera: es seguir haciendo la obra mientras se le niega la reverencia.">desprecio</button> camusiano, que no es cinismo: seguir haciendo la obra mientras se le niega la reverencia. El tablero no significa que algo mejore; el 0.930 es una propiedad de una partición de datos. La lucidez es también una ventaja técnica.</li><li>La última línea del <em>Mito</em> es la peor del libro: de que Sísifo sea consciente y no apele a nada no se sigue que sea feliz. Camus argumenta como cirujano durante todo el libro y termina con un gesto.</li><li>El autor seguirá automatizando, pero bajará la montaña de todos modos, sin que nadie se lo pida, para conservar la hora en que sabe lo que está haciendo.</li></ul>
+  </div>
+  <div class="ix ix-pregunta" data-ix="pregunta" id="ix-despierto-1"><p class="k">Pregunta rápida</p><p class="ix-preg">Según el ensayo, ¿qué demostró realmente Camus?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Que hay que imaginar a Sísifo feliz<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op correcta" data-i="1" aria-pressed="false">Que la vida carece de sentido dado, que la esperanza es evasión y que la lucidez no tiene premio<span class="marca-op tu">· tu respuesta</span><span class="marca-op bien">· la respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">Que la solidaridad tiene un fundamento metafísico<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden></div><div class="r" data-i="1" hidden></div><div class="r" data-i="2" hidden></div><p>Eso es lo argumentado. La felicidad llega en el último renglón, sin demostración. Por eso el ensayo se queda con el análisis, rechaza la conclusión e imagina a Sísifo despierto: es más difícil, menos agradable y lo único que Camus realmente demostró.</p><blockquote class="cita">Lo primero es filosofía. Lo segundo es carácter. Y no estoy obligado a heredar su carácter.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Lo primero es filosofía. Lo segundo es carácter. Y no estoy obligado a heredar su carácter.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-despierto">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">5 min<span class="pal"> · 1,026 palabras</span></span></summary>
+    <div class="texto" data-original="33.1">
 <p>Descartadas las salidas, queda poco y es difícil.</p>
 <p>Hay tres consuelos disponibles y los tres fallan, y vale la pena descartarlos explícitamente porque los tres son populares.</p>
 <p class="nota-final"><strong>El repliegue artesanal</strong> —volver al trabajo manual, al oficio con producto visible, a la carpintería como forma de recuperar el vínculo entre esfuerzo y consecuencia— tiene un atractivo real y algo de verdad, pero es nostalgia mal disimulada: no escala, no es accesible a la mayoría, y con frecuencia sólo reubica la opacidad un poco más lejos, en la cadena de suministro que abastece al taller.</p>
@@ -624,7 +1091,7 @@ li::marker{color:var(--lamp);}
 <p>Mañana el proceso va a correr a las tres de la madrugada. Voy a seguir escribiéndolo, y voy a terminar el módulo del curso, y el lunes voy a abrir las mismas pantallas en el mismo orden. No voy a renunciar a nada de eso: renunciar sería el otro salto, el del asceta, igual de evasivo.</p>
 <p>Lo que sí voy a hacer es <strong>dejar de creerles</strong>. El tablero no significa que algo esté mejorando; significa que agrupé unos números de una manera que produce una silueta ascendente. El 0.930 no es una verdad sobre el mundo, es una propiedad de mi partición del conjunto de datos. El ritual matutino no me da información, me da estructura, y la estructura no es conocimiento. Mi índice maestro no va a impedir que todo esto se pierda: sólo va a posponer el momento, y mucho menos de lo que imagino.</p>
 <p>Esto no es pesimismo. Es contabilidad honesta. Y tiene una consecuencia práctica que sorprende al escribirla: <strong>cuando dejas de esperar que la obra signifique algo, la obra mejora.</strong> El modelo que no tiene que salvarte se puede evaluar con frialdad. El tablero que no tiene que justificar tu semana se puede rediseñar sin defenderlo. <strong>La lucidez es, entre otras cosas, una ventaja técnica.</strong></p>
-<h3 id="12-contra-el-ultimo-renglon">12. Contra el último renglón</h3>
+</div><h3 class="sub-tramo" id="12-contra-el-ultimo-renglon" data-original="34.0">12. Contra el último renglón</h3><div class="texto" data-original="34.1">
 <p>Falta traicionar a Camus, y hay que hacerlo, porque su frase más famosa es la peor del libro.</p>
 <p><em>Hay que imaginar a Sísifo feliz.</em></p>
 <p>Está en la última línea. Es la que se cita en redes, la que se pone en tazas, la que se usa para justificar los lunes. Y examinada con frialdad no es un argumento: es una afirmación introducida de contrabando en el renglón final, sin demostración, después de ciento cincuenta páginas de rigor implacable. Camus argumenta como cirujano durante todo el ensayo y termina con un gesto. Es hermoso. También es tramposo.</p>
@@ -639,11 +1106,30 @@ li::marker{color:var(--lamp);}
 <p>Esa hora no la voy a automatizar.</p>
 <p>Y mientras la niebla no se levante —aunque sea en fragmentos, aunque sea localmente, aunque sea a costa de la eficiencia— la pregunta de si hay que imaginarlo feliz seguirá siendo un lujo. <strong>Es la pregunta de alguien que ya sabe cuál es su piedra.</strong></p>
 <p>Primero hay que encontrarla.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#espiral"><span>Tema siguiente →</span><b>La espiral</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
 </section>
-<section class="part" id="coda-el-viaje-como-espiral"><h2 class="part-title">Coda — el viaje como espiral</h2>
+<section class="pantalla tema" id="p-espiral" data-ruta="espiral" data-titulo="La espiral">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">12 de 12<span class="en-rec"></span></span><a class="ant" href="#despierto" aria-label="Tema anterior: Despierto, no feliz">←</a><a class="sig" href="#inicio" aria-disabled="true" aria-label="No hay tema siguiente">→</a></nav>
+  <p class="eyebrow">Tema 12 · 8 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="35.0">Coda — el viaje como espiral</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">La angustia del principio vuelve al final, pero ya no es un síntoma que corregir: es el precio de entrada.</p>
+    <ul class="puntos"><li>¿Conclusión o carácter con bibliografía? Las dos cosas: el temperamento tiñe, pero no aplana las diferencias. Incertidumbre no es <button type="button" class="gl" aria-expanded="false" data-termino="relativismo" data-def="La tesis de que todas las posiciones valen lo mismo. El ensayo la separa de la incertidumbre: que nadie esté seguro de nada no implica un empate.">relativismo</button>, y el relativismo, además, se refuta solo.</li><li>Por eso se puede conservar el análisis de Camus y rechazar su conclusión: el análisis no depende de su temperamento; la felicidad de Sísifo, sí.</li><li>Lo que queda en pie sin contrabando metafísico: la emoción es la facultad por la que algo importa. No descubre un sentido escondido, lo instaura; y por la misma rendija entra la herida.</li><li>La tarea es la inversa de lo que recomienda la época: distinguir la angustia que es enfermedad de la que es percepción, notar que los muebles flotan, recuperar la legibilidad y conservar la hora en que uno sabe lo que está haciendo.</li><li>La última palabra es una desconfianza: de cualquier fórmula, incluido este ensayo. No hay conclusión. Y sin embargo, aquí estamos: despiertos, sintiendo, capaces de preguntar por qué.</li></ul>
+  </div>
+  <div class="ix ix-opina" data-ix="opina" id="ix-espiral-1"><p class="k">¿Tú qué piensas?</p><p class="ix-preg">¿Conclusión, o carácter con bibliografía?</p><p class="cita-pie"><span>— la pregunta del ensayo</span></p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Carácter: todo es temperamento<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Conclusiones: los argumentos valen solos<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">Las dos cosas, y hay que separarlas<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden><p>Es la mitad de la respuesta del ensayo. El temperamento tiñe, y la última línea del <em>Mito</em> es carácter. Pero de ahí no se sigue que todas las posiciones valgan lo mismo.</p><blockquote class="cita">Incertidumbre no es relativismo.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Incertidumbre no es relativismo.">Leer en contexto ↓</button></p></div><div class="r" data-i="1" hidden><p>La otra mitad. Que el suicidio suprima un término de la relación en vez de resolverla es un argumento, y se evalúa como argumento.</p><blockquote class="cita">Nada de eso se vuelve más o menos válido según cuánto sol le diera a quien lo escribió.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Nada de eso se vuelve más o menos válido según cuánto sol le diera a quien lo escribió.">Leer en contexto ↓</button></p></div><div class="r" data-i="2" hidden><p>Es la respuesta del ensayo, y lo que le permite quedarse con el análisis de Camus y rechazar su conclusión.</p><blockquote class="cita">Que además de todo eso haya que imaginarlo feliz — eso sí es un temperamento firmando al pie.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Que además de todo eso haya que imaginarlo feliz — eso sí es un temperamento firmando al pie.">Leer en contexto ↓</button></p></div><blockquote class="cita">El análisis de Camus no depende de su temperamento; su conclusión sí.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="El análisis de Camus no depende de su temperamento; su conclusión sí.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-espiral">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">8 min<span class="pal"> · 1,677 palabras</span></span></summary>
+    <div class="texto" data-original="35.1">
 <p>No se vuelve al punto de partida. Se vuelve al mismo lugar un piso más arriba.</p>
 <p>Quedan tres cuentas por saldar antes de cerrar, y las tres estaban abiertas desde el primer movimiento.</p>
-<h3 id="1-conclusion-o-caracter-con-bibliografia">1. ¿Conclusión, o carácter con bibliografía?</h3>
+</div><h3 class="sub-tramo" id="1-conclusion-o-caracter-con-bibliografia" data-original="36.0">1. ¿Conclusión, o carácter con bibliografía?</h3><div class="texto" data-original="36.1">
 <p>Es la pregunta que fue creciendo a lo largo del ensayo hasta volverse incómoda. Si la alegría de Camus viene del sol mediterráneo y la desolación de Cioran del insomnio rumano; si la respuesta al eterno retorno ya está decidida por el temperamento antes de que la pregunta se formule; si la ironía de Nagel es la de alguien con poco en juego — entonces <strong>todas estas posiciones serían biografía disfrazada de argumento</strong>, y el ensayo entero, un catálogo de humores bien redactados.</p>
 <p>Hay que contestar, y la contestación tiene dos partes.</p>
 <p class="nota-final"><strong>La primera: sí, el temperamento tiñe.</strong> No tiene sentido negarlo. La última línea del <em>Mito de Sísifo</em> es carácter, y quien la lea como conclusión lógica está leyendo mal. Lo mismo vale para el «no sale nada de aquí» de Cioran.</p>
@@ -654,7 +1140,7 @@ li::marker{color:var(--lamp);}
 <p>Que además de todo eso <strong>haya que imaginarlo feliz</strong> — eso sí es un temperamento firmando al pie.</p>
 <p>Por eso fue posible hacer lo que se hizo en el último capítulo: quedarse con el análisis y rechazar la conclusión. No es una traición ni un capricho. <strong>Es exactamente lo que permite la distinción entre incertidumbre y relativismo</strong>, y es la razón de que este ensayo termine en «despierto» y no en «feliz».</p>
 <p>Y hay un corolario que conviene subrayar porque suele perderse: <strong>«ninguna creencia es segura» tampoco significa «ninguna vale la pena defender».</strong> La certeza nunca fue el combustible de la pasión. El existencialismo auténtico —Camus, Sartre— concluye <em>más</em> compromiso ante la ausencia de garantías, no menos. La resignación es precisamente la trampa de la que la filosofía fue hecha para escapar.</p>
-<h3 id="2-lo-unico-que-quedo-en-pie">2. Lo único que quedó en pie</h3>
+</div><h3 class="sub-tramo" id="2-lo-unico-que-quedo-en-pie" data-original="37.0">2. Lo único que quedó en pie</h3><div class="texto" data-original="37.1">
 <p>El ensayo demolió bastante. Conviene decir con precisión qué sigue de pie <strong>sin contrabando metafísico</strong> — es decir, sin colar a última hora el sentido trascendente que se negó durante doscientas páginas.</p>
 <p>Queda esto: <strong>la emoción es la facultad por la que algo importa.</strong></p>
 <p>No es una frase bonita: es una descripción funcional. Un universo sin nadie que sienta es un universo de <em>hechos</em> — sucesos que ocurren, materia que se reordena, entropía que aumenta. No hay nada ahí que sea mejor o peor, porque «mejor» y «peor» requieren a alguien a quien le pase algo. La emoción es el operador que convierte un universo de hechos en un universo de sentido. Y no lo hace <em>descubriendo</em> un sentido que estuviera escondido: <strong>lo hace instaurándolo</strong>, que es distinto y mucho más frágil.</p>
@@ -662,14 +1148,14 @@ li::marker{color:var(--lamp);}
 <p>Y aquí aparece la única afirmación casi consoladora que este ensayo se permite, con la advertencia expresa de que <strong>no es un argumento teleológico disfrazado</strong>. No prueba propósito, no prueba diseño, no prueba nada sobre quién o qué hay detrás:</p>
 <p>Lo encarnado, finito y mortal es la única condición que ofrece <strong>apuestas de verdad</strong>. Un ser que no pudiera perder nada no podría sentir nada. De modo que la condición que lamentamos —ser frágiles, pasajeros, perecederos— es la misma que hace posible lo único que valoramos. No es que el sufrimiento tenga sentido; es que la estructura que permite el sufrimiento es la misma que permite que algo importe. Son la misma estructura vista desde dos lados.</p>
 <p>Eso no cierra ninguna de las puertas metafísicas. Las deja exactamente igual de abiertas que al principio — y <strong>la indiferencia del universo queda tan sin probar como su intención</strong>. Pero es sólido, y no depende de que ninguna de esas puertas se cierre.</p>
-<h3 id="3-la-espiral">3. La espiral</h3>
+</div><h3 class="sub-tramo" id="3-la-espiral" data-original="38.0">3. La espiral</h3><div class="texto" data-original="38.1">
 <p>Y así se vuelve al principio, un piso más arriba.</p>
 <p>El ensayo empezó con una angustia de madrugada y termina con la misma angustia — pero ya no se puede leer igual. Al principio era un malestar sin objeto, un síntoma, algo que corregir. Al final es otra cosa: <strong>el precio de entrada.</strong></p>
 <p>Porque la figura que se repitió en las tres estaciones fue siempre la misma. La angustia se volvió <strong>ansiedad</strong>, un síntoma administrable, y perdimos lo que revelaba. El nihilismo llegó como <strong>mobiliario heredado</strong> —valores que siguen en pie sobre una casa demolida— y nadie sintió el derrumbe. El absurdo se volvió <strong>opaco</strong>, sin rostro contra el cual rebelarse, y quedó el agotamiento sin causa. Y como cuarta cara, la más irónica: construimos el <strong>anti-infierno perfecto</strong>, el archivo que no olvida, y descubrimos que habíamos optimizado la parte equivocada del mito.</p>
 <p>Cuatro operaciones, una sola lógica: <strong>hacer que un hallazgo insoportable deje de doler sin haberlo resuelto jamás</strong>. Y las cuatro se presentaron como progreso, que es lo que las vuelve difíciles de resistir.</p>
 <p>De modo que la tarea, si es que hay tarea, es exactamente inversa a lo que la época recomienda. No se trata de curar la angustia: se trata de <strong>distinguir cuál angustia es enfermedad y cuál es percepción</strong>, y no medicar la segunda. No se trata de restaurar el fundamento —eso no se puede— sino de <strong>notar que los muebles flotan</strong>. No se trata de encontrar sentido en el trabajo, sino de <strong>recuperar la legibilidad</strong> que permitiría preguntarse si lo tiene. Y no se trata de acumular más, sino de conservar <strong>la hora en que uno sabe lo que está haciendo</strong>.</p>
 <p>Ninguna de las cuatro es heroica. Ninguna genera un mito. Todas son, básicamente, negarse a aceptar un alivio.</p>
-<h3 id="4-la-desconfianza-final">4. La desconfianza final</h3>
+</div><h3 class="sub-tramo" id="4-la-desconfianza-final" data-original="39.0">4. La desconfianza final</h3><div class="texto" data-original="39.1">
 <p>Camus insistió más de una vez en que las conclusiones del <em>Mito</em> eran un punto de partida y no una doctrina; que describía un mal padecido por su tiempo, no una receta para curarlo. Le molestaba que lo convirtieran en el filósofo del absurdo como quien tiene una especialidad. Y cuando volvió sobre esos años, lo hizo para señalar que la lucidez no había cancelado en él una capacidad de alegría <strong>que no lograba justificar teóricamente y que tampoco estaba dispuesto a renunciar</strong>.</p>
 <p>Es la parte más honesta de su obra y la que menos se cita, porque no cierra bien.</p>
 <p>Así que la última palabra le corresponde a él, y hay que dejarla intacta aunque desactive todo lo anterior:</p>
@@ -684,70 +1170,185 @@ li::marker{color:var(--lamp);}
 <p class="nota-final"><em>Movimiento III:</em> Albert Camus, El mito de Sísifo <em>(1942), incluidos el capítulo sobre Kirillov y el apéndice sobre Kafka, y</em> El hombre rebelde <em>(1951); Thomas Nagel, «The Absurd»,</em> The Journal of Philosophy <em>(1971); Martin Heidegger,</em> La pregunta por la técnica <em>(1954); Max Weber,</em> La ética protestante y el espíritu del capitalismo <em>(1905); Hannah Arendt,</em> Sobre la violencia <em>(1970); David Graeber,</em> Trabajos de mierda <em>(2018); Franz Kafka,</em> El castillo <em>y</em> El proceso<em>.</em></p>
 <p><em>Las secciones 7, 8 y 9 del Movimiento III integran material propio previamente escrito como «La roca sube sola» y «Sísifo tuvo suerte» (24 de julio de 2026), aquí absorbido y desarrollado.</em></p>
 <p><em>Para las palabras exactas de los clásicos hay que ir a los textos — y vale la pena.</em></p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
 </section>
-  <footer class="end">
-    <span>Alejandro Vázquez · 2026</span>
-    <a href="#portada">Volver al inicio ↑</a>
-  </footer>
 </main>
 
+<div class="gl-pop" id="gl-pop" role="dialog" aria-modal="false" hidden></div>
+<script type="application/json" id="datos-app">{"pieza": "sisifo-despierto", "titulo": "Imaginar a Sísifo despierto", "orden": ["palabras", "angustia", "ansiedad", "crater", "novelistas", "comodidad", "salidas", "rebeldia", "descenso", "opaco", "despierto", "espiral"], "recorrido": ["palabras", "ansiedad", "comodidad", "salidas", "descenso", "opaco", "despierto", "espiral"], "nombres": {"palabras": "Tres palabras", "angustia": "El vértigo", "ansiedad": "De angustia a ansiedad", "crater": "El cráter", "novelistas": "Los novelistas rusos", "comodidad": "El nihilismo cómodo", "salidas": "Ni matarse ni saltar", "rebeldia": "Me rebelo, luego somos", "descenso": "El descenso abolido", "opaco": "El absurdo opaco", "despierto": "Despierto, no feliz", "espiral": "La espiral"}, "alias": {"resumen": {"r": "inicio", "ancla": "resumen"}, "introduccion-tres-palabras-que-no-significan-lo-mismo": {"r": "palabras", "texto": true}, "la-tesis": {"r": "palabras", "texto": true, "ancla": "la-tesis"}, "sobre-el-metodo-y-una-advertencia": {"r": "palabras", "texto": true, "ancla": "sobre-el-metodo-y-una-advertencia"}, "movimiento-i-la-angustia": {"r": "angustia", "texto": true}, "la-distincion-que-casi-nadie-hace": {"r": "angustia", "texto": true, "ancla": "la-distincion-que-casi-nadie-hace"}, "1-kierkegaard-el-vertigo-de-la-libertad": {"r": "angustia", "texto": true, "ancla": "1-kierkegaard-el-vertigo-de-la-libertad"}, "2-heidegger-el-temple-que-desmonta-el-mundo": {"r": "angustia", "texto": true, "ancla": "2-heidegger-el-temple-que-desmonta-el-mundo"}, "3-sartre-la-angustia-soy-yo": {"r": "angustia", "texto": true, "ancla": "3-sartre-la-angustia-soy-yo"}, "4-unamuno-el-hombre-de-carne-y-hueso": {"r": "angustia", "texto": true, "ancla": "4-unamuno-el-hombre-de-carne-y-hueso"}, "5-cioran-el-que-se-niega-a-salir": {"r": "angustia", "texto": true, "ancla": "5-cioran-el-que-se-niega-a-salir"}, "6-la-provocacion-de-la-angustia-a-la-ansiedad": {"r": "ansiedad", "texto": true}, "y-sin-embargo-la-puerta-se-abrio": {"r": "ansiedad", "texto": true, "ancla": "y-sin-embargo-la-puerta-se-abrio"}, "movimiento-ii-el-sinsentido": {"r": "crater", "texto": true}, "del-temple-a-la-tesis": {"r": "crater", "texto": true, "ancla": "del-temple-a-la-tesis"}, "1-schopenhauer-el-sotano": {"r": "crater", "texto": true, "ancla": "1-schopenhauer-el-sotano"}, "2-nietzsche-el-crimen-que-nadie-registro": {"r": "crater", "texto": true, "ancla": "2-nietzsche-el-crimen-que-nadie-registro"}, "3-los-novelistas-el-vacio-con-nombre-y-apellido": {"r": "novelistas", "texto": true}, "4-la-provocacion-el-nihilismo-no-llego-como-catastrofe-llego": {"r": "comodidad", "texto": true}, "la-pregunta-que-no-se-puede-aplazar": {"r": "comodidad", "texto": true, "ancla": "la-pregunta-que-no-se-puede-aplazar"}, "movimiento-iii-el-absurdo": {"r": "salidas", "texto": true}, "de-la-descripcion-a-la-decision": {"r": "salidas", "texto": true, "ancla": "de-la-descripcion-a-la-decision"}, "1-la-primera-salida-prohibida-matarse": {"r": "salidas", "texto": true, "ancla": "1-la-primera-salida-prohibida-matarse"}, "2-la-segunda-salida-prohibida-saltar": {"r": "salidas", "texto": true, "ancla": "2-la-segunda-salida-prohibida-saltar"}, "3-la-inversion": {"r": "rebeldia", "texto": true}, "4-me-rebelo-luego-somos": {"r": "rebeldia", "texto": true, "ancla": "4-me-rebelo-luego-somos"}, "5-nagel-o-el-que-ataca-el-tono": {"r": "rebeldia", "texto": true, "ancla": "5-nagel-o-el-que-ataca-el-tono"}, "6-los-tres-requisitos-ocultos": {"r": "descenso", "texto": true}, "7-el-anti-infierno-perfecto": {"r": "descenso", "texto": true, "ancla": "7-el-anti-infierno-perfecto"}, "8-el-descenso-abolido": {"r": "descenso", "texto": true, "ancla": "8-el-descenso-abolido"}, "9-el-absurdo-opaco": {"r": "opaco", "texto": true}, "10-la-figura-completa": {"r": "opaco", "texto": true, "ancla": "10-la-figura-completa"}, "11-lo-que-queda-y-que-no-es-heroico": {"r": "despierto", "texto": true}, "12-contra-el-ultimo-renglon": {"r": "despierto", "texto": true, "ancla": "12-contra-el-ultimo-renglon"}, "coda-el-viaje-como-espiral": {"r": "espiral", "texto": true}, "1-conclusion-o-caracter-con-bibliografia": {"r": "espiral", "texto": true, "ancla": "1-conclusion-o-caracter-con-bibliografia"}, "2-lo-unico-que-quedo-en-pie": {"r": "espiral", "texto": true, "ancla": "2-lo-unico-que-quedo-en-pie"}, "3-la-espiral": {"r": "espiral", "texto": true, "ancla": "3-la-espiral"}, "4-la-desconfianza-final": {"r": "espiral", "texto": true, "ancla": "4-la-desconfianza-final"}, "temas": {"r": "inicio", "ancla": "temas"}, "introduccion": {"r": "inicio"}}}</script>
 <script>
 (function(){
-  var bar=document.getElementById('bar'),t=document.getElementById('toggle');
-  function prog(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;
-    bar.style.width=(m>0?(h.scrollTop/m)*100:0)+'%';}
-  addEventListener('scroll',prog,{passive:true});prog();
-  t.addEventListener('click',function(){
-    var r=document.documentElement,cur=r.getAttribute('data-theme');
-    if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
-    var nx=cur==='dark'?'light':'dark';r.setAttribute('data-theme',nx);
-    try{localStorage.setItem('av-tema',nx);}catch(e){}
-  });
-  try{var sv=localStorage.getItem('av-tema');if(sv)document.documentElement.setAttribute('data-theme',sv);}catch(e){}
-  var links=[].slice.call(document.querySelectorAll('#rail a'));
-  var secs=links.map(function(a){return document.getElementById(a.dataset.target);}).filter(Boolean);
-  if('IntersectionObserver' in window && secs.length){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){
-      if(e.isIntersecting){links.forEach(function(a){
-        a.classList.toggle('on',a.dataset.target===e.target.id);});}});},
-      {rootMargin:'-20% 0px -70% 0px'});
-    secs.forEach(function(s){io.observe(s);});
-  }
+'use strict';
+var D=JSON.parse(document.getElementById('datos-app').textContent);
+var raiz=document.documentElement, app=document.getElementById('app');
+var LS='av-app-'+D.pieza+':';
+function lee(k,d){try{var v=localStorage.getItem(LS+k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function guarda(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}}
+function sesion(k,v){try{if(v===undefined)return sessionStorage.getItem(LS+k);if(v===null)sessionStorage.removeItem(LS+k);else sessionStorage.setItem(LS+k,v);}catch(e){}}
+function cada(sel,fn,base){[].forEach.call((base||document).querySelectorAll(sel),fn);}
 
-  // la barra flotante se esconde al bajar y reaparece al subir — solo en
-  // móvil, donde el texto ocupa todo el ancho y la barra le caía encima.
-  //
-  // SIN requestAnimationFrame a propósito. La primera versión usaba un rAF
-  // como amortiguador, con un cerrojo que solo se soltaba dentro del propio
-  // rAF; cuando el navegador lo suspende —pestaña en segundo plano, o el modo
-  // de bajo consumo del iPhone, que Safari estrangula sin piedad— el cerrojo
-  // se quedaba echado y la barra no volvía NUNCA. El trabajo real son dos
-  // comparaciones y un toggle de clase: hacerlo directo en el listener pasivo
-  // es más barato que el andamio que lo protegía.
-  // La decisión vive en una función pura —sin DOM, sin efectos— para poder
-  // probarla con una tabla de verdad. UMBRAL: no se esconde en los primeros
-  // 240px, para que la portada nunca aparezca sin barra. HISTERESIS de 6px:
-  // sin ella, el rebote elástico de iOS la haría parpadear.
-  function decidirBarra(y,ult,movil){
-    if(!movil){return 'mostrar';}
-    if(y>ult+6&&y>240){return 'ocultar';}
-    if(y<ult-6){return 'mostrar';}
-    return 'nada';
+/* ── tema claro / oscuro: el mismo interruptor que las páginas del archivo ── */
+try{var sv=localStorage.getItem('av-tema');if(sv)raiz.setAttribute('data-theme',sv);}catch(e){}
+document.getElementById('toggle').addEventListener('click',function(){
+  var cur=raiz.getAttribute('data-theme');
+  if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  var nx=cur==='dark'?'light':'dark';raiz.setAttribute('data-theme',nx);
+  try{localStorage.setItem('av-tema',nx);}catch(e){}
+});
+
+/* ── barra de avance de la pantalla y barra flotante que se esconde al bajar (móvil) ── */
+var bar=document.getElementById('bar');
+function prog(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.width=(m>0?(h.scrollTop/m)*100:0)+'%';}
+addEventListener('scroll',prog,{passive:true});
+var tb=document.querySelector('.topbar'),ult=0,mv=matchMedia('(max-width:640px)');
+addEventListener('scroll',function(){
+  var y=scrollY>0?scrollY:0;
+  if(mv.matches&&y>ult+6&&y>240)tb.classList.add('oculta');else if(!mv.matches||y<ult-6)tb.classList.remove('oculta');
+  ult=y;
+},{passive:true});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){tb.classList.remove('oculta');}});
+
+/* ── los interactivos: se enganchan antes de despegar las pantallas ── */
+function marcaOps(el,i){cada('.op',function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-i')===String(i)));},el.querySelector('.ops'));}
+var IX={
+  opina:function(el){
+    var resp=el.querySelector('.resp');
+    function elige(i,guardar){marcaOps(el,i);resp.hidden=false;
+      cada('.r',function(r){r.hidden=r.getAttribute('data-i')!==String(i);},resp);
+      if(guardar)guarda(el.id,i);}
+    cada('.op',function(b){b.addEventListener('click',function(){elige(b.getAttribute('data-i'),true);});},el);
+    var g=lee(el.id,null);if(g!==null)elige(g,false);
+  },
+  pregunta:function(el){IX.opina(el);
+    function marca(){if(el.querySelector('.op[aria-pressed="true"]'))el.classList.add('respondida');}
+    cada('.op',function(b){b.addEventListener('click',marca);},el);marca();
+  },
+  duelo:function(el){
+    var ver=el.querySelector('.veredicto'),ops=el.querySelector('.ops.voto');if(!ops)return;
+    function elige(i,guardar){marcaOps(el,i);ver.hidden=false;if(guardar)guarda(el.id,i);}
+    cada('.op',function(b){b.addEventListener('click',function(){elige(b.getAttribute('data-i'),true);});},ops);
+    var g=lee(el.id,null);if(g!==null)elige(g,false);
+  },
+  desliz:function(el){
+    var r=el.querySelector('input[type=range]'),pasos=el.querySelectorAll('.paso'),ms=el.querySelectorAll('.marcas button');
+    function ve(i){i=+i;r.value=i;
+      [].forEach.call(pasos,function(p,k){p.hidden=k!==i;});
+      [].forEach.call(ms,function(m,k){m.setAttribute('aria-current',String(k===i));});
+      r.setAttribute('aria-valuetext',ms[i]?ms[i].textContent:'');}
+    r.addEventListener('input',function(){ve(r.value);});
+    [].forEach.call(ms,function(m,k){m.addEventListener('click',function(){ve(k);});});
+    ve(0);
   }
-  var tb=document.querySelector('.topbar'),ult=0,mv=matchMedia('(max-width:640px)');
-  addEventListener('scroll',function(){
-    var y=scrollY>0?scrollY:0, d=decidirBarra(y,ult,mv.matches);
-    if(d==='ocultar'){tb.classList.add('oculta');}
-    else if(d==='mostrar'){tb.classList.remove('oculta');}
-    ult=y;
-  },{passive:true});
-  // dos redes de seguridad: al volver a la pestaña y al cambiar de tamaño,
-  // la barra reaparece pase lo que pase.
-  mv.addEventListener('change',function(){tb.classList.remove('oculta');});
-  document.addEventListener('visibilitychange',function(){
-    if(!document.hidden){tb.classList.remove('oculta');ult=scrollY>0?scrollY:0;}
-  });
+};
+cada('[data-ix]',function(el){var f=IX[el.getAttribute('data-ix')];if(f)f(el);},app);
+
+/* ── las pantallas: solo la activa vive en <main> ── */
+var P={};cada('.pantalla',function(s){P[s.getAttribute('data-ruta')]=s;},app);
+raiz.classList.add('js');
+Object.keys(P).forEach(function(k){if(P[k].parentNode)P[k].parentNode.removeChild(P[k]);});
+var vistos=lee('vistos',{});
+
+function rutaDe(h){
+  h=(h||'').replace(/^#/,'');try{h=decodeURIComponent(h);}catch(e){}
+  if(!h||h==='inicio'||h==='portada')return {r:'inicio'};
+  if(h==='recorrido')return {r:'recorrido'};
+  if(P[h])return {r:h};
+  if(D.alias[h])return D.alias[h];
+  return {r:'inicio'};
+}
+function pintaVistos(){
+  var n=0;
+  cada('.tema-btn',function(a){var v=!!vistos[a.getAttribute('data-tema')];a.classList.toggle('visto',v);if(v)n++;},P.inicio);
+  var pr=P.inicio.querySelector('.progreso');
+  if(pr){pr.hidden=!n;var t=pr.querySelector('.cuantos');if(t)t.textContent='Has visto '+n+' de '+D.orden.length+' temas';}
+}
+function pintaRecorrido(r){
+  var en=sesion('modo')==='recorrido',k=D.recorrido.indexOf(r);
+  raiz.classList.toggle('recorriendo',en&&k>=0);
+  if(!(en&&k>=0))return;
+  var s=P[r],sig=D.recorrido[k+1],a=s.querySelector('.sig-rec'),c=s.querySelector('.en-rec');
+  if(c)c.textContent='Recorrido '+(k+1)+' de '+D.recorrido.length;
+  if(a){if(sig){a.href='#'+sig;a.querySelector('b').textContent=D.nombres[sig];a.querySelector('span').textContent='Sigue en el recorrido →';}
+        else{a.href='#inicio';a.querySelector('b').textContent='Volver a los temas';a.querySelector('span').textContent='Fin del recorrido';}}
+}
+var actual=null,primera=true;
+function muestra(){
+  var x=rutaDe(location.hash);
+  if(x.r==='recorrido'){sesion('modo','recorrido');location.replace('#'+D.recorrido[0]);return;}
+  var s=P[x.r]||P.inicio;
+  if(actual!==s){while(app.firstChild)app.removeChild(app.firstChild);app.appendChild(s);actual=s;}
+  if(s.classList.contains('tema')){vistos[x.r]=1;guarda('vistos',vistos);}
+  pintaVistos();pintaRecorrido(x.r);
+  document.title=(s.getAttribute('data-titulo')?s.getAttribute('data-titulo')+' · ':'')+D.titulo;
+  var destino=null;
+  if(x.texto){var d=s.querySelector('details.original');if(d){d.open=true;destino=d;}}
+  if(x.ancla){destino=s.querySelector('[id="'+x.ancla+'"]');if(destino&&destino.tagName==='DETAILS')destino.open=true;}
+  /* cambiar de pantalla es instantáneo: el scroll suave de «la madrugada»
+     haría que la pantalla nueva aparezca a media altura y luego suba */
+  if(destino)destino.scrollIntoView({behavior:'instant'});else scrollTo({top:0,left:0,behavior:'instant'});
+  if(!primera){var h=s.querySelector('h2.titulo')||s.querySelector('h1');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}
+  primera=false;tb.classList.remove('oculta');prog();
+}
+addEventListener('hashchange',muestra);
+/* elegir un tema desde la entrada saca del recorrido; el botón del recorrido lo arma */
+app.addEventListener('click',function(e){
+  var a=e.target.closest('a.tema-btn');if(a)sesion('modo',null);
+});
+var reinicio=P.inicio.querySelector('.reiniciar');
+if(reinicio)reinicio.addEventListener('click',function(){vistos={};guarda('vistos',vistos);pintaVistos();});
+
+/* ← → entre temas, salvo si el foco está en un control */
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.key==='Escape'){cierraGl();var z=document.querySelector('.zoom');if(z)z.remove();return;}
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  var t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+  if(!actual||!actual.classList.contains('tema'))return;
+  var a=actual.querySelector(e.key==='ArrowRight'?'.tema-nav .sig':'.tema-nav .ant');
+  if(a&&a.getAttribute('aria-disabled')!=='true'){e.preventDefault();location.hash=a.getAttribute('href');}
+});
+
+/* ── glosario emergente ── */
+var pop=document.getElementById('gl-pop'),popDe=null;
+function cierraGl(){pop.hidden=true;if(popDe){popDe.setAttribute('aria-expanded','false');popDe=null;}}
+function abreGl(b){
+  if(popDe===b){cierraGl();return;}cierraGl();
+  pop.innerHTML='';var t=document.createElement('b');t.textContent=b.getAttribute('data-termino');
+  var p=document.createElement('span');p.textContent=b.getAttribute('data-def');pop.appendChild(t);pop.appendChild(p);
+  pop.hidden=false;popDe=b;b.setAttribute('aria-expanded','true');
+  var r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+  var x=Math.max(12,Math.min(r.left,innerWidth-w-12)),y=r.bottom+8;
+  if(y+h>innerHeight-12)y=Math.max(12,r.top-h-8);
+  pop.style.left=x+'px';pop.style.top=y+'px';
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.gl');
+  if(b){e.preventDefault();abreGl(b);return;}
+  if(!e.target.closest('.gl-pop'))cierraGl();
+  /* «leer en contexto»: abre el tramo íntegro y señala el pasaje */
+  var c=e.target.closest('.en-contexto');
+  if(c){var s=c.closest('.pantalla'),d=s&&s.querySelector('details.original');if(!d)return;
+    d.open=true;var q=norm(c.getAttribute('data-cita')).slice(0,60),hit=null;
+    cada('p,li,td,blockquote,h4',function(n){if(!hit&&norm(n.textContent).indexOf(q)>=0)hit=n;},d);
+    if(hit){hit.classList.add('resalta');hit.scrollIntoView({block:'center'});setTimeout(function(){hit.classList.remove('resalta');},2600);}
+    else d.scrollIntoView();
+    return;}
+  /* figuras del texto íntegro: un toque las amplía */
+  var im=e.target.closest('.texto figure.fig img');
+  if(im){var z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Figura ampliada');
+    var c2=im.cloneNode();c2.removeAttribute('loading');z.appendChild(c2);z.addEventListener('click',function(){z.remove();});document.body.appendChild(z);}
+});
+addEventListener('scroll',function(){if(!pop.hidden)cierraGl();},{passive:true});
+function norm(t){return (t||'').replace(/[*\s ]+/g,' ').trim().toLowerCase();}
+
+muestra();
 })();
 </script>
-<script src="/comentarios.js" data-pieza="sisifo-despierto" data-endpoint="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" defer></script>
+<script src="/comentarios.js" data-pieza="sisifo-despierto" data-modo="app" data-endpoint="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" defer></script>
 </html>

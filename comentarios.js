@@ -89,7 +89,11 @@
   function temaActual() {
     var hs = document.querySelectorAll('main h2, main h3, article h2, article h3'), t = '';
     for (var i = 0; i < hs.length; i++) {
-      if (hs[i].getBoundingClientRect().top < innerHeight * 0.35) t = hs[i].textContent;
+      var r = hs[i].getBoundingClientRect();
+      // (2026-12-06, Fase 2) un título escondido —dentro de un tramo plegado
+      // de los ensayos-app— mide 0 y no cuenta como «ya leído».
+      if (!r.height) continue;
+      if (r.top < innerHeight * 0.35) t = hs[i].textContent;
       else break;
     }
     return t.replace(/\s+/g, ' ').trim().slice(0, 80);
