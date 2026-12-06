@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>¿El universo hace geometría o la hacemos nosotros?</title>
+<meta name="description" content="Si unes a Venus y a la Tierra con una línea cada dos días, en ocho años aparece una flor de cinco pétalos. Es la rosa que mejor cierra del Sistema Solar, pero no es excepcional: un sistema de planetas al azar produce una igual de buena seis u ocho veces de cada diez. Y es bella justo porque no es áurea. Kant, Wittgenstein, los mayas y Camus, frente a 28 pares de planetas.">
+<meta property="og:title" content="¿El universo hace geometría o la hacemos nosotros?">
+<meta property="og:description" content="Si unes a Venus y a la Tierra con una línea cada dos días, en ocho años aparece una flor de cinco pétalos. Es la rosa que mejor cierra del Sistema Solar, pero no es excepcional: un sistema de planetas al azar produce una igual de buena seis u ocho veces de cada diez. Y es bella justo porque no es áurea. Kant, Wittgenstein, los mayas y Camus, frente a 28 pares de planetas.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://alex-vazquez73.github.io/rosas-planetarias/">
+<meta property="og:image" content="https://alex-vazquez73.github.io/rosas-planetarias/tarjeta.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,300;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#EBEDF1; --surface:#F5F6F8; --ink:#141A22; --ink-soft:#58616F;
+  --rule:#D2D8E0; --lamp:#8A5E0F; --lamp-glow:rgba(216,162,74,.16); --shade:rgba(20,26,34,.06);
+  --measure:35rem;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0E1218; --surface:#151B23; --ink:#E6E4DF; --ink-soft:#98A0AC;
+    --rule:#242C37; --lamp:#D8A24A; --lamp-glow:rgba(216,162,74,.10); --shade:rgba(230,228,223,.05);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0E1218; --surface:#151B23; --ink:#E6E4DF; --ink-soft:#98A0AC;
+  --rule:#242C37; --lamp:#D8A24A; --lamp-glow:rgba(216,162,74,.10); --shade:rgba(230,228,223,.05);
+}
+*{box-sizing:border-box;}
+/* el resplandor del farol es más ancho que la pantalla a propósito;
+   sin esto, en móvil la página se desliza de lado. */
+html{overflow-x:clip;}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:"Newsreader",Georgia,"Times New Roman",serif;
+  font-size:1.135rem; line-height:1.72; font-weight:300;
+  margin:0; padding:0; overflow-x:hidden; overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+#bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--lamp);z-index:60;transition:width .12s linear;}
+.wrap{max-width:var(--measure);margin:0 auto;padding:0 1.5rem 8rem;}
+
+.cover{position:relative;padding:7.5rem 0 4.5rem;}
+.lamp{position:absolute;top:-14rem;left:50%;transform:translateX(-50%);
+  width:min(60rem,150vw);height:34rem;pointer-events:none;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--lamp-glow),transparent 70%);}
+.eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.19em;
+  text-transform:uppercase;color:var(--ink-soft);margin:0 0 2.1rem;}
+.cover h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
+  font-size:clamp(2.6rem,8.5vw,4.1rem);line-height:1.03;letter-spacing:-.022em;
+  margin:0 0 1.3rem;text-wrap:balance;}
+.subtitle{font-family:"Fraunces",Georgia,serif;font-weight:300;font-style:italic;
+  font-size:clamp(1.15rem,3.4vw,1.42rem);line-height:1.4;color:var(--ink-soft);
+  margin:0 0 2.6rem;text-wrap:balance;}
+.byline{font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.05em;
+  color:var(--ink-soft);margin:0;padding-top:1.5rem;border-top:1px solid var(--rule);}
+.stats{display:flex;gap:2.2rem;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;
+  font-size:.72rem;letter-spacing:.05em;color:var(--ink-soft);margin:.9rem 0 0;
+  font-variant-numeric:tabular-nums;}
+
+.cartucho{margin:3.5rem 0 1rem;padding:1.9rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.cartucho p.lead{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--ink-soft);margin:0 0 1.5rem;}
+.st-grid{display:grid;gap:1.15rem;}
+.st{display:grid;grid-template-columns:2.6rem 1fr;gap:.9rem;align-items:baseline;
+  text-decoration:none;color:inherit;padding:.45rem .55rem;margin:-.45rem -.55rem;border-radius:2px;}
+a.st:hover,a.st:focus-visible{background:var(--shade);outline:none;}
+a.st:focus-visible{box-shadow:0 0 0 2px var(--lamp);}
+.st .rn{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--lamp);letter-spacing:.08em;}
+.st .nm{font-family:"Fraunces",Georgia,serif;font-size:1.06rem;font-weight:400;}
+.st .ds{display:block;font-size:.92rem;color:var(--ink-soft);font-style:italic;margin-top:.12rem;}
+
+/* el aviso del espejo: la pieza se mudó y esta copia lo dice arriba */
+.aviso{background:var(--surface);border:1px solid var(--rule);
+  border-left:2px solid var(--lamp);border-radius:2px;
+  padding:1.05rem 1.2rem;margin:4.5rem 0 0;
+  font-family:"IBM Plex Mono",monospace;font-size:.75rem;line-height:1.7;
+  color:var(--ink-soft);}
+.aviso strong{color:var(--ink);font-weight:500;}
+.aviso a{color:var(--lamp);text-decoration:none;border-bottom:1px solid var(--lamp);
+  word-break:break-word;}
+.aviso a:hover{color:var(--ink);border-color:var(--ink);}
+.con-aviso .cover{padding-top:3rem;}
+@media (max-width:640px){.aviso{margin-top:4rem;font-size:.72rem;padding:.95rem 1rem;}
+  .con-aviso .cover{padding-top:2.2rem;}}
+
+.abstract{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
+  padding:1.9rem 1.8rem 1.2rem;margin:0 0 3.2rem;border-radius:2px;}
+.abstract h3{margin:0 0 1.2rem;font-family:"IBM Plex Mono",monospace;font-weight:500;
+  font-size:.72rem;letter-spacing:.17em;text-transform:uppercase;color:var(--lamp);}
+.abstract p{font-size:.985rem;line-height:1.68;color:var(--ink-soft);margin:0 0 1.05rem;}
+.abstract p strong{color:var(--ink);font-weight:600;}
+
+.part{padding-top:1rem;}
+.part-title{font-family:"Fraunces",Georgia,serif;font-weight:400;
+  font-size:clamp(1.75rem,5vw,2.35rem);line-height:1.14;letter-spacing:-.015em;
+  margin:5.5rem 0 2.6rem;padding-top:3rem;border-top:1px solid var(--rule);text-wrap:balance;}
+#introduccion .part-title{display:none;}
+h3{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:1.24rem;line-height:1.3;
+  letter-spacing:-.005em;margin:3.2rem 0 1.1rem;text-wrap:balance;}
+h4{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.74rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink-soft);margin:2.4rem 0 1rem;}
+p{margin:0 0 1.35rem;}
+strong{font-weight:600;color:var(--ink);}
+em{font-style:italic;}
+blockquote{margin:2.5rem 0;padding:0 0 0 1.6rem;border-left:2px solid var(--lamp);
+  font-family:"Fraunces",Georgia,serif;font-size:1.24rem;line-height:1.45;font-weight:300;
+  color:var(--ink);text-wrap:pretty;}
+blockquote strong{font-weight:600;}
+.nota-final{color:var(--ink-soft);font-size:.86rem;line-height:1.62;}
+
+#rail{position:fixed;top:50%;transform:translateY(-50%);left:2.2rem;z-index:40;display:none;}
+#rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15rem;}
+#rail a{display:grid;grid-template-columns:1.6rem 1fr;gap:.55rem;align-items:baseline;
+  text-decoration:none;color:var(--ink-soft);padding:.42rem .5rem;border-radius:2px;
+  border-left:2px solid transparent;transition:color .2s,border-color .2s;}
+#rail a:hover{color:var(--ink);}
+#rail a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+#rail a.on{color:var(--ink);border-left-color:var(--lamp);}
+#rail .num{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-align:right;opacity:.8;}
+#rail .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.11em;text-transform:uppercase;}
+@media (min-width:1180px){#rail{display:block;}}
+
+.topbar{position:fixed;top:1.15rem;right:1.15rem;z-index:50;display:flex;gap:.5rem;
+  transition:transform .28s ease,opacity .28s ease;}
+/* en móvil la columna ocupa todo el ancho y la barra fija caía encima del
+   texto. Se esconde al bajar y vuelve en cuanto se hace el gesto de subir. */
+.topbar.oculta{transform:translateY(-160%);opacity:0;pointer-events:none;}
+.topbar a,.topbar button{background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule);
+  font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;
+  padding:.5rem .8rem;border-radius:2px;cursor:pointer;text-decoration:none;
+  transition:color .2s,border-color .2s;display:inline-flex;align-items:center;
+  min-height:2.6rem;}
+.topbar a:hover,.topbar button:hover{color:var(--ink);border-color:var(--ink-soft);}
+.topbar a:focus-visible,.topbar button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+
+/* el colofón: enlaza esta pieza con su hermana del archivo. Va en la voz
+   del cuerpo (serif, minúsculas), no en la del pie, porque es texto que se
+   lee, no metadato. */
+.colofon{margin:4rem 0 0;font-family:"Newsreader",Georgia,serif;
+  font-style:italic;font-size:.94rem;line-height:1.6;color:var(--ink-soft);}
+.colofon a{color:var(--lamp);font-style:normal;text-decoration:none;
+  border-bottom:1px solid var(--lamp-glow);}
+.colofon a:hover{border-color:var(--lamp);}
+
+.end{margin-top:5rem;padding-top:2.5rem;border-top:1px solid var(--rule);
+  font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.end a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--rule);}
+.end a:hover{color:var(--lamp);border-color:var(--lamp);}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;} *{transition:none!important;}}
+/* ── lectura en móvil ─────────────────────────────────────────────────
+   Hasta el 2026-08-25 estas reglas eran letra muerta: la página no
+   declaraba <meta viewport>, así que el teléfono la componía a 980px y la
+   encogía entera. El resultado era un escritorio en miniatura —letra de
+   7px efectivos y media pantalla de margen desperdiciado— y al hacer zoom
+   el texto se salía de lado, porque el documento seguía midiendo 980px.
+   Con el viewport puesto, el móvil deja de ser un escritorio encogido y
+   pasa a merecer su propia medida. Aquí está.                          */
+@media (max-width:640px){
+  body{font-size:1.16rem;line-height:1.70;}
+  /* el español encadena palabras largas; en una columna de ~330px sin
+     guionado la línea queda con agujeros. */
+  p,li,.abstract p,aside.recuadro p,.st .ds{hyphens:auto;-webkit-hyphens:auto;}
+  .wrap{padding:0 1.3rem 5rem;}
+  .cover{padding:4.6rem 0 3rem;}
+  .cover h1{font-size:clamp(2.3rem,9.5vw,3.1rem);letter-spacing:-.02em;}
+  .subtitle{font-size:1.18rem;margin-bottom:2rem;}
+  .eyebrow{margin-bottom:1.6rem;}
+  .stats{gap:.4rem 1.4rem;font-size:.7rem;}
+  .cartucho{margin:2.6rem 0 .5rem;padding:1.5rem 0;}
+  .st .nm{font-size:1.1rem;}
+  .st .ds{font-size:.95rem;}
+  .abstract{padding:1.4rem 1.25rem .9rem;margin-bottom:2.6rem;}
+  .abstract p{font-size:1.04rem;line-height:1.66;}
+  .part-title{font-size:1.9rem;margin:4rem 0 2rem;padding-top:2.4rem;}
+  h3{font-size:1.28rem;margin:2.7rem 0 .9rem;}
+  blockquote{font-size:1.2rem;margin:2rem 0;padding-left:1.2rem;}
+  figure.fig,.tabla{width:94vw;}
+  figcaption{font-size:.735rem;}
+  .tabla table{font-size:.8rem;}
+  .tabla th{font-size:.7rem;}
+  .tabla th,.tabla td{padding:.55rem .7rem;}
+  aside.recuadro{padding:1.25rem 1.2rem .9rem;margin:2.2rem 0;}
+  aside.recuadro p{font-size:1.04rem;}
+  .end{margin-top:3.5rem;}
+}
+
+/* ── figuras, tablas y listas ─────────────────────────────────────────
+   Rompen el ancho de lectura: una gráfica de datos a 35rem es ilegible.
+   El pie se queda en tipografía mono, como el resto del aparato.        */
+figure.fig{margin:3.6rem 0;width:min(50rem,92vw);margin-left:50%;transform:translateX(-50%);}
+figure.fig img{width:100%;height:auto;display:block;border:1px solid var(--rule);border-radius:2px;}
+figcaption{font-family:"IBM Plex Mono",monospace;font-size:.715rem;line-height:1.6;
+  color:var(--ink-soft);margin:.95rem 0 0;padding-left:.1rem;}
+figcaption .n{color:var(--lamp);letter-spacing:.06em;}
+
+.tabla{margin:3.2rem 0;width:min(50rem,92vw);margin-left:50%;transform:translateX(-50%);}
+.tabla-scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:2px;
+  -webkit-overflow-scrolling:touch;}
+.tabla table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;
+  font-size:.755rem;line-height:1.52;font-variant-numeric:tabular-nums;}
+.tabla th,.tabla td{padding:.6rem .8rem;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--rule);}
+.tabla th{color:var(--lamp);font-weight:500;font-size:.665rem;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--surface);white-space:nowrap;}
+.tabla tbody tr:last-child td{border-bottom:none;}
+.tabla td strong{color:var(--ink);}
+.tabla caption{caption-side:bottom;}
+
+/* recuadro: la celda única con que Word marcaba los apartes del ensayo
+   (◆ veredictos, diseños de demostración, epígrafes) */
+aside.recuadro{background:var(--surface);border:1px solid var(--rule);
+  border-left:2px solid var(--lamp);padding:1.5rem 1.6rem 1.1rem;margin:2.8rem 0;border-radius:2px;}
+aside.recuadro p{font-size:.985rem;line-height:1.66;color:var(--ink-soft);margin:0 0 1rem;}
+aside.recuadro p:last-child{margin-bottom:0;}
+aside.recuadro p strong{color:var(--ink);}
+aside.recuadro .marca{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--lamp);display:block;margin:0 0 .9rem;}
+
+ul{margin:0 0 1.5rem;padding-left:1.15rem;}
+li{margin:0 0 .62rem;padding-left:.2rem;}
+li::marker{color:var(--lamp);}
+
+@media (max-width:900px){
+  figure.fig,.tabla{width:92vw;}
+}
+
+/* ── escala de escritorio ─────────────────────────────────────────────
+   El móvil ya estaba bien y no se toca. De 1024px para arriba la página
+   crece: la letra sube ~25%, la columna crece con ella para conservar el
+   largo de línea (~62 caracteres, que es donde la lectura larga cansa
+   menos), y el aire lateral y vertical se duplica.                     */
+@media (min-width:1024px){
+  :root{--measure:44rem;}
+  body{font-size:1.42rem;line-height:1.74;}
+  .wrap{padding:0 3rem 11rem;}
+  .cover{padding:9rem 0 5.5rem;}
+  .cover h1{font-size:clamp(3.4rem,6vw,4.8rem);}
+  .subtitle{font-size:1.62rem;}
+  p{margin:0 0 1.6rem;}
+  h3{font-size:1.46rem;margin:4rem 0 1.3rem;}
+  .part-title{margin:7rem 0 3.2rem;padding-top:3.6rem;}
+  blockquote{font-size:1.44rem;margin:3rem 0;padding-left:2rem;}
+  figure.fig,.tabla{width:min(60rem,90vw);}
+  figcaption{font-size:.8rem;}
+  .tabla table{font-size:.85rem;}
+  .tabla th{font-size:.72rem;}
+  .tabla th,.tabla td{padding:.72rem .95rem;}
+  aside.recuadro{padding:2rem 2.1rem 1.5rem;margin:3.4rem 0;}
+  aside.recuadro p{font-size:1.16rem;line-height:1.7;}
+  .abstract{padding:2.3rem 2.2rem 1.5rem;}
+  .abstract p{font-size:1.16rem;line-height:1.72;}
+  li{margin:0 0 .75rem;}
+  ul{padding-left:1.4rem;}
+}
+@media (min-width:1500px){
+  :root{--measure:47rem;}
+  body{font-size:1.5rem;}
+  figure.fig,.tabla{width:min(64rem,86vw);}
+}
+
+:root{--naranja:#E05200;--verde:#089600;--gris:#7C8694;--lila:#8B5CF6;--magenta:#E6009E;}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--naranja:#FF7A1A;--verde:#39FF14;--gris:#9AA3AF;--lila:#C4A1FF;--magenta:#FF2BD6;}
+}
+:root[data-theme="dark"]{--naranja:#FF7A1A;--verde:#39FF14;--gris:#9AA3AF;--lila:#C4A1FF;--magenta:#FF2BD6;}
+.c-eco{--c:var(--naranja);} .c-sci{--c:var(--verde);} .c-fil{--c:var(--gris);}
+.c-mat{--c:var(--lila);} .c-mis{--c:var(--magenta);}
+.catline{margin:1.2rem 0 0;}
+.cat{display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;
+  font-family:"IBM Plex Mono",monospace;font-size:.75rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink-soft);min-height:2rem;}
+.cat i{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;background:var(--c);flex:none;}
+.cat b{color:var(--ink);font-weight:500;}
+.cat:hover{color:var(--ink);}
+.cat:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
+</style>
+
+<div id="bar"></div>
+<div class="topbar"><a href="../">Archivo</a><a href="../ensayos/">Ensayos</a><button id="toggle" type="button" aria-label="Cambiar tema">Tema</button></div>
+
+
+<main class="wrap">
+<header class="cover" id="portada">
+  <div class="lamp" aria-hidden="true"></div>
+  <p class="eyebrow">Nota · Astronomía y filosofía de la ciencia</p>
+  <h1>¿El universo hace geometría o la hacemos nosotros?</h1>
+  <p class="subtitle">La rosa de Venus, el sesgo de selección y el hambre de forma</p>
+  <p class="byline">Alejandro Vázquez · 5 de diciembre de 2026</p>
+  <p class="stats"><span>2,800 palabras</span><span>~14 min de lectura</span><span>4 figuras</span></p>
+  <p class="catline"><a class="cat c-sci" href="../ensayos/#sci/Astros"><i></i><b>Ciencia</b>· Astros</a></p>
+  <div class="cartucho">
+    <p class="lead">El recorrido</p>
+    <div class="st-grid">
+      <a class="st" href="#ii-lo-que-dicen-los-numeros"><span class="rn">I</span><span><span class="nm">Los números</span><span class="ds">La mejor rosa del Sistema Solar, y aun así nada excepcional.</span></span></a>
+      <a class="st" href="#iii-la-paradoja-aurea-la-rosa-es-bella-porque-no-es-aurea"><span class="rn">II</span><span><span class="nm">La paradoja áurea</span><span class="ds">La flor existe justo donde el cociente traiciona a φ.</span></span></a>
+      <a class="st" href="#viii-entonces-quien-hace-la-geometria"><span class="rn">III</span><span><span class="nm">Quién hace la geometría</span><span class="ds">El universo hace órbitas; la forma la pone el que mira.</span></span></a>
+    </div>
+  </div>
+</header>
+<div class="abstract"><h3 id="resumen">Resumen</h3>
+<p>Si cada dos días se traza una línea entre Venus y la Tierra, en ocho años aparece una flor de cinco pétalos casi perfecta. Es la imagen favorita de la "geometría sagrada", y suele presentarse como prueba de un orden armónico, incluso áureo, en el Sistema Solar.</p>
+<p>Esta nota se toma en serio esa imagen. Dibuja con órbitas reales los 28 pares de planetas, mide qué tan cerrada queda cada figura y la compara con cientos de miles de sistemas planetarios inventados al azar y con 993 pares reales descubiertos por el telescopio Kepler. El resultado tiene dos caras: Venus–Tierra es, de verdad, la rosa que mejor cierra del Sistema Solar; y no es excepcional, porque la escogimos después de mirar las 28, y un sistema cualquiera produce una rosa igual de buena seis u ocho veces de cada diez.</p>
+<p>Lo demás es filosofía. La rosa es bella porque <em>no</em> es áurea. Exige un punto de vista que nadie ha ocupado. Y responde, con nuestra voz, a una pregunta que el cielo no hizo. El universo hace órbitas; la geometría es lo que le pasa a una órbita cuando la mira alguien que necesita que signifique algo.</p>
+</div>
+<h3 id="i-la-escena">I. La escena</h3>
+<p>Ocho años. Trece vueltas de Venus, ocho de la Tierra. Si cada dos días se traza una línea entre los dos planetas, el resultado es una flor de cinco pétalos tan limpia que parece diseñada. Trece y ocho son números de Fibonacci; su cociente, 1.625, roza el número áureo. La imagen circula con un pie de foto casi siempre idéntico: <em>el cielo dibuja una flor</em>.</p>
+<figure class="fig"><img src="figuras/rosa-venus-tierra.jpg" alt="La rosa Venus–Tierra: ocho años de líneas entre los dos planetas, con la estrella de cinco puntas de sus conjunciones" loading="lazy"><figcaption><span class="n">Figura 1.</span> <em>La rosa Venus–Tierra con órbitas reales (elementos de JPL). Una línea cada dos días durante un ciclo de ocho años; el color marca el tiempo. La línea punteada une las conjunciones en el orden en que ocurren: un pentagrama.</em></figcaption></figure>
+<p>Este proyecto se tomó en serio ese pie de foto. Dibujó con órbitas reales los 28 pares de planetas del Sistema Solar, midió qué tan cerrada queda cada figura y comparó el resultado con cientos de miles de sistemas planetarios ficticios y con 993 pares reales descubiertos por el telescopio Kepler. La pregunta era sencilla y algo cruel: ¿la rosa de Venus es evidencia de un orden, o es el resultado de que alguien buscó entre muchas figuras y enmarcó la más bonita?</p>
+<h3 id="ii-lo-que-dicen-los-numeros">II. Lo que dicen los números</h3>
+<p>Primero lo que hay que concederle al mito, sin regateos: <strong>Venus–Tierra es el par que mejor cierra del Sistema Solar.</strong> Su figura gira apenas 2.4° cada ocho años. Ningún otro par se le acerca: Júpiter–Saturno, el "gran trígono" que obsesionó a Kepler, gira 8.5° por ciclo y deja una costura visible. La rosa es real, es la mejor, y su primacía no depende de cómo se mida: es la número 1 en 33 de 36 formas razonables de medir el cierre.</p>
+<p>Ahora lo que el mito no quiere oír. Nadie eligió a Venus–Tierra antes de mirar. La elegimos <em>porque</em> era bonita. Corregir eso es tan elemental como preguntar: en un sistema de ocho planetas cualquiera, ¿qué tan probable es que <em>alguno</em> de sus 28 pares produzca una rosa así de cerrada? La respuesta es entre <strong>60 y 62 %</strong> con sistemas simulados y <strong>79 %</strong> con pares reales de Kepler. De cada diez sistemas planetarios, seis u ocho tienen su propia "rosa de Venus". Entre los 993 pares de Kepler, 54 cierran igual o mejor.</p>
+<figure class="fig"><img src="figuras/mejor-de-28.png" alt="Distribución del mejor cierre entre 28 pares en sistemas simulados y en Kepler, con la posición de Venus–Tierra" loading="lazy"><figcaption><span class="n">Figura 2.</span> <em>Izquierda: fracción de sistemas cuyo mejor par, de 28, cierra igual o mejor que cada valor del índice; la línea punteada es Venus–Tierra. Derecha: la probabilidad de igualarla si se mira un solo par, los siete pares de la Tierra o los 28. Cuanto más se mira, menos rara es.</em></figcaption></figure>
+<p>El Sistema Solar tiene tres pares que cierran muy bien. Un sistema al azar tiene, en promedio, 2.7. Tenemos exactamente la geometría que le toca a cualquiera.</p>
+<p>Lo mismo ocurre con los números "sagrados". Si se comparan los 28 cocientes con 81 candidatos (potencias de φ, múltiplos de π, cocientes de Fibonacci), aparecen coincidencias deslumbrantes: Marte–Júpiter ≈ 2π con un error de 0.38 %, Marte–Saturno ≈ 5π con 0.33 %. Y los sistemas inventados al azar producen tantas coincidencias como el nuestro, con probabilidades entre 20 y 75 %. Richard Guy lo llamó la <em>ley fuerte de los números pequeños</em>: no hay suficientes números pequeños para todas las exigencias que les imponemos. Con 81 blancos y 28 dardos, acertar no es un milagro sino una certeza.</p>
+<p>No es la primera vez. En 1968 Molchanov publicó en <em>Icarus</em> que todo el Sistema Solar estaba en resonancia, que cada periodo era una combinación de enteros pequeños de los otros. Backus y Hénon le respondieron al año siguiente que con suficientes enteros cualquier conjunto de números es "resonante". La ley de Titius–Bode tuvo su siglo de prestigio hasta que Neptuno no cupo en ella. La historia de la armonía celeste es una historia de redes demasiado finas.</p>
+<h3 id="iii-la-paradoja-aurea-la-rosa-es-bella-porque-no-es-aurea">III. La paradoja áurea: la rosa es bella porque no es áurea</h3>
+<p>Aquí el mito no solo exagera; se equivoca en la dirección.</p>
+<p>En 1891 Hurwitz demostró que el número áureo es el número <strong>peor aproximable</strong> por fracciones. Su fracción continua es [1; 1, 1, 1, …]: nunca aparece un término grande, nunca hay una fracción sencilla que lo atrape bien. Y la calidad del cierre de una rosa es, matemáticamente, la calidad con la que una fracción sencilla aproxima el cociente de los periodos.</p>
+<p>Si el cociente Tierra/Venus fuera exactamente φ, la mejor figura posible tendría tres pétalos y giraría 52° cada 7.9 años. <strong>Nunca se vería cerrada.</strong> Sería una mancha.</p>
+<p>La fracción continua del cociente real es [1; 1, 1, 1, 2, 29]. Empieza como φ (por eso aparecen 2/1, 3/2, 5/3, 13/8, todos de Fibonacci) y luego <em>se rompe</em>: un 2 donde φ tendría un 1, y enseguida un 29, un término enorme que convierte a 13/8 en una aproximación excepcional. La rosa existe en el instante exacto en que el cociente traiciona a φ. Lo que se celebra como armonía áurea es, aritméticamente, una desviación de lo áureo.</p>
+<p>Hay algo inquietante en esto. El símbolo que elegimos para nombrar el orden perfecto es, en el lenguaje de las fracciones, el emblema del desorden irreductible: el número que nunca se deja cerrar. La geometría sagrada tomó por bandera al número más rebelde de todos y le atribuyó la figura que justamente él impide.</p>
+<h3 id="iv-kant-finalidad-sin-fin">IV. Kant: finalidad sin fin</h3>
+<p>En la <em>Crítica del juicio</em>, Kant define lo bello como aquello que muestra <em>finalidad sin fin</em>: una forma que parece hecha a propósito, ajustada a nuestras facultades, sin que haya propósito alguno detrás. Y añade algo más incómodo: el juicio reflexionante <em>supone</em> que la naturaleza está organizada como si fuera para nuestro entendimiento. No porque lo sepa, sino porque sin esa suposición no podría buscar leyes.</p>
+<p>La rosa de Venus es un ejemplo casi de laboratorio. Parece hecha para ser vista. Tiene simetría, ritmo, retorno. Y el análisis muestra que no hay fin: es lo que la aritmética de los periodos produce en algún par de casi cualquier sistema. La finalidad la pone el juicio; el fin no existe. Kant no habría necesitado un modelo nulo, pero le habría gustado ver uno.</p>
+<h3 id="v-wittgenstein-la-red-sobre-la-superficie">V. Wittgenstein: la red sobre la superficie</h3>
+<p>En el <em>Tractatus</em> (6.341–6.342) Wittgenstein propone una imagen: una superficie blanca con manchas negras irregulares, sobre la que colocamos una red de cuadros. Cualquier patrón de manchas puede describirse con una red suficientemente fina. Que el mundo pueda describirse con <em>una</em> red no dice nada del mundo; lo que sí dice algo es <em>qué</em> red lo describe con mayor sencillez.</p>
+<p>La rosa es una red. Nadie en el cielo traza una línea entre Venus y la Tierra. Esa línea es una decisión: elegir dos cuerpos entre ocho (y no las lunas, los asteroides o los cometas), elegir un marco de referencia centrado en el Sol, elegir un segmento cada dos días, elegir mirar desde arriba del plano de la órbita. Si se cambia una sola de esas decisiones, la flor desaparece. Vista desde la Tierra, Venus no dibuja una flor sino cinco bucles retrógrados; con el marco centrado en el punto medio, una figura distinta; con otro par, un garabato.</p>
+<p>En las <em>Investigaciones</em> (§115) la frase es más cruda: <em>una imagen nos tenía cautivos, y no podíamos salir de ella, porque estaba en nuestro lenguaje y el lenguaje parecía repetírnosla sin cesar</em> (traducción libre). La geometría sagrada es eso: una imagen que se repite tanto que parece venir del cielo, cuando viene del método de proyección.</p>
+<h3 id="vi-el-observador-dentro-de-la-figura">VI. El observador dentro de la figura</h3>
+<p>Los mayas conocían el ciclo 5:8 con una precisión notable. La tabla de Venus del Códice de Dresde coordina cinco periodos sinódicos de 584 días con ocho años de 365: 2 920 días en los que el ciclo de Venus y el calendario vuelven a coincidir. Encontraron el mismo número que la rosa, y no dibujaron ninguna flor.</p>
+<p>No podían. La rosa exige un punto de vista que ningún ser humano ha ocupado: suspendido sobre el Sol, quieto, mirando ocho años comprimidos en un solo instante. Desde la Tierra, donde de hecho estamos, Venus es una luz que aparece al amanecer, desaparece, reaparece al atardecer. Los mayas vivían <em>dentro</em> de la figura, y para quien vive dentro, el ciclo no es una forma en el espacio sino un ritmo en el tiempo: un calendario, un presagio, una guerra que se agenda.</p>
+<figure class="fig"><img src="figuras/venus-desde-la-tierra.jpg" alt="Venus vista desde la Tierra durante ocho años: cinco bucles retrógrados" loading="lazy"><figcaption><span class="n">Figura 3.</span> <em>El mismo ciclo, visto desde donde estamos. Con la Tierra fija en el centro, Venus no traza una flor sino cinco bucles: los cinco retrocesos aparentes de un ciclo de ocho años.</em></figcaption></figure>
+<p>Heidegger escribió en 1938 que lo propio de la época moderna no es tener una imagen del mundo distinta de la medieval, sino que el mundo <em>se haya convertido en imagen</em>: algo que un sujeto se pone delante para representárselo. La rosa de Venus es la imagen del mundo en ese sentido exacto. El cosmos convertido en póster, contemplado desde ninguna parte por un sujeto que se olvidó de que está parado en uno de los dos planetas.</p>
+<p>La rosa no es lo que el universo hace. Es lo que el universo parece cuando lo miramos desde un lugar en el que no estamos.</p>
+<h3 id="vii-camus-el-hambre-de-forma">VII. Camus: el hambre de forma</h3>
+<p>"Lo absurdo nace de esta confrontación entre el llamado humano y el silencio irrazonable del mundo." La frase de <em>El mito de Sísifo</em> describe bien lo que pasa ante el cielo. Pedimos sentido; el cielo responde con periodos orbitales. Y entonces hacemos algo que Camus llamaría suicidio filosófico: en lugar de sostener la tensión, saltamos. Le escribimos al mundo la respuesta que no dio, la imprimimos en una camiseta y la llamamos geometría sagrada.</p>
+<p>Es ventriloquía. La rosa habla con la voz del cosmos, pero la voz es nuestra.</p>
+<p>La salida lúcida no es despreciar la rosa. Es sostener dos cosas a la vez, sin reconciliarlas: la figura es hermosa, y su belleza no prueba nada. <em>p</em> = 0.62 y, sin embargo, la flor. Hay que imaginar al astrónomo feliz, trazando rosas que sabe que no significan, y trazándolas de todos modos.</p>
+<h3 id="viii-entonces-quien-hace-la-geometria">VIII. Entonces, ¿quién hace la geometría?</h3>
+<p>La respuesta fácil sería "nosotros". Es demasiado fácil, y el análisis no la sostiene del todo.</p>
+<p>Primero, <strong>el universo sí hace geometría, pero no la que buscamos.</strong> En los sistemas de Kepler hay una huella dinámica real: muchos más pares de planetas justo afuera de las razones 3:2 y 2:1 que justo adentro, la firma de resonancias forjadas por la migración en el disco protoplanetario. Entre los 663 pares vecinos, 29 contra 10 en 3:2 y 17 contra 2 en 2:1. Esa sí es geometría que el universo hace. Y es fea: una asimetría en un histograma, un exceso de conteos, ninguna flor. En 13:8, el cociente de Venus, no hay asimetría alguna: 13 contra 11.</p>
+<figure class="fig"><img src="figuras/kepler-resonancias.png" alt="Cocientes de periodos entre planetas vecinos de Kepler, con exceso justo afuera de 3:2 y 2:1" loading="lazy"><figcaption><span class="n">Figura 4.</span> <em>Cocientes de periodos entre planetas vecinos en 432 sistemas de Kepler. La geometría que la dinámica sí produce: un exceso de pares justo afuera de 3:2 y 2:1. En 13:8 no hay nada.</em></figcaption></figure>
+<p><strong>El universo pone la materia prima.</strong> Los periodos son los que son; el 13:8 es un hecho, no una proyección.</p>
+<p><strong>Nosotros ponemos todo lo demás:</strong> la elección del par, el marco, la línea, el encuadre, el instante de contemplación y, sobre todo, el significado.</p>
+<p>La geometría que el universo realmente hace no se parece a la geometría sagrada, y la geometría sagrada no es la que el universo hace. Mirar la rosa de Venus es mirar un autorretrato de la atención humana: un espejo con forma de flor.</p>
+<p>El universo no hace geometría ni deja de hacerla. Hace órbitas. La geometría es lo que le pasa a una órbita cuando la mira alguien que necesita que signifique algo.</p>
+<h3 id="ix-lo-que-el-analisis-demuestra-y-lo-que-no">IX. Lo que el análisis demuestra y lo que no</h3>
+<p>Para no caer en el vicio contrario:</p>
+<ul><li><strong>Demuestra</strong> que la rosa de Venus, una vez corregido el hecho de que la escogimos después de mirar, no es evidencia de un principio armónico. Ese resultado se mantiene con tres modelos nulos muy distintos y en las 144 especificaciones de la prueba "mejor de 28" (ninguna baja de <em>p</em> = 0.09).</li><li><strong>No demuestra</strong> que la naturaleza carezca de estructura. Las resonancias de Kepler, las simetrías de la física y la eficacia de las matemáticas siguen ahí. Lo que cae es una inferencia particular: de "esta figura es bella" a "el cosmos tiene intención".</li><li><strong>No mide</strong> la belleza. El índice de cierre mide conmensurabilidad. La experiencia estética de ver la rosa queda intacta, y quizás eso sea lo más interesante: sobrevive al desencanto.</li></ul>
+<h3 id="x-un-eco-en-los-mercados">X. Un eco en los mercados</h3>
+<p>"Mejor de 28" es exactamente el problema del <em>backtest</em>. Si se prueban 28 estrategias y se presenta la mejor, su rendimiento está inflado por la misma razón por la que la rosa de Venus parece milagrosa. Bailey y López de Prado (2014) proponen el <em>Deflated Sharpe Ratio</em> para corregirlo; Harvey, Liu y Zhu (2016) lo aplican al "zoológico de factores" y concluyen que, con cientos de factores probados, el umbral honesto de significancia está muy por encima del 5 %. Venus es un factor con buen <em>backtest</em>.</p>
+<h3 id="preguntas-abiertas">Preguntas abiertas</h3>
+<ul><li>Si la belleza no es evidencia, ¿por qué la física ha avanzado tantas veces guiada por ella (Dirac, Einstein)? ¿Es la belleza un sesgo útil o solo un sesgo con buena suerte?</li><li>Los mayas leyeron el ciclo como tiempo y nosotros como espacio. ¿Qué dice esa diferencia de cada cultura y de lo que cada una necesitaba del cielo?</li><li>Si una civilización en otro sistema dibujara <em>su</em> rosa, la que le tocó entre sus pares, ¿construiría también una geometría sagrada? El modelo nulo dice que, en seis de cada diez casos, tendría con qué.</li></ul>
+<h3 id="metodo-y-codigo">Método y código</h3>
+<p>Las cifras salen de un paquete de Python abierto, con licencia MIT: <a href="https://github.com/Alex-Vazquez73/geometria_sagrada">github.com/Alex-Vazquez73/geometria_sagrada</a>. Las posiciones vienen de los elementos orbitales de JPL; los pares de exoplanetas, de la tabla de Kepler del NASA Exoplanet Archive. El índice de cierre mide qué fracción de pétalo gira la figura en cada ciclo; los modelos nulos son tres (el Sistema Solar perturbado, arquitecturas de ocho planetas al azar y pares reales de Kepler), con 200 000 simulaciones cada uno y una curva de 432 especificaciones para no depender de una sola forma de medir. El <a href="https://github.com/Alex-Vazquez73/geometria_sagrada/blob/main/docs/informe.md">informe metodológico</a> tiene todas las tablas, las limitaciones y las fuentes; con el código cualquiera puede dibujar su propia rosa o volver a correr el análisis.</p>
+<h3 id="fuentes">Fuentes</h3>
+<ul><li>Kant, I. (1790). <em>Crítica del juicio</em>, §§10–17 (finalidad sin fin) e Introducción (principio de la finalidad de la naturaleza).</li><li>Wittgenstein, L. (1921). <em>Tractatus logico-philosophicus</em>, 6.341–6.342. (1953). <em>Investigaciones filosóficas</em>, §115.</li><li>Heidegger, M. (1938). "La época de la imagen del mundo", en <em>Caminos de bosque</em>.</li><li>Camus, A. (1942). <em>El mito de Sísifo</em>.</li><li>Hurwitz, A. (1891). Ueber die angenäherte Darstellung der Irrationalzahlen durch rationale Brüche. <em>Mathematische Annalen</em>, 39, 279–284.</li><li>Guy, R. K. (1988). The strong law of small numbers. <em>The American Mathematical Monthly</em>, 95(8), 697–712.</li><li>Molchanov, A. M. (1968). The resonant structure of the Solar System. <em>Icarus</em>, 8, 203–215. Backus, G. E. (1969). <em>Icarus</em>, 11, 88–92. Hénon, M. (1969). <em>Icarus</em>, 11, 93–94.</li><li>Fabrycky, D. C. et al. (2014). Architecture of Kepler's multi-transiting systems. II. <em>The Astrophysical Journal</em>, 790, 146.</li><li>Códice de Dresde, tabla de Venus (5 × 584 = 8 × 365 = 2 920 días).</li><li>Bailey, D. H. y López de Prado, M. (2014). The deflated Sharpe ratio. <em>The Journal of Portfolio Management</em>, 40(5), 94–107.</li><li>Harvey, C. R., Liu, Y. y Zhu, H. (2016). … and the cross-section of expected returns. <em>The Review of Financial Studies</em>, 29(1), 5–68.</li><li>Standish, E. M. <em>Keplerian Elements for Approximate Positions of the Major Planets</em>. JPL Solar System Dynamics.</li></ul>
+  <p class="colofon">Pieza hermana de <a href="https://alex-vazquez73.github.io/el-numero-mas-irracional/">El número más irracional</a>. El mismo φ, visto desde el lado en que no cierra.</p>
+  <footer class="end">
+    <span>Alejandro Vázquez · 2026</span>
+    <a href="#portada">Volver al inicio ↑</a>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var bar=document.getElementById('bar'),t=document.getElementById('toggle');
+  function prog(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;
+    bar.style.width=(m>0?(h.scrollTop/m)*100:0)+'%';}
+  addEventListener('scroll',prog,{passive:true});prog();
+  t.addEventListener('click',function(){
+    var r=document.documentElement,cur=r.getAttribute('data-theme');
+    if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+    var nx=cur==='dark'?'light':'dark';r.setAttribute('data-theme',nx);
+    try{localStorage.setItem('av-tema',nx);}catch(e){}
+  });
+  try{var sv=localStorage.getItem('av-tema');if(sv)document.documentElement.setAttribute('data-theme',sv);}catch(e){}
+  var links=[].slice.call(document.querySelectorAll('#rail a'));
+  var secs=links.map(function(a){return document.getElementById(a.dataset.target);}).filter(Boolean);
+  if('IntersectionObserver' in window && secs.length){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){links.forEach(function(a){
+        a.classList.toggle('on',a.dataset.target===e.target.id);});}});},
+      {rootMargin:'-20% 0px -70% 0px'});
+    secs.forEach(function(s){io.observe(s);});
+  }
+
+  // la barra flotante se esconde al bajar y reaparece al subir — solo en
+  // móvil, donde el texto ocupa todo el ancho y la barra le caía encima.
+  //
+  // SIN requestAnimationFrame a propósito. La primera versión usaba un rAF
+  // como amortiguador, con un cerrojo que solo se soltaba dentro del propio
+  // rAF; cuando el navegador lo suspende —pestaña en segundo plano, o el modo
+  // de bajo consumo del iPhone, que Safari estrangula sin piedad— el cerrojo
+  // se quedaba echado y la barra no volvía NUNCA. El trabajo real son dos
+  // comparaciones y un toggle de clase: hacerlo directo en el listener pasivo
+  // es más barato que el andamio que lo protegía.
+  // La decisión vive en una función pura —sin DOM, sin efectos— para poder
+  // probarla con una tabla de verdad. UMBRAL: no se esconde en los primeros
+  // 240px, para que la portada nunca aparezca sin barra. HISTERESIS de 6px:
+  // sin ella, el rebote elástico de iOS la haría parpadear.
+  function decidirBarra(y,ult,movil){
+    if(!movil){return 'mostrar';}
+    if(y>ult+6&&y>240){return 'ocultar';}
+    if(y<ult-6){return 'mostrar';}
+    return 'nada';
+  }
+  var tb=document.querySelector('.topbar'),ult=0,mv=matchMedia('(max-width:640px)');
+  addEventListener('scroll',function(){
+    var y=scrollY>0?scrollY:0, d=decidirBarra(y,ult,mv.matches);
+    if(d==='ocultar'){tb.classList.add('oculta');}
+    else if(d==='mostrar'){tb.classList.remove('oculta');}
+    ult=y;
+  },{passive:true});
+  // dos redes de seguridad: al volver a la pestaña y al cambiar de tamaño,
+  // la barra reaparece pase lo que pase.
+  mv.addEventListener('change',function(){tb.classList.remove('oculta');});
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden){tb.classList.remove('oculta');ult=scrollY>0?scrollY:0;}
+  });
+})();
+</script>
+</html>
