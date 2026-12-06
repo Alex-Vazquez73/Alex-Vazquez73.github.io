@@ -3,9 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Archivo — Alejandro Vázquez</title>
-<meta name="description" content="Ensayos y aplicaciones de filosofía, economía, ciencia y misticismo. Se hacen para entender algo, no para convencer a nadie; si de paso incomodan un poco, mejor.">
+<meta name="description" content="Aplicaciones para recorrer la filosofía, la economía, la ciencia y el misticismo. Se hacen para entender algo, no para convencer a nadie; si de paso incomodan un poco, mejor.">
 <meta property="og:title" content="Archivo — Alejandro Vázquez">
-<meta property="og:description" content="Ensayos y aplicaciones de filosofía, economía, ciencia y misticismo. Se hacen para entender algo, no para convencer a nadie; si de paso incomodan un poco, mejor.">
+<meta property="og:description" content="Aplicaciones para recorrer la filosofía, la economía, la ciencia y el misticismo. Se hacen para entender algo, no para convencer a nadie; si de paso incomodan un poco, mejor.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://alex-vazquez73.github.io/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -393,6 +393,90 @@ h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
   text-decoration-color:var(--lamp);text-decoration-thickness:1px;text-underline-offset:.22em;}
 .empieza a:hover{text-decoration-thickness:2px;}
 .empieza a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
+
+/* ══ AÑADIDO 2026-12-05 — una sola lista (maqueta aprobada por Alex) ══════ */
+/* el recuadro «El archivo en cifras» */
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:4px;
+  padding:1.5rem 1.6rem 1.2rem;margin:2.4rem 0 0;position:relative;}
+.panel::before{content:"";position:absolute;top:-1px;left:1.6rem;width:3rem;height:3px;background:var(--lamp);}
+.rotulo{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:400;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink-soft);margin:0 0 1rem;}
+.grandes{display:flex;flex-wrap:wrap;gap:1.1rem 2.6rem;margin:0 0 1.5rem;padding-bottom:1.4rem;
+  border-bottom:1px solid var(--rule);}
+.grandes p{margin:0;}
+.grandes b{display:block;font-family:"Fraunces",Georgia,serif;font-weight:400;
+  font-size:clamp(2rem,6vw,2.75rem);line-height:1;letter-spacing:-.02em;color:var(--ink);
+  font-variant-numeric:tabular-nums lining-nums;}
+.grandes span{display:block;margin-top:.45rem;font-family:"IBM Plex Mono",monospace;font-size:.72rem;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
+.temas{list-style:none;margin:0;padding:0;}
+.temas a{display:grid;grid-template-columns:9rem minmax(0,1fr) 1.6rem;align-items:center;gap:1rem;
+  min-height:2.75rem;padding:0 .6rem;margin:0 -.6rem;border-radius:3px;text-decoration:none;color:inherit;
+  transition:background .15s;}
+.temas a:hover{background:var(--shade);}
+.temas a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.temas .barra{display:block;height:.6rem;}
+.temas .barra i{display:block;height:100%;width:calc(var(--p) * 1%);background:var(--c);
+  border-radius:0 4px 4px 0;opacity:.92;transition:opacity .15s;}
+.temas a:hover .barra i{opacity:1;}
+.temas .n{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink);text-align:right;
+  font-variant-numeric:tabular-nums;}
+.panel .pie{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.03em;
+  color:var(--ink-soft);margin:1rem 0 0;line-height:1.5;}
+
+/* «Lo publicado»: las más recientes */
+.ultimas{list-style:none;margin:0 0 1.3rem;padding:0;}
+.ultimas li{border-bottom:1px solid var(--rule);}
+.ultimas li:last-child{border-bottom:none;}
+.ultimas a{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.1rem 1.3rem;align-items:start;
+  padding:1.1rem .8rem;margin:0 -.8rem;text-decoration:none;color:inherit;border-radius:3px;
+  transition:background .18s;}
+.ultimas a:hover{background:var(--shade);}
+.ultimas a:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--lamp);}
+.ultimas .mini{grid-row:1/span 4;width:8rem;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;
+  border-radius:6px;background:var(--rule);border-bottom:3px solid var(--c);}
+.ultimas .cab{grid-column:2;margin:0 0 .25rem;}
+.ultimas .cat,.app .cat{flex-wrap:wrap;row-gap:0;}  /* la subcategoría larga baja entera */
+.ultimas h3{grid-column:2;font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.3rem;
+  line-height:1.2;letter-spacing:-.008em;margin:0 0 .2rem;text-wrap:balance;}
+.ultimas .sub{grid-column:2;font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;
+  font-size:.98rem;color:var(--ink-soft);margin:0 0 .5rem;line-height:1.35;text-wrap:pretty;}
+.ultimas .cifras{grid-column:2;margin:0;}
+/* el espejo en artifact no carga imágenes de fuera: va sin miniatura */
+.ultimas a.sin-mini{grid-template-columns:minmax(0,1fr);}
+.ultimas a.sin-mini>*{grid-column:1;}
+.vertodo{display:flex;flex-direction:column;gap:.7rem;text-decoration:none;color:var(--ink);
+  background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:1rem 1.3rem 1.05rem;
+  margin:0 0 3.6rem;transition:border-color .18s;}
+.vertodo:hover{border-color:var(--ink-soft);}
+.vertodo:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.vertodo .franja{display:flex;gap:2px;height:.4rem;}
+.vertodo .franja i{flex:var(--n) 1 0;background:var(--c);border-radius:1px;}
+.vertodo .txt{display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  font-family:"IBM Plex Mono",monospace;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;}
+.vertodo .txt span:last-child{transition:transform .18s;}
+.vertodo:hover .txt span:last-child{transform:translateX(3px);}
+
+/* la lista única: la tarjeta de app sirve para todas; suma las cifras */
+.app .cifras{display:flex;margin:.6rem 0 0;}
+.app .mini{border-bottom:3px solid var(--c);align-self:start;margin-top:.2rem;}
+
+@media (max-width:640px){
+  .panel{padding:1.25rem 1.15rem 1rem;}
+  .panel::before{left:1.15rem;}
+  .grandes{gap:1rem 1.8rem;}
+  .grandes b{font-size:1.9rem;}
+  .temas a{grid-template-columns:7.4rem minmax(0,1fr) 1.4rem;gap:.7rem;}
+  .ultimas a{grid-template-columns:5.2rem minmax(0,1fr);gap:.1rem .95rem;padding:1rem .6rem;margin:0 -.6rem;}
+  .ultimas .mini{width:5.2rem;grid-row:1/span 2;}
+  .ultimas h3{font-size:1.16rem;}
+  .ultimas .sub,.ultimas .cifras{grid-column:1/-1;}
+  .ultimas .sub{margin-top:.35rem;}
+}
+@media (min-width:1024px){
+  .ultimas h3{font-size:1.42rem;}
+  .ultimas .sub{font-size:1.06rem;}
+}
 </style>
 
 <button id="toggle" type="button" aria-label="Cambiar tema">Tema</button>
@@ -402,8 +486,25 @@ h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
     <div class="lamp" aria-hidden="true"></div>
     <p class="eyebrow">Archivo · Alejandro Vázquez</p>
     <h1>Lo que voy entendiendo</h1>
-    <p class="lede">Ensayos y aplicaciones de filosofía, economía, ciencia y misticismo. Se hacen para entender algo, no para convencer a nadie; si de paso incomodan un poco, mejor.</p>
-    <p class="totales"><span><b>9</b> ensayos</span><span><b>8</b> aplicaciones</span><span><b>106,926</b> palabras</span><span><b>~8 h 57 min</b> de lectura</span></p>
+    <p class="lede">Aplicaciones para recorrer la filosofía, la economía, la ciencia y el misticismo. Se hacen para entender algo, no para convencer a nadie; si de paso incomodan un poco, mejor.</p>
+    <section class="panel" aria-labelledby="cifras-h">
+      <h2 class="rotulo" id="cifras-h">El archivo en cifras</h2>
+      <div class="grandes">
+        <p><b>17</b><span>piezas</span></p>
+        <p><b>106,926</b><span>palabras</span></p>
+        <p><b title="8 h 57 min">~9 h</b><span>de lectura</span></p>
+        <p><b>5</b><span>temas</span></p>
+      </div>
+      <h3 class="rotulo">Por tema</h3>
+      <ul class="temas">
+      <li class="c-sci"><a href="aplicaciones/#sci" aria-label="Ciencia: 6 piezas. Ver en la lista"><span class="cat"><i></i><b>Ciencia</b></span><span class="barra" aria-hidden="true"><i style="--p:100.0"></i></span><span class="n">6</span></a></li>
+      <li class="c-fil"><a href="aplicaciones/#fil" aria-label="Filosofía: 3 piezas. Ver en la lista"><span class="cat"><i></i><b>Filosofía</b></span><span class="barra" aria-hidden="true"><i style="--p:50.0"></i></span><span class="n">3</span></a></li>
+      <li class="c-mat"><a href="aplicaciones/#mat" aria-label="Matemáticas: 3 piezas. Ver en la lista"><span class="cat"><i></i><b>Matemáticas</b></span><span class="barra" aria-hidden="true"><i style="--p:50.0"></i></span><span class="n">3</span></a></li>
+      <li class="c-mis"><a href="aplicaciones/#mis" aria-label="Misticismo: 3 piezas. Ver en la lista"><span class="cat"><i></i><b>Misticismo</b></span><span class="barra" aria-hidden="true"><i style="--p:50.0"></i></span><span class="n">3</span></a></li>
+      <li class="c-eco"><a href="aplicaciones/#eco" aria-label="Economía: 2 piezas. Ver en la lista"><span class="cat"><i></i><b>Economía</b></span><span class="barra" aria-hidden="true"><i style="--p:33.3"></i></span><span class="n">2</span></a></li>
+      </ul>
+      <p class="pie">Palabras y lectura: las 9 piezas con texto, a 200 palabras por minuto.</p>
+    </section>
   </header>
 
   <p class="section-label"><span>Lo último publicado</span><span class="count">Diciembre 2026</span></p>
@@ -417,51 +518,49 @@ h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
     <p class="leer"><span>Leer</span><span>&rarr;</span></p>
   </a>
 
-  <p class="section-label"><span>El archivo</span><span class="count">elige por dónde entrar</span></p>
-  <div class="puertas">
-    <section class="puerta" aria-label="Ensayos">
-      <a class="cabeza" href="ensayos/">
-        <span class="franja" aria-hidden="true"><i class="c-eco" style="--n:2"></i><i class="c-sci" style="--n:4"></i><i class="c-fil" style="--n:3"></i></span>
-        <span class="nombre">Ensayos</span>
-        <span class="que">Se leen.</span>
-        <span class="datos"><b>9</b> piezas · <b>~8 h 57 min</b> de lectura</span>
-      </a>
-      <ul class="recientes">
-        <li class="c-sci"><a href="tabla-periodica/"><i></i><span>¿Hay otra tabla periódica?</span></a></li>
-        <li class="c-fil"><a href="banquete-del-absurdo/"><i></i><span>El Banquete del Absurdo</span></a></li>
-        <li class="c-sci"><a href="longevidad-gestacion/"><i></i><span>¿Vive más quien tarda más en nacer?</span></a></li>
-      </ul>
-      <a class="todas" href="ensayos/"><span>Ver los 9</span><span>&rarr;</span></a>
-    </section>
-    <section class="puerta" aria-label="Aplicaciones">
-      <a class="cabeza" href="aplicaciones/">
-        <span class="franja" aria-hidden="true"><i class="c-sci" style="--n:2"></i><i class="c-mat" style="--n:3"></i><i class="c-mis" style="--n:3"></i></span>
-        <span class="nombre">Aplicaciones</span>
-        <span class="que">Se usan, no se leen.</span>
-        <span class="datos"><b>8</b> piezas · todo ocurre en tu navegador</span>
-      </a>
-      <ul class="recientes">
-        <li class="c-mis"><a href="carlos-castaneda/"><i></i><span>El conocimiento de don Juan</span></a></li>
-        <li class="c-sci"><a href="mentes-brillantes/"><i></i><span>Mentes que cambiaron el mundo</span></a></li>
-        <li class="c-mat"><a href="fractales/"><i></i><span>El infinito que cabe en una regla</span></a></li>
-      </ul>
-      <a class="todas" href="aplicaciones/"><span>Ver las 8</span><span>&rarr;</span></a>
-    </section>
-  </div>
+  <p class="section-label"><span>Lo publicado</span><span class="count">las 5 más recientes</span></p>
+  <ul class="ultimas">
+    <li class="c-sci"><a href="tabla-periodica/">
+      <img class="mini" src="miniaturas/tabla-periodica.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-sci"><i></i><b>Ciencia</b>· Química</span><span class="fecha">Diciembre 2026</span></span>
+      <h3>¿Hay otra tabla periódica?</h3>
+      <p class="sub">Lo que dicen 20 propiedades de 96 elementos cuando se les deja hablar solas</p>
+      <p class="cifras"><span><b>13,000</b> palabras</span><span><b>~1 h 5 min</b> de lectura</span><span><b>13</b> figuras</span><span><b>7</b> tablas</span></p>
+    </a></li>
+    <li class="c-mis"><a href="carlos-castaneda/">
+      <img class="mini" src="miniaturas/carlos-castaneda.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-mis"><i></i><b>Misticismo</b>· Nagualismo</span><span class="fecha">Noviembre 2026</span></span>
+      <h3>El conocimiento de don Juan</h3>
+      <p class="sub">Los doce libros de Carlos Castaneda, por temas</p>
+      <p class="cifras"><span><b>12</b> libros</span><span><b>101</b> conceptos</span><span><b>29</b> ejercicios</span></p>
+    </a></li>
+    <li class="c-sci"><a href="mentes-brillantes/">
+      <img class="mini" src="miniaturas/mentes-brillantes.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-sci"><i></i><b>Ciencia</b>· Historia de la ciencia</span><span class="fecha">Noviembre 2026</span></span>
+      <h3>Mentes que cambiaron el mundo</h3>
+      <p class="sub">Inteligencia, descubrimiento y el precio de tener razón antes de tiempo</p>
+      <p class="cifras"><span><b>19</b> mentes</span><span><b>2,300</b> años de historia</span><span><b>3</b> en el podio</span></p>
+    </a></li>
+    <li class="c-mat"><a href="fractales/">
+      <img class="mini" src="miniaturas/fractales.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-mat"><i></i><b>Matemáticas</b>· Geometría</span><span class="fecha">Noviembre 2026</span></span>
+      <h3>El infinito que cabe en una regla</h3>
+      <p class="sub">Un recorrido por los fractales</p>
+      <p class="cifras"><span><b>7</b> secciones</span><span><b>11</b> visualizaciones</span><span><b>12</b> fractales en el laboratorio</span></p>
+    </a></li>
+    <li class="c-mat"><a href="el-numero-mas-irracional/">
+      <img class="mini" src="miniaturas/el-numero-mas-irracional.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-mat"><i></i><b>Matemáticas</b>· Números</span><span class="fecha">Octubre 2026</span></span>
+      <h3>El número más irracional</h3>
+      <p class="sub">Fibonacci y la proporción áurea, sin mitos</p>
+      <p class="cifras"><span><b>9</b> secciones</span><span><b>18</b> gráficas interactivas</span><span><b>9</b> calculadoras</span></p>
+    </a></li>
+  </ul>
+  <a class="vertodo" href="aplicaciones/">
+    <span class="franja" aria-hidden="true"><i class="c-eco" style="--n:2"></i><i class="c-sci" style="--n:6"></i><i class="c-fil" style="--n:3"></i><i class="c-mat" style="--n:3"></i><i class="c-mis" style="--n:3"></i></span>
+    <span class="txt"><span>Ver las 17 piezas</span><span>&rarr;</span></span>
+  </a>
 
-  <section class="sus" aria-labelledby="sus-h">
-    <h2 id="sus-h">Avísame cuando haya algo nuevo</h2>
-    <p>Deja tu correo y te aviso cuando publique algo nuevo.</p>
-    <form id="sus-form" action="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" method="post">
-      <label class="oculto" for="sus-correo">Tu correo</label>
-      <input id="sus-correo" name="correo" type="email" required autocomplete="email" placeholder="tu@correo.com">
-      <label class="oculto" for="sus-web">No llenes este campo</label>
-      <input class="oculto" id="sus-web" name="web" type="text" tabindex="-1" autocomplete="off">
-      <button type="submit">Avisarme</button>
-    </form>
-    <p class="estado" id="sus-estado" role="status" hidden></p>
-    <p class="letra">Solo se guarda tu correo y no se comparte con nadie. <a href="privacidad/">Aviso de privacidad</a>.</p>
-  </section>
   <div class="nota">
     <p><strong>Sobre este archivo.</strong> Existe para tener las cosas en un solo lugar y poder compartirlas. No se vende nada. Si algo de aquí te sirve para pensar, ya cumplió.</p>
   </div>
@@ -482,18 +581,6 @@ h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
     try{localStorage.setItem('av-tema',nx);}catch(e){}
   });
   try{var sv=localStorage.getItem('av-tema');if(sv)document.documentElement.setAttribute('data-theme',sv);}catch(e){}
-
-  var f=document.getElementById('sus-form');
-  if(f){
-    f.addEventListener('submit',function(ev){
-      ev.preventDefault();
-      var b=f.querySelector('button'),e=document.getElementById('sus-estado');
-      b.disabled=true;e.hidden=false;e.textContent='Enviando…';
-      fetch(f.action,{method:'POST',mode:'no-cors',body:new URLSearchParams(new FormData(f))})
-        .then(function(){e.textContent='Listo, tu correo quedó registrado. Gracias.';f.reset();})
-        .catch(function(){e.textContent='No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.';b.disabled=false;});
-    });
-  }
 })();
 </script>
 </html>

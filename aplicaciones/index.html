@@ -3,9 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aplicaciones — Archivo — Alejandro Vázquez</title>
-<meta name="description" content="Se usan, no se leen. Todo ocurre en tu navegador.">
+<meta name="description" content="Se recorren por temas, a tu paso. El color es su categoría.">
 <meta property="og:title" content="Aplicaciones — Archivo — Alejandro Vázquez">
-<meta property="og:description" content="Se usan, no se leen. Todo ocurre en tu navegador.">
+<meta property="og:description" content="Se recorren por temas, a tu paso. El color es su categoría.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://alex-vazquez73.github.io/aplicaciones/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -393,6 +393,90 @@ h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
   text-decoration-color:var(--lamp);text-decoration-thickness:1px;text-underline-offset:.22em;}
 .empieza a:hover{text-decoration-thickness:2px;}
 .empieza a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
+
+/* ══ AÑADIDO 2026-12-05 — una sola lista (maqueta aprobada por Alex) ══════ */
+/* el recuadro «El archivo en cifras» */
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:4px;
+  padding:1.5rem 1.6rem 1.2rem;margin:2.4rem 0 0;position:relative;}
+.panel::before{content:"";position:absolute;top:-1px;left:1.6rem;width:3rem;height:3px;background:var(--lamp);}
+.rotulo{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:400;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink-soft);margin:0 0 1rem;}
+.grandes{display:flex;flex-wrap:wrap;gap:1.1rem 2.6rem;margin:0 0 1.5rem;padding-bottom:1.4rem;
+  border-bottom:1px solid var(--rule);}
+.grandes p{margin:0;}
+.grandes b{display:block;font-family:"Fraunces",Georgia,serif;font-weight:400;
+  font-size:clamp(2rem,6vw,2.75rem);line-height:1;letter-spacing:-.02em;color:var(--ink);
+  font-variant-numeric:tabular-nums lining-nums;}
+.grandes span{display:block;margin-top:.45rem;font-family:"IBM Plex Mono",monospace;font-size:.72rem;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
+.temas{list-style:none;margin:0;padding:0;}
+.temas a{display:grid;grid-template-columns:9rem minmax(0,1fr) 1.6rem;align-items:center;gap:1rem;
+  min-height:2.75rem;padding:0 .6rem;margin:0 -.6rem;border-radius:3px;text-decoration:none;color:inherit;
+  transition:background .15s;}
+.temas a:hover{background:var(--shade);}
+.temas a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.temas .barra{display:block;height:.6rem;}
+.temas .barra i{display:block;height:100%;width:calc(var(--p) * 1%);background:var(--c);
+  border-radius:0 4px 4px 0;opacity:.92;transition:opacity .15s;}
+.temas a:hover .barra i{opacity:1;}
+.temas .n{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink);text-align:right;
+  font-variant-numeric:tabular-nums;}
+.panel .pie{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.03em;
+  color:var(--ink-soft);margin:1rem 0 0;line-height:1.5;}
+
+/* «Lo publicado»: las más recientes */
+.ultimas{list-style:none;margin:0 0 1.3rem;padding:0;}
+.ultimas li{border-bottom:1px solid var(--rule);}
+.ultimas li:last-child{border-bottom:none;}
+.ultimas a{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.1rem 1.3rem;align-items:start;
+  padding:1.1rem .8rem;margin:0 -.8rem;text-decoration:none;color:inherit;border-radius:3px;
+  transition:background .18s;}
+.ultimas a:hover{background:var(--shade);}
+.ultimas a:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--lamp);}
+.ultimas .mini{grid-row:1/span 4;width:8rem;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;
+  border-radius:6px;background:var(--rule);border-bottom:3px solid var(--c);}
+.ultimas .cab{grid-column:2;margin:0 0 .25rem;}
+.ultimas .cat,.app .cat{flex-wrap:wrap;row-gap:0;}  /* la subcategoría larga baja entera */
+.ultimas h3{grid-column:2;font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.3rem;
+  line-height:1.2;letter-spacing:-.008em;margin:0 0 .2rem;text-wrap:balance;}
+.ultimas .sub{grid-column:2;font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;
+  font-size:.98rem;color:var(--ink-soft);margin:0 0 .5rem;line-height:1.35;text-wrap:pretty;}
+.ultimas .cifras{grid-column:2;margin:0;}
+/* el espejo en artifact no carga imágenes de fuera: va sin miniatura */
+.ultimas a.sin-mini{grid-template-columns:minmax(0,1fr);}
+.ultimas a.sin-mini>*{grid-column:1;}
+.vertodo{display:flex;flex-direction:column;gap:.7rem;text-decoration:none;color:var(--ink);
+  background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:1rem 1.3rem 1.05rem;
+  margin:0 0 3.6rem;transition:border-color .18s;}
+.vertodo:hover{border-color:var(--ink-soft);}
+.vertodo:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.vertodo .franja{display:flex;gap:2px;height:.4rem;}
+.vertodo .franja i{flex:var(--n) 1 0;background:var(--c);border-radius:1px;}
+.vertodo .txt{display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  font-family:"IBM Plex Mono",monospace;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;}
+.vertodo .txt span:last-child{transition:transform .18s;}
+.vertodo:hover .txt span:last-child{transform:translateX(3px);}
+
+/* la lista única: la tarjeta de app sirve para todas; suma las cifras */
+.app .cifras{display:flex;margin:.6rem 0 0;}
+.app .mini{border-bottom:3px solid var(--c);align-self:start;margin-top:.2rem;}
+
+@media (max-width:640px){
+  .panel{padding:1.25rem 1.15rem 1rem;}
+  .panel::before{left:1.15rem;}
+  .grandes{gap:1rem 1.8rem;}
+  .grandes b{font-size:1.9rem;}
+  .temas a{grid-template-columns:7.4rem minmax(0,1fr) 1.4rem;gap:.7rem;}
+  .ultimas a{grid-template-columns:5.2rem minmax(0,1fr);gap:.1rem .95rem;padding:1rem .6rem;margin:0 -.6rem;}
+  .ultimas .mini{width:5.2rem;grid-row:1/span 2;}
+  .ultimas h3{font-size:1.16rem;}
+  .ultimas .sub,.ultimas .cifras{grid-column:1/-1;}
+  .ultimas .sub{margin-top:.35rem;}
+}
+@media (min-width:1024px){
+  .ultimas h3{font-size:1.42rem;}
+  .ultimas .sub{font-size:1.06rem;}
+}
 </style>
 
 <button id="toggle" type="button" aria-label="Cambiar tema">Tema</button>
@@ -400,65 +484,122 @@ h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
 <main class="wrap pantalla">
   <header class="hero">
     <div class="lamp" aria-hidden="true"></div>
-    <p class="eyebrow"><a class="volver" href="../">&larr; Archivo</a><a class="volver" href="../ensayos/">Ensayos &rarr;</a></p>
+    <p class="eyebrow"><a class="volver" href="../">&larr; Archivo</a></p>
     <h1>Aplicaciones</h1>
-    <p class="lede">Se usan, no se leen. Todo ocurre en tu navegador.</p>
-    <p class="totales"><span><b>8</b> aplicaciones</span></p>
+    <p class="lede">Se recorren por temas, a tu paso. El color es su categoría.</p>
+    <p class="totales"><span><b>17</b> piezas</span><span><b>106,926</b> palabras</span><span><b>~8 h 57 min</b> de lectura</span></p>
   </header>
 
-  <div class="filtros" role="group" aria-label="Categorías"><button class="chip" type="button" data-f="" data-n="Todo" aria-pressed="true">Todo <em>8</em></button><button class="chip c-sci" type="button" data-f="sci" data-n="Ciencia" aria-pressed="false"><i></i>Ciencia <em>2</em></button><button class="chip c-mat" type="button" data-f="mat" data-n="Matemáticas" aria-pressed="false"><i></i>Matemáticas <em>3</em></button><button class="chip c-mis" type="button" data-f="mis" data-n="Misticismo" aria-pressed="false"><i></i>Misticismo <em>3</em></button></div>
-  <div class="filtros subs" data-de="sci" role="group" aria-label="Subcategorías de Ciencia" hidden><button class="chip sub c-sci" type="button" data-s="Historia de la ciencia" data-de="sci" aria-pressed="false">Historia de la ciencia <em>1</em></button><button class="chip sub c-sci" type="button" data-s="Astros" data-de="sci" aria-pressed="false">Astros <em>1</em></button></div>
+  <p class="empieza">¿Poco tiempo? Empieza por <a href="../rosas-planetarias/">¿El universo hace geometría o la hacemos nosotros?</a>: se lee en unos 14 min.</p>
+  <div class="filtros" role="group" aria-label="Categorías"><button class="chip" type="button" data-f="" data-n="Todo" aria-pressed="true">Todo <em>17</em></button><button class="chip c-eco" type="button" data-f="eco" data-n="Economía" aria-pressed="false"><i></i>Economía <em>2</em></button><button class="chip c-sci" type="button" data-f="sci" data-n="Ciencia" aria-pressed="false"><i></i>Ciencia <em>6</em></button><button class="chip c-fil" type="button" data-f="fil" data-n="Filosofía" aria-pressed="false"><i></i>Filosofía <em>3</em></button><button class="chip c-mat" type="button" data-f="mat" data-n="Matemáticas" aria-pressed="false"><i></i>Matemáticas <em>3</em></button><button class="chip c-mis" type="button" data-f="mis" data-n="Misticismo" aria-pressed="false"><i></i>Misticismo <em>3</em></button></div>
+  <div class="filtros subs" data-de="eco" role="group" aria-label="Subcategorías de Economía" hidden><button class="chip sub c-eco" type="button" data-s="Desigualdad" data-de="eco" aria-pressed="false">Desigualdad <em>1</em></button><button class="chip sub c-eco" type="button" data-s="Economía política" data-de="eco" aria-pressed="false">Economía política <em>1</em></button></div>
+  <div class="filtros subs" data-de="sci" role="group" aria-label="Subcategorías de Ciencia" hidden><button class="chip sub c-sci" type="button" data-s="Astros" data-de="sci" aria-pressed="false">Astros <em>2</em></button><button class="chip sub c-sci" type="button" data-s="Química" data-de="sci" aria-pressed="false">Química <em>1</em></button><button class="chip sub c-sci" type="button" data-s="Historia de la ciencia" data-de="sci" aria-pressed="false">Historia de la ciencia <em>1</em></button><button class="chip sub c-sci" type="button" data-s="Mundo animal" data-de="sci" aria-pressed="false">Mundo animal <em>2</em></button></div>
+  <div class="filtros subs" data-de="fil" role="group" aria-label="Subcategorías de Filosofía" hidden><button class="chip sub c-fil" type="button" data-s="Existencialismo" data-de="fil" aria-pressed="false">Existencialismo <em>2</em></button><button class="chip sub c-fil" type="button" data-s="Espiritualidad" data-de="fil" aria-pressed="false">Espiritualidad <em>1</em></button></div>
   <div class="filtros subs" data-de="mat" role="group" aria-label="Subcategorías de Matemáticas" hidden><button class="chip sub c-mat" type="button" data-s="Geometría" data-de="mat" aria-pressed="false">Geometría <em>1</em></button><button class="chip sub c-mat" type="button" data-s="Números" data-de="mat" aria-pressed="false">Números <em>1</em></button><button class="chip sub c-mat" type="button" data-s="Juegos" data-de="mat" aria-pressed="false">Juegos <em>1</em></button></div>
   <div class="filtros subs" data-de="mis" role="group" aria-label="Subcategorías de Misticismo" hidden><button class="chip sub c-mis" type="button" data-s="Nagualismo" data-de="mis" aria-pressed="false">Nagualismo <em>1</em></button><button class="chip sub c-mis" type="button" data-s="Sonido" data-de="mis" aria-pressed="false">Sonido <em>1</em></button><button class="chip sub c-mis" type="button" data-s="Astrología" data-de="mis" aria-pressed="false">Astrología <em>1</em></button></div>
   <p class="cuenta" id="cuenta" role="status" data-orden="De la más reciente a la más antigua"></p>
   <ul class="apps">
+    <li class="c-sci" data-cat="sci" data-sub="Astros"><a class="app" href="../rosas-planetarias/">
+      <img class="mini" src="../miniaturas/rosas-planetarias.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-sci"><i></i><b>Ciencia</b>· Astros</span><span class="fecha">Diciembre 2026</span></span>
+      <span class="texto"><span class="ti">¿El universo hace geometría o la hacemos nosotros?</span><span class="sub">La rosa de Venus, el sesgo de selección y el hambre de forma</span><span class="resumen">Si unes a Venus y a la Tierra con una línea cada dos días, en ocho años aparece una flor de cinco pétalos. Es la rosa que mejor cierra del Sistema Solar, pero no es excepcional: un sistema de planetas al azar produce una igual de buena seis u ocho veces de cada diez. Y es bella justo porque no es áurea. Kant, Wittgenstein, los mayas y Camus, frente a 28 pares de planetas.</span><span class="cifras"><span><b>2,800</b> palabras</span><span><b>~14 min</b> de lectura</span><span><b>4</b> figuras</span></span></span>
+      <span class="leer"><span>Leer</span><span>&rarr;</span></span>
+    </a></li>
+    <li class="c-sci" data-cat="sci" data-sub="Química"><a class="app" href="../tabla-periodica/">
+      <img class="mini" src="../miniaturas/tabla-periodica.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-sci"><i></i><b>Ciencia</b>· Química</span><span class="fecha">Diciembre 2026</span></span>
+      <span class="texto"><span class="ti">¿Hay otra tabla periódica?</span><span class="sub">Lo que dicen 20 propiedades de 96 elementos cuando se les deja hablar solas</span><span class="resumen">Si nadie nos hubiera enseñado la tabla periódica, ¿los datos la redescubrirían? Con 20 propiedades medidas de 96 elementos, y sin decirle al análisis dónde va cada uno, aparece sola la periodicidad, pero no la cuadrícula: el magnesio se parece más al zinc que al calcio, y una simple línea ordena casi tan bien como la tabla. Con un mapa interactivo para ver a los parientes de cada elemento.</span><span class="cifras"><span><b>13,000</b> palabras</span><span><b>~1 h 5 min</b> de lectura</span><span><b>13</b> figuras</span><span><b>7</b> tablas</span></span></span>
+      <span class="leer"><span>Leer</span><span>&rarr;</span></span>
+    </a></li>
     <li class="c-mis" data-cat="mis" data-sub="Nagualismo"><a class="app" href="../carlos-castaneda/">
       <img class="mini" src="../miniaturas/carlos-castaneda.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
       <span class="cab"><span class="cat c-mis"><i></i><b>Misticismo</b>· Nagualismo</span><span class="fecha">Noviembre 2026</span></span>
-      <span class="texto"><span class="ti">El conocimiento de don Juan</span><span class="sub">Los doce libros de Carlos Castaneda, por temas</span><span class="resumen">Una guía para estudiar a Castaneda por lo que enseña y no por el orden en que se publicó: el punto de encaje, el camino del guerrero, el acecho, el ensueño, el intento y la recapitulación. Con un mapa de 101 conceptos medidos sobre los doce libros, ejercicios tomados de ellos y un plan de ocho semanas. Y la pregunta incómoda: ¿qué cambia si don Juan nunca existió?</span></span>
+      <span class="texto"><span class="ti">El conocimiento de don Juan</span><span class="sub">Los doce libros de Carlos Castaneda, por temas</span><span class="resumen">Una guía para estudiar a Castaneda por lo que enseña y no por el orden en que se publicó: el punto de encaje, el camino del guerrero, el acecho, el ensueño, el intento y la recapitulación. Con un mapa de 101 conceptos medidos sobre los doce libros, ejercicios tomados de ellos y un plan de ocho semanas. Y la pregunta incómoda: ¿qué cambia si don Juan nunca existió?</span><span class="cifras"><span><b>12</b> libros</span><span><b>101</b> conceptos</span><span><b>29</b> ejercicios</span></span></span>
       <span class="leer"><span>Abrir</span><span>&rarr;</span></span>
     </a></li>
     <li class="c-sci" data-cat="sci" data-sub="Historia de la ciencia"><a class="app" href="../mentes-brillantes/">
       <img class="mini" src="../miniaturas/mentes-brillantes.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
       <span class="cab"><span class="cat c-sci"><i></i><b>Ciencia</b>· Historia de la ciencia</span><span class="fecha">Noviembre 2026</span></span>
-      <span class="texto"><span class="ti">Mentes que cambiaron el mundo</span><span class="sub">Inteligencia, descubrimiento y el precio de tener razón antes de tiempo</span><span class="resumen">Diecinueve personas que descubrieron o inventaron algo para la humanidad, de Arquímedes a Katalin Karikó: lo que dieron, la época que les tocó, su vida íntima y cómo las juzgó su tiempo. Con una línea de tiempo, un podio de las tres mentes más brillantes y un criterio honesto: aquí no se inventa ningún CI.</span></span>
+      <span class="texto"><span class="ti">Mentes que cambiaron el mundo</span><span class="sub">Inteligencia, descubrimiento y el precio de tener razón antes de tiempo</span><span class="resumen">Diecinueve personas que descubrieron o inventaron algo para la humanidad, de Arquímedes a Katalin Karikó: lo que dieron, la época que les tocó, su vida íntima y cómo las juzgó su tiempo. Con una línea de tiempo, un podio de las tres mentes más brillantes y un criterio honesto: aquí no se inventa ningún CI.</span><span class="cifras"><span><b>19</b> mentes</span><span><b>2,300</b> años de historia</span><span><b>3</b> en el podio</span></span></span>
       <span class="leer"><span>Abrir</span><span>&rarr;</span></span>
     </a></li>
     <li class="c-mat" data-cat="mat" data-sub="Geometría"><a class="app" href="../fractales/">
       <img class="mini" src="../miniaturas/fractales.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
       <span class="cab"><span class="cat c-mat"><i></i><b>Matemáticas</b>· Geometría</span><span class="fecha">Noviembre 2026</span></span>
-      <span class="texto"><span class="ti">El infinito que cabe en una regla</span><span class="sub">Un recorrido por los fractales</span><span class="resumen">Puntos lanzados al azar que dibujan un triángulo perfecto, una costa que no termina de medirse, un viaje de un billón de aumentos por el conjunto de Mandelbrot, helechos hechos con cuatro reglas, el caos de Lorenz y la forma quebrada del Dow Jones. Cada sección es visual primero; las fórmulas están a un botón. Al final, un laboratorio con doce fractales.</span></span>
+      <span class="texto"><span class="ti">El infinito que cabe en una regla</span><span class="sub">Un recorrido por los fractales</span><span class="resumen">Puntos lanzados al azar que dibujan un triángulo perfecto, una costa que no termina de medirse, un viaje de un billón de aumentos por el conjunto de Mandelbrot, helechos hechos con cuatro reglas, el caos de Lorenz y la forma quebrada del Dow Jones. Cada sección es visual primero; las fórmulas están a un botón. Al final, un laboratorio con doce fractales.</span><span class="cifras"><span><b>7</b> secciones</span><span><b>11</b> visualizaciones</span><span><b>12</b> fractales en el laboratorio</span></span></span>
       <span class="leer"><span>Abrir</span><span>&rarr;</span></span>
     </a></li>
     <li class="c-mat" data-cat="mat" data-sub="Números"><a class="app" href="../el-numero-mas-irracional/">
       <img class="mini" src="../miniaturas/el-numero-mas-irracional.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
       <span class="cab"><span class="cat c-mat"><i></i><b>Matemáticas</b>· Números</span><span class="fecha">Octubre 2026</span></span>
-      <span class="texto"><span class="ti">El número más irracional</span><span class="sub">Fibonacci y la proporción áurea, sin mitos</span><span class="resumen">Un recorrido visual por la sucesión de Fibonacci y φ: de dónde sale, la espiral, el girasol, los mitos que no resisten una regla y los retrocesos que usan los traders, con un tramo real del Dow Jones. Cada sección es visual primero; la demostración está a un botón.</span></span>
+      <span class="texto"><span class="ti">El número más irracional</span><span class="sub">Fibonacci y la proporción áurea, sin mitos</span><span class="resumen">Un recorrido visual por la sucesión de Fibonacci y φ: de dónde sale, la espiral, el girasol, los mitos que no resisten una regla y los retrocesos que usan los traders, con un tramo real del Dow Jones. Cada sección es visual primero; la demostración está a un botón.</span><span class="cifras"><span><b>9</b> secciones</span><span><b>18</b> gráficas interactivas</span><span><b>9</b> calculadoras</span></span></span>
       <span class="leer"><span>Abrir</span><span>&rarr;</span></span>
+    </a></li>
+    <li class="c-fil" data-cat="fil" data-sub="Existencialismo"><a class="app" href="../banquete-del-absurdo/">
+      <img class="mini" src="../miniaturas/banquete-del-absurdo.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-fil"><i></i><b>Filosofía</b>· Existencialismo</span><span class="fecha">Octubre 2026</span></span>
+      <span class="texto"><span class="ti">El Banquete del Absurdo</span><span class="sub">Simposio sobre por qué hay algo y no más bien nada</span><span class="resumen">Doce filósofos, una cena y una pregunta: ¿por qué hay algo y no más bien nada? Cada uno discute con su contrario, se burla, se confiesa y dice qué hace con la angustia. Un libreto en tres actos, con una silla vacía que es la tuya.</span><span class="cifras"><span><b>18,500</b> palabras</span><span><b>~1 h 35 min</b> de lectura</span></span></span>
+      <span class="leer"><span>Leer</span><span>&rarr;</span></span>
+    </a></li>
+    <li class="c-sci" data-cat="sci" data-sub="Mundo animal"><a class="app" href="../longevidad-gestacion/">
+      <img class="mini" src="../miniaturas/longevidad-gestacion.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-sci"><i></i><b>Ciencia</b>· Mundo animal</span><span class="fecha">Octubre 2026</span></span>
+      <span class="texto"><span class="ti">¿Vive más quien tarda más en nacer?</span><span class="sub">Gestación y longevidad en 877 mamíferos: un análisis estadístico</span><span class="resumen">Los mamíferos que gestan más tiempo viven más, y la relación es fuerte. Pero al tomar en cuenta el tamaño, cuántas crías tiene y el parentesco entre especies, el peso de la gestación se reduce a una fracción. No es que gestar más alargue la vida: las dos cosas van despacio por la misma razón.</span><span class="cifras"><span><b>8,100</b> palabras</span><span><b>~40 min</b> de lectura</span><span><b>7</b> figuras</span><span><b>10</b> tablas</span></span></span>
+      <span class="leer"><span>Leer</span><span>&rarr;</span></span>
     </a></li>
     <li class="c-sci" data-cat="sci" data-sub="Astros"><a class="app" href="../la-inmensidad/">
       <img class="mini" src="../miniaturas/la-inmensidad.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
       <span class="cab"><span class="cat c-sci"><i></i><b>Ciencia</b>· Astros</span><span class="fecha">Octubre 2026</span></span>
-      <span class="texto"><span class="ti">La Inmensidad del Universo</span><span class="sub">Un atlas del vértigo cósmico</span><span class="resumen">Compara el tamaño de los astros, de una estrella de neutrones al universo observable, o viaja de la Tierra al borde de lo visible, incluso a la velocidad de la luz en tiempo real. Con fotografías reales de NASA, ESA y ESO; lo que nadie ha fotografiado está reconstruido y marcado.</span></span>
-      <span class="leer"><span>Abrir</span><span>&rarr;</span></span>
-    </a></li>
-    <li class="c-mis" data-cat="mis" data-sub="Sonido"><a class="app" href="../frecuencias-binaurales/">
-      <img class="mini" src="../miniaturas/frecuencias-binaurales.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
-      <span class="cab"><span class="cat c-mis"><i></i><b>Misticismo</b>· Sonido</span><span class="fecha">Octubre 2026</span></span>
-      <span class="texto"><span class="ti">Frecuencias binaurales</span><span class="sub">Dos tonos, uno por oído, y el pulso que el cerebro pone entre ambos</span><span class="resumen">Genera en tu navegador tonos binaurales para dormir, meditar, calmarte o enfocarte, con temporizador, respiración guiada y sonido ambiente. Necesita audífonos. Es bienestar sonoro, no tratamiento.</span></span>
+      <span class="texto"><span class="ti">La Inmensidad del Universo</span><span class="sub">Un atlas del vértigo cósmico</span><span class="resumen">Compara el tamaño de los astros, de una estrella de neutrones al universo observable, o viaja de la Tierra al borde de lo visible, incluso a la velocidad de la luz en tiempo real. Con fotografías reales de NASA, ESA y ESO; lo que nadie ha fotografiado está reconstruido y marcado.</span><span class="cifras"><span><b>~0 min</b> de lectura</span></span></span>
       <span class="leer"><span>Abrir</span><span>&rarr;</span></span>
     </a></li>
     <li class="c-mat" data-cat="mat" data-sub="Juegos"><a class="app" href="../sudoku-maestro/">
       <img class="mini" src="../miniaturas/sudoku-maestro.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
       <span class="cab"><span class="cat c-mat"><i></i><b>Matemáticas</b>· Juegos</span><span class="fecha">Octubre 2026</span></span>
-      <span class="texto"><span class="ti">Sudoku Maestro</span><span class="sub">Sudokus sin fin, cada uno con una sola solución</span><span class="resumen">Inventa un tablero nuevo cada vez y comprueba que tenga una sola solución, como debe ser. Tres niveles, notas, puntaje y una cita sobre los números en cada partida.</span></span>
+      <span class="texto"><span class="ti">Sudoku Maestro</span><span class="sub">Sudokus sin fin, cada uno con una sola solución</span><span class="resumen">Inventa un tablero nuevo cada vez y comprueba que tenga una sola solución, como debe ser. Tres niveles, notas, puntaje y una cita sobre los números en cada partida.</span><span class="cifras"><span><b>~0 min</b> de lectura</span></span></span>
       <span class="leer"><span>Abrir</span><span>&rarr;</span></span>
+    </a></li>
+    <li class="c-mis" data-cat="mis" data-sub="Sonido"><a class="app" href="../frecuencias-binaurales/">
+      <img class="mini" src="../miniaturas/frecuencias-binaurales.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-mis"><i></i><b>Misticismo</b>· Sonido</span><span class="fecha">Octubre 2026</span></span>
+      <span class="texto"><span class="ti">Frecuencias binaurales</span><span class="sub">Dos tonos, uno por oído, y el pulso que el cerebro pone entre ambos</span><span class="resumen">Genera en tu navegador tonos binaurales para dormir, meditar, calmarte o enfocarte, con temporizador, respiración guiada y sonido ambiente. Necesita audífonos. Es bienestar sonoro, no tratamiento.</span><span class="cifras"><span><b>~0 min</b> de lectura</span></span></span>
+      <span class="leer"><span>Abrir</span><span>&rarr;</span></span>
+    </a></li>
+    <li class="c-sci" data-cat="sci" data-sub="Mundo animal"><a class="app" href="../inteligencia-animal/">
+      <img class="mini" src="../miniaturas/inteligencia-animal.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-sci"><i></i><b>Ciencia</b>· Mundo animal</span><span class="fecha">Agosto 2026</span></span>
+      <span class="texto"><span class="ti">La inteligencia animal: la escalera era una coartada</span><span class="sub">Con un parásito de villano y una abeja de testigo</span><span class="resumen">Solemos ordenar a los animales en una escalera, con nosotros hasta arriba. Esa escalera no se sostiene: hay cuervos más listos que chimpancés y mohos que resuelven laberintos sin una sola neurona. Y una pista incómoda: le negamos inteligencia a un animal justo antes de comérnoslo.</span><span class="cifras"><span><b>6,100</b> palabras</span><span><b>~30 min</b> de lectura</span><span><b>4</b> tablas</span></span></span>
+      <span class="leer"><span>Leer</span><span>&rarr;</span></span>
+    </a></li>
+    <li class="c-fil" data-cat="fil" data-sub="Espiritualidad"><a class="app" href="../incomodidad-despertar/">
+      <img class="mini" src="../miniaturas/incomodidad-despertar.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-fil"><i></i><b>Filosofía</b>· Espiritualidad</span><span class="fecha">Agosto 2026</span></span>
+      <span class="texto"><span class="ti">La incomodidad, ¿precio del despertar?</span><span class="sub">Una noche en Wirikuta, el Buda y el sinsentido que no se mueve</span><span class="resumen">Tras una noche de frío y lluvia en una ceremonia en el desierto, una pregunta sencilla: ¿hace falta pasarla mal para despertar? La respuesta separa el sufrimiento inútil del esfuerzo que sí transforma, con ayuda del budismo.</span><span class="cifras"><span><b>3,200</b> palabras</span><span><b>~16 min</b> de lectura</span><span><b>2</b> figuras</span></span></span>
+      <span class="leer"><span>Leer</span><span>&rarr;</span></span>
     </a></li>
     <li class="c-mis" data-cat="mis" data-sub="Astrología"><a class="app" href="../carta-natal/">
       <img class="mini" src="../miniaturas/carta-natal.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
       <span class="cab"><span class="cat c-mis"><i></i><b>Misticismo</b>· Astrología</span><span class="fecha">Agosto 2026</span></span>
-      <span class="texto"><span class="ti">La energía del Universo — Carta Natal</span><span class="sub">Tu carta natal, calculada en tu propio navegador</span><span class="resumen">Calcula tu carta natal con datos astronómicos precisos y la dibuja: planetas, casas y aspectos. No te dice qué significa; eso queda de tu lado. Tus datos no salen de tu dispositivo.</span></span>
+      <span class="texto"><span class="ti">La energía del Universo — Carta Natal</span><span class="sub">Tu carta natal, calculada en tu propio navegador</span><span class="resumen">Calcula tu carta natal con datos astronómicos precisos y la dibuja: planetas, casas y aspectos. No te dice qué significa; eso queda de tu lado. Tus datos no salen de tu dispositivo.</span><span class="cifras"><span><b>~0 min</b> de lectura</span></span></span>
       <span class="leer"><span>Abrir</span><span>&rarr;</span></span>
+    </a></li>
+    <li class="c-fil" data-cat="fil" data-sub="Existencialismo"><a class="app" href="../sisifo-despierto/">
+      <img class="mini" src="../miniaturas/sisifo-despierto.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-fil"><i></i><b>Filosofía</b>· Existencialismo</span><span class="fecha">Agosto 2026</span></span>
+      <span class="texto"><span class="ti">Imaginar a Sísifo despierto</span><span class="sub">El sinsentido, el absurdo y la angustia</span><span class="resumen">Angustia, sinsentido y absurdo parecen lo mismo, pero no lo son: una es lo que sientes, otro lo que ves y el último lo que haces con eso. De Kierkegaard a Camus, y por qué hoy estas preguntas ya no duelen aunque sigan sin respuesta.</span><span class="cifras"><span><b>15,326</b> palabras</span><span><b>~1 h 17 min</b> de lectura</span></span></span>
+      <span class="leer"><span>Leer</span><span>&rarr;</span></span>
+    </a></li>
+    <li class="c-eco" data-cat="eco" data-sub="Desigualdad"><a class="app" href="../el-capitalismo/">
+      <img class="mini" src="../miniaturas/el-capitalismo.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-eco"><i></i><b>Economía</b>· Desigualdad</span><span class="fecha">Agosto 2026</span></span>
+      <span class="texto"><span class="ti">El capitalismo a juicio</span><span class="sub">Prosperidad, desigualdad y los límites de la acumulación</span><span class="resumen">¿El capitalismo nos hizo más ricos o más desiguales? Un juicio con defensa y acusación, datos de fuentes originales y México de 1982 a 2025 como caso principal. Empecé con una opinión y los datos me la cambiaron.</span><span class="cifras"><span><b>25,800</b> palabras</span><span><b>~2 h 10 min</b> de lectura</span><span><b>11</b> figuras</span><span><b>17</b> tablas</span></span></span>
+      <span class="leer"><span>Leer</span><span>&rarr;</span></span>
+    </a></li>
+    <li class="c-eco" data-cat="eco" data-sub="Economía política"><a class="app" href="../karl-marx/">
+      <img class="mini" src="../miniaturas/karl-marx.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+      <span class="cab"><span class="cat c-eco"><i></i><b>Economía</b>· Economía política</span><span class="fecha">Junio 2026</span></span>
+      <span class="texto"><span class="ti">Lo que se esconde detrás de la ganancia</span><span class="sub">Una lectura de El Capital de Marx, de la fábrica a la superficie</span><span class="resumen">Una guía para leer El Capital de principio a fin, sin ser experto: de dónde sale la ganancia, por qué el sistema tiene crisis y qué ideas de Marx siguen vigentes. También, las críticas que sí le aciertan.</span><span class="cifras"><span><b>14,100</b> palabras</span><span><b>~1 h 10 min</b> de lectura</span><span><b>8</b> figuras</span><span><b>6</b> tablas</span></span></span>
+      <span class="leer"><span>Leer</span><span>&rarr;</span></span>
     </a></li>
   </ul>
 
