@@ -1,0 +1,159 @@
+{
+ "generado": "2026-12-05",
+ "sitio": "https://alex-vazquez73.github.io/",
+ "piezas": [
+  {
+   "pieza": "rosas-planetarias",
+   "titulo": "¿El universo hace geometría o la hacemos nosotros?",
+   "sub": "La rosa de Venus, el sesgo de selección y el hambre de forma",
+   "resumen": "Si unes a Venus y a la Tierra con una línea cada dos días, en ocho años aparece una flor de cinco pétalos. Es la rosa que mejor cierra del Sistema Solar, pero no es excepcional: un sistema de planetas al azar produce una igual de buena seis u ocho veces de cada diez. Y es bella justo porque no es áurea. Kant, Wittgenstein, los mayas y Camus, frente a 28 pares de planetas.",
+   "categoria": "Ciencia · Astros",
+   "publicado": "2026-12-05",
+   "url": "https://alex-vazquez73.github.io/rosas-planetarias/"
+  },
+  {
+   "pieza": "tabla-periodica",
+   "titulo": "¿Hay otra tabla periódica?",
+   "sub": "Lo que dicen 20 propiedades de 96 elementos cuando se les deja hablar solas",
+   "resumen": "Si nadie nos hubiera enseñado la tabla periódica, ¿los datos la redescubrirían? Con 20 propiedades medidas de 96 elementos, y sin decirle al análisis dónde va cada uno, aparece sola la periodicidad, pero no la cuadrícula: el magnesio se parece más al zinc que al calcio, y una simple línea ordena casi tan bien como la tabla. Con un mapa interactivo para ver a los parientes de cada elemento.",
+   "categoria": "Ciencia · Química",
+   "publicado": "2026-12-05",
+   "url": "https://alex-vazquez73.github.io/tabla-periodica/"
+  },
+  {
+   "pieza": "carlos-castaneda",
+   "titulo": "El conocimiento de don Juan",
+   "sub": "Los doce libros de Carlos Castaneda, por temas",
+   "resumen": "Una guía para estudiar a Castaneda por lo que enseña y no por el orden en que se publicó: el punto de encaje, el camino del guerrero, el acecho, el ensueño, el intento y la recapitulación. Con un mapa de 101 conceptos medidos sobre los doce libros, ejercicios tomados de ellos y un plan de ocho semanas. Y la pregunta incómoda: ¿qué cambia si don Juan nunca existió?",
+   "categoria": "Misticismo · Nagualismo",
+   "publicado": "2026-11-19",
+   "url": "https://alex-vazquez73.github.io/carlos-castaneda/"
+  },
+  {
+   "pieza": "mentes-brillantes",
+   "titulo": "Mentes que cambiaron el mundo",
+   "sub": "Inteligencia, descubrimiento y el precio de tener razón antes de tiempo",
+   "resumen": "Diecinueve personas que descubrieron o inventaron algo para la humanidad, de Arquímedes a Katalin Karikó: lo que dieron, la época que les tocó, su vida íntima y cómo las juzgó su tiempo. Con una línea de tiempo, un podio de las tres mentes más brillantes y un criterio honesto: aquí no se inventa ningún CI.",
+   "categoria": "Ciencia · Historia de la ciencia",
+   "publicado": "2026-11-12",
+   "url": "https://alex-vazquez73.github.io/mentes-brillantes/"
+  },
+  {
+   "pieza": "fractales",
+   "titulo": "El infinito que cabe en una regla",
+   "sub": "Un recorrido por los fractales",
+   "resumen": "Puntos lanzados al azar que dibujan un triángulo perfecto, una costa que no termina de medirse, un viaje de un billón de aumentos por el conjunto de Mandelbrot, helechos hechos con cuatro reglas, el caos de Lorenz y la forma quebrada del Dow Jones. Cada sección es visual primero; las fórmulas están a un botón. Al final, un laboratorio con doce fractales.",
+   "categoria": "Matemáticas · Geometría",
+   "publicado": "2026-11-02",
+   "url": "https://alex-vazquez73.github.io/fractales/"
+  },
+  {
+   "pieza": "el-numero-mas-irracional",
+   "titulo": "El número más irracional",
+   "sub": "Fibonacci y la proporción áurea, sin mitos",
+   "resumen": "Un recorrido visual por la sucesión de Fibonacci y φ: de dónde sale, la espiral, el girasol, los mitos que no resisten una regla y los retrocesos que usan los traders, con un tramo real del Dow Jones. Cada sección es visual primero; la demostración está a un botón.",
+   "categoria": "Matemáticas · Números",
+   "publicado": "2026-10-26",
+   "url": "https://alex-vazquez73.github.io/el-numero-mas-irracional/"
+  },
+  {
+   "pieza": "banquete-del-absurdo",
+   "titulo": "El Banquete del Absurdo",
+   "sub": "Simposio sobre por qué hay algo y no más bien nada",
+   "resumen": "Doce filósofos, una cena y una pregunta: ¿por qué hay algo y no más bien nada? Cada uno discute con su contrario, se burla, se confiesa y dice qué hace con la angustia. Un libreto en tres actos, con una silla vacía que es la tuya.",
+   "categoria": "Filosofía · Existencialismo",
+   "publicado": "2026-10-14",
+   "url": "https://alex-vazquez73.github.io/banquete-del-absurdo/"
+  },
+  {
+   "pieza": "longevidad-gestacion",
+   "titulo": "¿Vive más quien tarda más en nacer?",
+   "sub": "Gestación y longevidad en 877 mamíferos: un análisis estadístico",
+   "resumen": "Los mamíferos que gestan más tiempo viven más, y la relación es fuerte. Pero al tomar en cuenta el tamaño, cuántas crías tiene y el parentesco entre especies, el peso de la gestación se reduce a una fracción. No es que gestar más alargue la vida: las dos cosas van despacio por la misma razón.",
+   "categoria": "Ciencia · Mundo animal",
+   "publicado": "2026-10-09",
+   "url": "https://alex-vazquez73.github.io/longevidad-gestacion/"
+  },
+  {
+   "pieza": "la-inmensidad",
+   "titulo": "La Inmensidad del Universo",
+   "sub": "Un atlas del vértigo cósmico",
+   "resumen": "Compara el tamaño de los astros, de una estrella de neutrones al universo observable, o viaja de la Tierra al borde de lo visible, incluso a la velocidad de la luz en tiempo real. Con fotografías reales de NASA, ESA y ESO; lo que nadie ha fotografiado está reconstruido y marcado.",
+   "categoria": "Ciencia · Astros",
+   "publicado": "2026-10-09",
+   "url": "https://alex-vazquez73.github.io/la-inmensidad/"
+  },
+  {
+   "pieza": "sudoku-maestro",
+   "titulo": "Sudoku Maestro",
+   "sub": "Sudokus sin fin, cada uno con una sola solución",
+   "resumen": "Inventa un tablero nuevo cada vez y comprueba que tenga una sola solución, como debe ser. Tres niveles, notas, puntaje y una cita sobre los números en cada partida.",
+   "categoria": "Matemáticas · Juegos",
+   "publicado": "2026-10-08",
+   "url": "https://alex-vazquez73.github.io/sudoku-maestro/"
+  },
+  {
+   "pieza": "frecuencias-binaurales",
+   "titulo": "Frecuencias binaurales",
+   "sub": "Dos tonos, uno por oído, y el pulso que el cerebro pone entre ambos",
+   "resumen": "Genera en tu navegador tonos binaurales para dormir, meditar, calmarte o enfocarte, con temporizador, respiración guiada y sonido ambiente. Necesita audífonos. Es bienestar sonoro, no tratamiento.",
+   "categoria": "Misticismo · Sonido",
+   "publicado": "2026-10-08",
+   "url": "https://alex-vazquez73.github.io/frecuencias-binaurales/"
+  },
+  {
+   "pieza": "karl-marx",
+   "titulo": "Lo que se esconde detrás de la ganancia",
+   "sub": "Una lectura de El Capital de Marx, de la fábrica a la superficie",
+   "resumen": "Una guía para leer El Capital de principio a fin, sin ser experto: de dónde sale la ganancia, por qué el sistema tiene crisis y qué ideas de Marx siguen vigentes. También, las críticas que sí le aciertan.",
+   "categoria": "Economía · Economía política",
+   "publicado": "2026-09-29",
+   "url": "https://alex-vazquez73.github.io/karl-marx/"
+  },
+  {
+   "pieza": "inteligencia-animal",
+   "titulo": "La inteligencia animal: la escalera era una coartada",
+   "sub": "Con un parásito de villano y una abeja de testigo",
+   "resumen": "Solemos ordenar a los animales en una escalera, con nosotros hasta arriba. Esa escalera no se sostiene: hay cuervos más listos que chimpancés y mohos que resuelven laberintos sin una sola neurona. Y una pista incómoda: le negamos inteligencia a un animal justo antes de comérnoslo.",
+   "categoria": "Ciencia · Mundo animal",
+   "publicado": "2026-08-31",
+   "url": "https://alex-vazquez73.github.io/inteligencia-animal/"
+  },
+  {
+   "pieza": "incomodidad-despertar",
+   "titulo": "La incomodidad, ¿precio del despertar?",
+   "sub": "Una noche en Wirikuta, el Buda y el sinsentido que no se mueve",
+   "resumen": "Tras una noche de frío y lluvia en una ceremonia en el desierto, una pregunta sencilla: ¿hace falta pasarla mal para despertar? La respuesta separa el sufrimiento inútil del esfuerzo que sí transforma, con ayuda del budismo.",
+   "categoria": "Filosofía · Espiritualidad",
+   "publicado": "2026-08-30",
+   "url": "https://alex-vazquez73.github.io/incomodidad-despertar/"
+  },
+  {
+   "pieza": "carta-natal",
+   "titulo": "La energía del Universo — Carta Natal",
+   "sub": "Tu carta natal, calculada en tu propio navegador",
+   "resumen": "Calcula tu carta natal con datos astronómicos precisos y la dibuja: planetas, casas y aspectos. No te dice qué significa; eso queda de tu lado. Tus datos no salen de tu dispositivo.",
+   "categoria": "Misticismo · Astrología",
+   "publicado": "2026-08-27",
+   "url": "https://alex-vazquez73.github.io/carta-natal/"
+  },
+  {
+   "pieza": "sisifo-despierto",
+   "titulo": "Imaginar a Sísifo despierto",
+   "sub": "El sinsentido, el absurdo y la angustia",
+   "resumen": "Angustia, sinsentido y absurdo parecen lo mismo, pero no lo son: una es lo que sientes, otro lo que ves y el último lo que haces con eso. De Kierkegaard a Camus, y por qué hoy estas preguntas ya no duelen aunque sigan sin respuesta.",
+   "categoria": "Filosofía · Existencialismo",
+   "publicado": "2026-08-22",
+   "url": "https://alex-vazquez73.github.io/sisifo-despierto/"
+  },
+  {
+   "pieza": "el-capitalismo",
+   "titulo": "El capitalismo a juicio",
+   "sub": "Prosperidad, desigualdad y los límites de la acumulación",
+   "resumen": "¿El capitalismo nos hizo más ricos o más desiguales? Un juicio con defensa y acusación, datos de fuentes originales y México de 1982 a 2025 como caso principal. Empecé con una opinión y los datos me la cambiaron.",
+   "categoria": "Economía · Desigualdad",
+   "publicado": "2026-08-22",
+   "url": "https://alex-vazquez73.github.io/el-capitalismo/"
+  }
+ ]
+}
