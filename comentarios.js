@@ -17,6 +17,21 @@
  *   Además hay un recuadro fijo al final, que no se va aunque cierres el
  *   flotante. Si cierras el flotante (×), no vuelve en 7 días en esa pieza.
  *
+ * DÓNDE APARECE (2026-12-06, Fase 3b):
+ *   lectura: la píldora abajo a la derecha (en celular, a todo lo ancho).
+ *   app:     una pestaña chica pegada al borde derecho, a media altura. Las
+ *            apps llenan la pantalla y abajo tienen sus controles (la regla de
+ *            La Inmensidad, los botones de Frecuencias): la píldora los tapaba.
+ *            La pestaña no tapa nada; al tocarla se abre la píldora ahí mismo,
+ *            y un clic fuera la vuelve a plegar.
+ *   La página puede ajustarlo con variables CSS sobre #av-buzon, con sus
+ *   propias media queries:
+ *     --buzon-capa  z-index en reposo (45 por defecto: debajo de los modales
+ *                   de las apps, que andan en 50–80). Con el panel abierto
+ *                   sube a 1000.
+ *     --buzon-alto  (app) altura de la pestaña; 50% por defecto.
+ *   Ej.: #av-buzon{--buzon-capa:8}  → queda bajo las fichas de La Inmensidad.
+ *
  * QUÉ MANDA: la pieza, el apartado que estabas leyendo, tu texto y, si quieres,
  * tu nombre y tu correo para avisos. Nada más: ni IP, ni navegador, ni cookies.
  * Solo Alex lo lee (pestaña Comentarios de su hoja); no se publica.
@@ -99,10 +114,25 @@
     '.oculto{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}',
 
     /* la píldora flotante */
-    '.flota{position:fixed;right:1.15rem;bottom:calc(1.15rem + env(safe-area-inset-bottom,0px));z-index:60;',
+    '.flota{position:fixed;right:1.15rem;bottom:calc(1.15rem + env(safe-area-inset-bottom,0px));z-index:var(--buzon-capa,45);',
     '  display:flex;flex-direction:column;align-items:flex-end;gap:.6rem;max-width:calc(100vw - 2.3rem);',
-    '  opacity:0;transform:translateY(.6rem);pointer-events:none;transition:opacity .35s ease,transform .35s ease;}',
-    '.flota.ve{opacity:1;transform:none;pointer-events:auto;}',
+    '  opacity:0;transform:translateY(.6rem);pointer-events:none;visibility:hidden;',
+    '  transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s;}',
+    '.flota.ve{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition-delay:0s;}',
+    '.flota.abierto{z-index:1000;}',
+    /* modo app: la píldora sale a media altura, junto a la pestaña */
+    '.flota.app{top:var(--buzon-alto,50%);bottom:auto;right:.75rem;transform:translate(.6rem,-50%);}',
+    '.flota.app.ve{transform:translate(0,-50%);}',
+    '.pestana{position:fixed;right:0;top:var(--buzon-alto,50%);z-index:var(--buzon-capa,45);',
+    '  display:flex;align-items:center;gap:.5rem;writing-mode:vertical-rl;',
+    '  background:var(--b-fondo);color:var(--b-tinta);border:1px solid var(--b-raya);border-right:0;',
+    '  border-radius:10px 0 0 10px;padding:.85rem .5rem;box-shadow:0 6px 24px rgba(0,0,0,.14);',
+    '  font-family:var(--b-mono);font-size:.64rem;letter-spacing:.12em;white-space:nowrap;',
+    '  opacity:0;transform:translate(100%,-50%);pointer-events:none;visibility:hidden;',
+    '  transition:opacity .35s ease,transform .35s ease,color .2s,visibility 0s linear .35s;}',
+    '.pestana.ve{opacity:1;transform:translate(0,-50%);pointer-events:auto;visibility:visible;transition-delay:0s;}',
+    '.pestana:hover{color:var(--b-lampara);}',
+    '.pestana .cor{font-size:.9rem;line-height:1;color:var(--b-lampara);}',
     '.pildora{display:flex;align-items:center;gap:.3rem;background:var(--b-fondo);color:var(--b-tinta);',
     '  border:1px solid var(--b-raya);border-radius:999px;padding:.3rem .35rem .3rem .95rem;',
     '  box-shadow:0 6px 24px rgba(0,0,0,.12);font-family:var(--b-mono);font-size:.7rem;letter-spacing:.06em;}',
@@ -153,9 +183,12 @@
     '  .flota{left:.75rem;right:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));max-width:none;align-items:stretch;}',
     '  .pildora{justify-content:space-between;padding-left:.8rem;}',
     '  .panel{width:auto;max-height:calc(100dvh - 6rem);}',
+    /* en celular la pestaña adelgaza: el texto de las apps llega a 1rem del borde */
+    '  .pestana{padding:.7rem .26rem;font-size:.56rem;gap:.35rem;letter-spacing:.1em;}',
+    '  .pestana .cor{font-size:.78rem;}',
     '}',
     '@media (max-width:360px){.pildora .pre{display:none;}}',
-    '@media (prefers-reduced-motion:reduce){.flota{transition:none;}}'
+    '@media (prefers-reduced-motion:reduce){.flota,.pestana{transition:none;}}'
   ].join('\n');
 
   function el(tag, attrs, hijos) {
@@ -173,8 +206,22 @@
   var host = el('div', { id: 'av-buzon' });
   var raiz = host.attachShadow({ mode: 'open' });
   raiz.appendChild(el('style', { text: CSS }));
-  var flota = el('div', { class: 'flota', role: 'region', 'aria-label': 'Comentarios y me gusta' });
+  var flota = el('div', { class: 'flota' + (modo === 'app' ? ' app' : ''), role: 'region',
+    'aria-label': 'Comentarios y me gusta' });
   raiz.appendChild(flota);
+
+  // modo app: la pestaña del borde es el reposo; la píldora, la pestaña abierta
+  var pestana = null, expandida = false;
+  if (modo === 'app') {
+    pestana = el('button', { type: 'button', class: 'pestana', 'aria-expanded': 'false',
+      'aria-label': '¿Te sirvió? Dale me gusta o escríbeme' });
+    raiz.appendChild(pestana);
+    pestana.addEventListener('click', function () {
+      expandida = true; revisa();
+      var b = pildora.querySelector('button'); if (b) b.focus();
+    });
+  }
+  function pliega() { if (!expandida || !panel.hidden) return; expandida = false; revisa(); }
 
   var botonesGusta = [];
   function botonGusta() {
@@ -195,6 +242,8 @@
       b.innerHTML = '<span class="cor" aria-hidden="true">' + (leGusto ? '♥' : '♡') + '</span>' +
         (leGusto ? (recien ? 'Gracias' : 'Te gustó') : 'Me gustó');
     });
+    if (pestana) pestana.innerHTML = '<span class="cor" aria-hidden="true">' + (leGusto ? '♥' : '♡') +
+      '</span><span aria-hidden="true">¿Te sirvió?</span>';
   }
 
   var pildora = el('div', { class: 'pildora' });
@@ -252,7 +301,9 @@
     tema = temaActual();
     sobre.textContent = tema ? 'Sobre: ' + tema : '';
     sobre.hidden = !tema;
+    if (pestana) { expandida = true; pintaPestana(false); }
     muestra(true);
+    flota.classList.add('abierto');
     panel.hidden = false;
     bEscribe.setAttribute('aria-expanded', 'true');
     pildora.hidden = true;
@@ -261,6 +312,7 @@
   }
   function cierraPanel() {
     panel.hidden = true;
+    flota.classList.remove('abierto');
     pildora.hidden = false;
     bEscribe.setAttribute('aria-expanded', 'false');
     if (!q('[data-listo]').hidden) {   // ya mandó uno: la próxima vez, en blanco
@@ -272,11 +324,16 @@
   }
   bEscribe.addEventListener('click', function () { abre(bEscribe); });
   q('[data-cierra]').addEventListener('click', cierraPanel);
-  raiz.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) cierraPanel(); });
+  raiz.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!panel.hidden) cierraPanel();
+    else if (expandida) { pliega(); if (pestana) pestana.focus(); }
+  });
   bCierra.addEventListener('click', function () {
     guarda(K_CIERRA, String(Date.now()));
     cerrado = true;
     muestra(false);
+    pintaPestana(false);
   });
 
   panel.addEventListener('submit', function (e) {
@@ -348,14 +405,25 @@
     return (p >= 0.35 && tiempo() >= 20e3) || p >= 0.9;
   }
   function muestra(si) { flota.classList.toggle('ve', !!si); }
+  function pintaPestana(si) {
+    if (!pestana) return;
+    pestana.classList.toggle('ve', !!si);
+    pestana.setAttribute('aria-expanded', expandida ? 'true' : 'false');
+  }
   function revisa() {
     if (!panel.hidden) return;
     if (!aparecio && toca()) aparecio = true;
-    muestra(aparecio && !cerrado && !fijoVisible);
+    var puede = aparecio && !cerrado && !fijoVisible;
+    if (pestana) { muestra(puede && expandida); pintaPestana(puede && !expandida); }
+    else muestra(puede);
   }
   addEventListener('scroll', revisa, { passive: true });
   if (modo === 'app') {
-    document.addEventListener('click', function (e) { if (!host.contains(e.target)) { clics++; revisa(); } }, true);
+    // los clics fuera del buzón cuentan para que aparezca, y pliegan la píldora
+    document.addEventListener('click', function (e) {
+      if (host.contains(e.target)) return;
+      clics++; pliega(); revisa();
+    }, true);
   }
   var reloj = setInterval(function () { revisa(); if (aparecio || cerrado) clearInterval(reloj); }, 2000);
 
@@ -364,5 +432,6 @@
 
   // para probar a mano desde la consola
   window.avBuzon = { abre: function () { abre(); }, muestra: function () { aparecio = true; cerrado = false; revisa(); },
+                     expande: function () { aparecio = true; cerrado = false; expandida = true; revisa(); },
                      prueba: prueba };
 })();
