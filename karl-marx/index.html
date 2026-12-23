@@ -31,12 +31,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,300;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,300;1,6..72,400&display=swap">
 <style>
 :root{
   --ground:#EBEDF1; --surface:#F5F6F8; --ink:#141A22; --ink-soft:#58616F;
   --rule:#D2D8E0; --lamp:#8A5E0F; --lamp-glow:rgba(216,162,74,.16); --shade:rgba(20,26,34,.06);
-  --measure:35rem;
+  --measure:35rem; --rotulo:.95rem; /* 2026-12-22: nada de lo que se lee baja de 15 px */
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -66,50 +66,48 @@ body{
 .lamp{position:absolute;top:-14rem;left:50%;transform:translateX(-50%);
   width:min(60rem,150vw);height:34rem;pointer-events:none;
   background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--lamp-glow),transparent 70%);}
-.eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.19em;
-  text-transform:uppercase;color:var(--ink-soft);margin:0 0 2.1rem;}
+.eyebrow{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 2.1rem;font-weight:400;}
 .cover h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
   font-size:clamp(2.6rem,8.5vw,4.1rem);line-height:1.03;letter-spacing:-.022em;
   margin:0 0 1.3rem;text-wrap:balance;}
 .subtitle{font-family:"Fraunces",Georgia,serif;font-weight:300;font-style:italic;
   font-size:clamp(1.15rem,3.4vw,1.42rem);line-height:1.4;color:var(--ink-soft);
   margin:0 0 2.6rem;text-wrap:balance;}
-.byline{font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.05em;
-  color:var(--ink-soft);margin:0;padding-top:1.5rem;border-top:1px solid var(--rule);}
-.stats{display:flex;gap:2.2rem;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;
-  font-size:.72rem;letter-spacing:.05em;color:var(--ink-soft);margin:.9rem 0 0;
-  font-variant-numeric:tabular-nums;}
+.byline{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
+  color:var(--ink-soft);margin:0;padding-top:1.5rem;border-top:1px solid var(--rule);font-weight:400;}
+.stats{display:flex;gap:2.2rem;flex-wrap:wrap;font-family:"Newsreader",Georgia,serif;
+  font-size:var(--rotulo);color:var(--ink-soft);margin:.9rem 0 0;
+  font-variant-numeric:tabular-nums;font-weight:400;}
 
 .cartucho{margin:3.5rem 0 1rem;padding:1.9rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
-.cartucho p.lead{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.17em;
-  text-transform:uppercase;color:var(--ink-soft);margin:0 0 1.5rem;}
+.cartucho p.lead{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 1.5rem;font-weight:400;}
 .st-grid{display:grid;gap:1.15rem;}
 .st{display:grid;grid-template-columns:2.6rem 1fr;gap:.9rem;align-items:baseline;
   text-decoration:none;color:inherit;padding:.45rem .55rem;margin:-.45rem -.55rem;border-radius:2px;}
 a.st:hover,a.st:focus-visible{background:var(--shade);outline:none;}
 a.st:focus-visible{box-shadow:0 0 0 2px var(--lamp);}
-.st .rn{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--lamp);letter-spacing:.08em;}
+.st .rn{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);font-weight:400;}
 .st .nm{font-family:"Fraunces",Georgia,serif;font-size:1.06rem;font-weight:400;}
-.st .ds{display:block;font-size:.92rem;color:var(--ink-soft);font-style:italic;margin-top:.12rem;}
+.st .ds{display:block;font-size:var(--rotulo);color:var(--ink-soft);font-style:italic;margin-top:.12rem;}
 
 /* el aviso del espejo: la pieza se mudó y esta copia lo dice arriba */
 .aviso{background:var(--surface);border:1px solid var(--rule);
   border-left:2px solid var(--lamp);border-radius:2px;
   padding:1.05rem 1.2rem;margin:4.5rem 0 0;
-  font-family:"IBM Plex Mono",monospace;font-size:.75rem;line-height:1.7;
-  color:var(--ink-soft);}
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);line-height:1.7;
+  color:var(--ink-soft);font-weight:400;}
 .aviso strong{color:var(--ink);font-weight:500;}
 .aviso a{color:var(--lamp);text-decoration:none;border-bottom:1px solid var(--lamp);
   word-break:break-word;}
 .aviso a:hover{color:var(--ink);border-color:var(--ink);}
 .con-aviso .cover{padding-top:3rem;}
-@media (max-width:640px){.aviso{margin-top:4rem;font-size:.72rem;padding:.95rem 1rem;}
+@media (max-width:640px){.aviso{margin-top:4rem;font-size:var(--rotulo);padding:.95rem 1rem;}
   .con-aviso .cover{padding-top:2.2rem;}}
 
 .abstract{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
   padding:1.9rem 1.8rem 1.2rem;margin:0 0 3.2rem;border-radius:2px;}
-.abstract h3{margin:0 0 1.2rem;font-family:"IBM Plex Mono",monospace;font-weight:500;
-  font-size:.72rem;letter-spacing:.17em;text-transform:uppercase;color:var(--lamp);}
+.abstract h3{margin:0 0 1.2rem;font-family:"Newsreader",Georgia,serif;font-weight:500;
+  font-size:var(--rotulo);color:var(--lamp);}
 .abstract p{font-size:.985rem;line-height:1.68;color:var(--ink-soft);margin:0 0 1.05rem;}
 .abstract p strong{color:var(--ink);font-weight:600;}
 
@@ -120,8 +118,7 @@ a.st:focus-visible{box-shadow:0 0 0 2px var(--lamp);}
 #introduccion .part-title{display:none;}
 h3{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:1.24rem;line-height:1.3;
   letter-spacing:-.005em;margin:3.2rem 0 1.1rem;text-wrap:balance;}
-h4{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.74rem;letter-spacing:.15em;
-  text-transform:uppercase;color:var(--ink-soft);margin:2.4rem 0 1rem;}
+h4{font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:var(--rotulo);color:var(--ink-soft);margin:2.4rem 0 1rem;}
 p{margin:0 0 1.35rem;}
 strong{font-weight:600;color:var(--ink);}
 em{font-style:italic;}
@@ -129,7 +126,7 @@ blockquote{margin:2.5rem 0;padding:0 0 0 1.6rem;border-left:2px solid var(--lamp
   font-family:"Fraunces",Georgia,serif;font-size:1.24rem;line-height:1.45;font-weight:300;
   color:var(--ink);text-wrap:pretty;}
 blockquote strong{font-weight:600;}
-.nota-final{color:var(--ink-soft);font-size:.86rem;line-height:1.62;}
+.nota-final{color:var(--ink-soft);font-size:var(--rotulo);line-height:1.62;}
 
 #rail{position:fixed;top:50%;transform:translateY(-50%);left:2.2rem;z-index:40;display:none;}
 #rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15rem;}
@@ -139,8 +136,8 @@ blockquote strong{font-weight:600;}
 #rail a:hover{color:var(--ink);}
 #rail a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
 #rail a.on{color:var(--ink);border-left-color:var(--lamp);}
-#rail .num{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-align:right;opacity:.8;}
-#rail .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.11em;text-transform:uppercase;}
+#rail .num{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);text-align:right;opacity:.8;font-weight:400;}
+#rail .lbl{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);font-weight:400;}
 @media (min-width:1180px){#rail{display:block;}}
 
 .topbar{position:fixed;top:1.15rem;right:1.15rem;z-index:50;display:flex;gap:.5rem;
@@ -149,10 +146,10 @@ blockquote strong{font-weight:600;}
    texto. Se esconde al bajar y vuelve en cuanto se hace el gesto de subir. */
 .topbar.oculta{transform:translateY(-160%);opacity:0;pointer-events:none;}
 .topbar a,.topbar button{background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule);
-  font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
   padding:.5rem .8rem;border-radius:2px;cursor:pointer;text-decoration:none;
   transition:color .2s,border-color .2s;display:inline-flex;align-items:center;
-  min-height:2.6rem;}
+  min-height:2.6rem;font-weight:400;}
 .topbar a:hover,.topbar button:hover{color:var(--ink);border-color:var(--ink-soft);}
 .topbar a:focus-visible,.topbar button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
 
@@ -166,8 +163,7 @@ blockquote strong{font-weight:600;}
 .colofon a:hover{border-color:var(--lamp);}
 
 .end{margin-top:5rem;padding-top:2.5rem;border-top:1px solid var(--rule);
-  font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.13em;
-  text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-weight:400;}
 .end a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--rule);}
 .end a:hover{color:var(--lamp);border-color:var(--lamp);}
 html{scroll-behavior:smooth;}
@@ -190,7 +186,7 @@ html{scroll-behavior:smooth;}
   .cover h1{font-size:clamp(2.3rem,9.5vw,3.1rem);letter-spacing:-.02em;}
   .subtitle{font-size:1.18rem;margin-bottom:2rem;}
   .eyebrow{margin-bottom:1.6rem;}
-  .stats{gap:.4rem 1.4rem;font-size:.7rem;}
+  .stats{gap:.4rem 1.4rem;font-size:var(--rotulo);}
   .cartucho{margin:2.6rem 0 .5rem;padding:1.5rem 0;}
   .st .nm{font-size:1.1rem;}
   .st .ds{font-size:.95rem;}
@@ -200,9 +196,9 @@ html{scroll-behavior:smooth;}
   h3{font-size:1.28rem;margin:2.7rem 0 .9rem;}
   blockquote{font-size:1.2rem;margin:2rem 0;padding-left:1.2rem;}
   figure.fig,.tabla{width:94vw;}
-  figcaption{font-size:.735rem;}
-  .tabla table{font-size:.8rem;}
-  .tabla th{font-size:.7rem;}
+  figcaption{font-size:var(--rotulo);}
+  .tabla table{font-size:var(--rotulo);}
+  .tabla th{font-size:var(--rotulo);}
   .tabla th,.tabla td{padding:.55rem .7rem;}
   aside.recuadro{padding:1.25rem 1.2rem .9rem;margin:2.2rem 0;}
   aside.recuadro p{font-size:1.04rem;}
@@ -214,19 +210,18 @@ html{scroll-behavior:smooth;}
    El pie se queda en tipografía mono, como el resto del aparato.        */
 figure.fig{margin:3.6rem 0;width:min(50rem,92vw);margin-left:50%;transform:translateX(-50%);}
 figure.fig img{width:100%;height:auto;display:block;border:1px solid var(--rule);border-radius:2px;}
-figcaption{font-family:"IBM Plex Mono",monospace;font-size:.715rem;line-height:1.6;
-  color:var(--ink-soft);margin:.95rem 0 0;padding-left:.1rem;}
-figcaption .n{color:var(--lamp);letter-spacing:.06em;}
+figcaption{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);line-height:1.6;
+  color:var(--ink-soft);margin:.95rem 0 0;padding-left:.1rem;font-weight:400;}
+figcaption .n{color:var(--lamp);}
 
 .tabla{margin:3.2rem 0;width:min(50rem,92vw);margin-left:50%;transform:translateX(-50%);}
 .tabla-scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:2px;
   -webkit-overflow-scrolling:touch;}
-.tabla table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;
-  font-size:.755rem;line-height:1.52;font-variant-numeric:tabular-nums;}
+.tabla table{border-collapse:collapse;width:100%;font-family:"Newsreader",Georgia,serif;
+  font-size:var(--rotulo);line-height:1.52;font-variant-numeric:tabular-nums;font-weight:400;}
 .tabla th,.tabla td{padding:.6rem .8rem;text-align:left;vertical-align:top;
   border-bottom:1px solid var(--rule);}
-.tabla th{color:var(--lamp);font-weight:500;font-size:.665rem;letter-spacing:.1em;
-  text-transform:uppercase;background:var(--surface);white-space:nowrap;}
+.tabla th{color:var(--lamp);font-weight:500;font-size:var(--rotulo);letter-spacing:.1em;background:var(--surface);white-space:nowrap;}
 .tabla tbody tr:last-child td{border-bottom:none;}
 .tabla td strong{color:var(--ink);}
 .tabla caption{caption-side:bottom;}
@@ -238,8 +233,7 @@ aside.recuadro{background:var(--surface);border:1px solid var(--rule);
 aside.recuadro p{font-size:.985rem;line-height:1.66;color:var(--ink-soft);margin:0 0 1rem;}
 aside.recuadro p:last-child{margin-bottom:0;}
 aside.recuadro p strong{color:var(--ink);}
-aside.recuadro .marca{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--lamp);display:block;margin:0 0 .9rem;}
+aside.recuadro .marca{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);display:block;margin:0 0 .9rem;font-weight:400;}
 
 ul{margin:0 0 1.5rem;padding-left:1.15rem;}
 li{margin:0 0 .62rem;padding-left:.2rem;}
@@ -255,7 +249,7 @@ li::marker{color:var(--lamp);}
    largo de línea (~62 caracteres, que es donde la lectura larga cansa
    menos), y el aire lateral y vertical se duplica.                     */
 @media (min-width:1024px){
-  :root{--measure:44rem;}
+  :root{--measure:44rem;--rotulo:1.06rem;}
   body{font-size:1.42rem;line-height:1.74;}
   .wrap{padding:0 3rem 11rem;}
   .cover{padding:9rem 0 5.5rem;}
@@ -266,9 +260,9 @@ li::marker{color:var(--lamp);}
   .part-title{margin:7rem 0 3.2rem;padding-top:3.6rem;}
   blockquote{font-size:1.44rem;margin:3rem 0;padding-left:2rem;}
   figure.fig,.tabla{width:min(60rem,90vw);}
-  figcaption{font-size:.8rem;}
-  .tabla table{font-size:.85rem;}
-  .tabla th{font-size:.72rem;}
+  figcaption{font-size:var(--rotulo);}
+  .tabla table{font-size:var(--rotulo);}
+  .tabla th{font-size:var(--rotulo);}
   .tabla th,.tabla td{padding:.72rem .95rem;}
   aside.recuadro{padding:2rem 2.1rem 1.5rem;margin:3.4rem 0;}
   aside.recuadro p{font-size:1.16rem;line-height:1.7;}
@@ -292,8 +286,7 @@ li::marker{color:var(--lamp);}
 .c-mat{--c:var(--lila);} .c-mis{--c:var(--magenta);}
 .catline{margin:1.2rem 0 0;}
 .cat{display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;
-  font-family:"IBM Plex Mono",monospace;font-size:.75rem;letter-spacing:.09em;
-  text-transform:uppercase;color:var(--ink-soft);min-height:2rem;}
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);min-height:2rem;font-weight:400;}
 .cat i{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;background:var(--c);flex:none;}
 .cat b{color:var(--ink);font-weight:500;}
 .cat:hover{color:var(--ink);}
@@ -301,18 +294,31 @@ li::marker{color:var(--lamp);}
 .wrap figure.fig{width:min(26rem,86vw);}
 
 /* ══ la app de ensayo (común a todo el archivo) ═════════════════════════ */
-.k{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.17em;
-  text-transform:uppercase;color:var(--ink-soft);margin:0 0 .95rem;display:flex;
+/* 2026-12-22 — la figura de la pieza (/figuras.js), la misma de la portada del
+   archivo: llega viajando desde allá donde el navegador sabe hacerlo. */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;}}
+canvas[data-figura]{display:block;color:var(--c);}
+.cover .figura{width:9.5rem;height:9.5rem;margin:0 0 1.6rem -.55rem;view-transition-name:figura;}
+/* «sigue con»: la siguiente pieza del hilo (HILOS, en construir_indice.py) */
+.sigue-con{display:grid;grid-template-columns:7rem 1fr;gap:.2rem 1.4rem;align-items:center;margin:3rem 0 0;padding:1.4rem 0;
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink);}
+.sigue-con canvas{width:7rem;height:7rem;}
+.sigue-con .s1{font-size:var(--rotulo);font-weight:400;color:var(--ink-soft);display:block;}
+.sigue-con b{display:block;font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.5rem;line-height:1.15;letter-spacing:-.012em;margin:.25rem 0 .4rem;text-wrap:balance;}
+.sigue-con .s2{display:block;line-height:1.45;text-wrap:pretty;}
+.sigue-con:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;}
+.sigue-con:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.k{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 .95rem;display:flex;
   align-items:center;gap:.55rem;flex-wrap:wrap;font-weight:400;}
 /* la marca «Borrador de Claude»: solo existe mientras Alex revisa */
-.tag{display:none;font-family:"IBM Plex Mono",monospace;font-size:.56rem;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--ink-soft);border:1px dashed var(--ink-soft);
+.tag{display:none;font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);border:1px dashed var(--ink-soft);
   border-radius:2px;padding:.12rem .45rem;line-height:1.4;font-style:normal;font-weight:400;}
 .borrador .tag{display:inline-block;}
 .aviso-borrador{display:none;}
 .borrador .aviso-borrador{display:block;margin:4.6rem 0 0;padding:1rem 1.15rem;
-  border:1px dashed var(--ink-soft);border-radius:2px;font-family:"IBM Plex Mono",monospace;
-  font-size:.72rem;line-height:1.7;color:var(--ink-soft);}
+  border:1px dashed var(--ink-soft);border-radius:2px;font-family:"Newsreader",Georgia,serif;
+  font-size:var(--rotulo);line-height:1.7;color:var(--ink-soft);font-weight:400;}
 .borrador .aviso-borrador strong{color:var(--ink);font-weight:500;}
 .borrador #p-inicio .cover{padding-top:2.6rem;}
 
@@ -320,12 +326,12 @@ li::marker{color:var(--lamp);}
 .pregunta{margin:3.2rem 0 2.6rem;}
 .pregunta blockquote{margin:0 0 .9rem;font-size:clamp(1.55rem,5.6vw,2.15rem);line-height:1.22;
   letter-spacing:-.01em;text-wrap:balance;}
-.fuente{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.06em;color:var(--ink-soft);margin:0;}
+.fuente{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0;font-weight:400;}
 .treinta{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
   border-radius:2px;padding:1.35rem 1.3rem .6rem;margin:0 0 1.2rem;}
 .treinta p{margin:0 0 1rem;}
-.progreso{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.08em;color:var(--ink-soft);
-  margin:-.3rem 0 1.1rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;}
+.progreso{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);
+  margin:-.3rem 0 1.1rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;font-weight:400;}
 .progreso[hidden]{display:none;}
 .progreso button{font:inherit;color:var(--ink-soft);background:none;border:0;border-bottom:1px dotted var(--ink-soft);
   padding:.3rem 0;cursor:pointer;}
@@ -337,11 +343,11 @@ li::marker{color:var(--lamp);}
   text-decoration:none;color:inherit;transition:border-color .2s,box-shadow .2s;}
 .tema-btn:hover{border-color:var(--ink-soft);}
 .tema-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-.tema-btn .rn{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.08em;color:var(--lamp);padding-top:.3rem;}
+.tema-btn .rn{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);padding-top:.3rem;font-weight:400;}
 .tema-btn .nm{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;line-height:1.25;font-weight:400;}
 .tema-btn .ds{grid-column:2;font-size:.97rem;line-height:1.45;color:var(--ink-soft);font-style:italic;}
-.tema-btn .meta{grid-column:2;display:flex;gap:.9rem;margin-top:.4rem;font-family:"IBM Plex Mono",monospace;
-  font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-btn .meta{grid-column:2;display:flex;gap:.9rem;margin-top:.4rem;font-family:"Newsreader",Georgia,serif;
+  font-size:var(--rotulo);color:var(--ink-soft);font-weight:400;}
 .tema-btn .ok{display:none;color:var(--ink);}
 .tema-btn .ok i{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--c);margin-right:.35rem;}
 .tema-btn.visto{box-shadow:inset 2px 0 0 var(--c);}
@@ -349,37 +355,36 @@ li::marker{color:var(--lamp);}
 .acciones{display:flex;flex-wrap:wrap;gap:.65rem;margin:0 0 1rem;}
 .btn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.9rem;padding:.55rem 1.05rem;
   background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:2px;
-  font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
-  text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s;}
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
+  text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s;font-weight:400;}
 .btn:hover{border-color:var(--ink-soft);}
 .btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
 .btn.principal{color:var(--lamp);border-color:var(--lamp);background:var(--lamp-glow);}
-.btn small{font-size:inherit;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;}
+.btn small{font-size:inherit;color:var(--ink-soft);}
 
 /* ── el texto íntegro, plegado ── */
 details.original{margin:1.6rem 0 2.6rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
 details.original>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.65rem;
-  min-height:3.1rem;padding:.55rem 0;font-family:"IBM Plex Mono",monospace;font-size:.7rem;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);}
+  min-height:3.1rem;padding:.55rem 0;font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);font-weight:400;}
 details.original>summary::-webkit-details-marker{display:none;}
 details.original>summary:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
 details.original>summary .fl{display:inline-block;transition:transform .2s;}
 details.original[open]>summary .fl{transform:rotate(90deg);}
-details.original>summary .min{margin-left:auto;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;}
+details.original>summary .min{margin-left:auto;color:var(--ink-soft);}
 details.original>summary .plegar{display:none;}
 details.original[open]>summary .plegar{display:inline;}
 details.original[open]>summary .abrir{display:none;}
 details.original .texto{padding:.8rem 0 1.4rem;}
 details.original h3.sub-tramo{scroll-margin-top:1.5rem;}
 /* lo que el .md trae entre el título y el primer tramo (la firma, un enlace al mapa) */
-.cab-extra p{font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.04em;color:var(--ink-soft);margin:0 0 .9rem;}
+.cab-extra p{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 .9rem;font-weight:400;}
 .cab-extra a{color:var(--lamp);}
 details.original .texto>:first-child{margin-top:.6rem;}
 #p-inicio details.original .texto{font-size:.97em;}
 
 /* ── un tema ── */
 .tema-nav{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:0 0 2.4rem;
-  font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);font-weight:400;}
 .tema-nav a{display:inline-flex;align-items:center;min-height:2.6rem;min-width:2.6rem;justify-content:center;
   padding:0 .7rem;border:1px solid var(--rule);border-radius:2px;color:var(--ink-soft);text-decoration:none;background:var(--surface);}
 .tema-nav a:hover{color:var(--ink);border-color:var(--ink-soft);}
@@ -404,7 +409,7 @@ h2.titulo:focus{outline:none;}
   border-radius:2px;background:var(--surface);text-decoration:none;color:var(--ink);}
 .tema-pie a:hover{border-color:var(--ink-soft);}
 .tema-pie a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-.tema-pie a span{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);}
+.tema-pie a span{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);font-weight:400;}
 .tema-pie a b{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.08rem;}
 .tema-pie a.sig-rec{display:none;border-color:var(--lamp);}
 .tema-pie a.sig-rec span{color:var(--lamp);}
@@ -420,7 +425,7 @@ h2.titulo:focus{outline:none;}
 .op:hover{border-color:var(--ink-soft);}
 .op:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
 .op[aria-pressed="true"]{border-color:var(--lamp);box-shadow:inset 3px 0 0 var(--lamp);}
-.op .marca-op{display:none;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;margin-left:.5rem;color:var(--ink-soft);}
+.op .marca-op{display:none;font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);margin-left:.5rem;color:var(--ink-soft);font-weight:400;}
 .op[aria-pressed="true"] .tu{display:inline;}
 .ix-pregunta.respondida .op.correcta{border-color:var(--c);box-shadow:inset 3px 0 0 var(--c);}
 .ix-pregunta.respondida .op.correcta .bien{display:inline;color:var(--ink);}
@@ -429,10 +434,10 @@ h2.titulo:focus{outline:none;}
 .resp p{margin:0 0 .9rem;}
 .resp .r{margin:0 0 .4rem;}
 blockquote.cita{margin:.2rem 0 .5rem;padding-left:1.1rem;font-size:1.12rem;line-height:1.48;}
-.cita-pie{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.07em;color:var(--ink-soft);
-  margin:0 0 1rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;}
+.cita-pie{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);
+  margin:0 0 1rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;font-weight:400;}
 /* dentro de un duelo o una respuesta, «.lado p» y «.resp p» le ganarían */
-.ix p.cita-pie{font-size:.64rem;line-height:1.5;margin:0 0 1rem;}
+.ix p.cita-pie{font-size:var(--rotulo);line-height:1.5;margin:0 0 1rem;}
 .en-contexto{font:inherit;letter-spacing:inherit;color:var(--lamp);background:none;border:0;padding:.35rem 0;cursor:pointer;
   border-bottom:1px dotted var(--lamp);}
 .en-contexto:hover{color:var(--ink);}
@@ -446,35 +451,35 @@ blockquote.cita{margin:.2rem 0 .5rem;padding-left:1.1rem;font-size:1.12rem;line-
 .linea li:last-child{margin-bottom:.2rem;}
 .linea li::before{content:"";position:absolute;left:-1.15rem;top:.42rem;width:.6rem;height:.6rem;border-radius:50%;
   background:var(--lamp);transform:translateX(-50%);box-shadow:0 0 0 3px var(--surface);}
-.linea .cuando{display:block;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lamp);}
+.linea .cuando{display:block;font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);font-weight:400;}
 .linea .quien{display:block;font-family:"Fraunces",Georgia,serif;font-size:1.08rem;line-height:1.3;margin:.1rem 0 .15rem;}
 .linea .que{display:block;font-size:.97rem;line-height:1.5;color:var(--ink-soft);}
 /* duelo */
 .lados{display:grid;gap:.8rem;margin:0 0 1.1rem;}
 .lado{background:var(--ground);border:1px solid var(--rule);border-radius:2px;padding:1rem 1rem .4rem;}
 .lado-t{font-family:"Fraunces",Georgia,serif;font-size:1.18rem;margin:0 0 .15rem;}
-.lado .quien{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.06em;color:var(--ink-soft);margin:0 0 .8rem;}
+.lado .quien{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 .8rem;font-weight:400;}
 .lado p{font-size:1rem;line-height:1.55;margin:0 0 .8rem;}
 .lado blockquote.cita{font-size:1.02rem;}
-.vs{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--lamp);text-align:center;}
+.vs{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);text-align:center;font-weight:400;}
 .veredicto{margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--rule);}
 .ops.voto{margin:0 0 .2rem;}
 /* deslizador con datos */
 .ix-desliz input[type=range]{width:100%;margin:.2rem 0 .1rem;accent-color:var(--lamp);min-height:2.75rem;cursor:pointer;}
 .marcas{display:grid;gap:.25rem;margin:0 0 1.1rem;}
-.marcas button{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;
+.marcas button{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
   color:var(--ink-soft);background:none;border:0;border-top:2px solid var(--rule);padding:.5rem .1rem;min-height:2.6rem;
-  cursor:pointer;text-align:center;line-height:1.3;}
+  cursor:pointer;text-align:center;line-height:1.3;font-weight:400;}
 .marcas button[aria-current="true"]{color:var(--ink);border-top-color:var(--lamp);}
 .marcas button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
 .paso[hidden]{display:none;}
 .paso-t{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;margin:0 0 .15rem;}
-.paso-u{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.07em;color:var(--ink-soft);margin:0 0 .9rem;}
+.paso-u{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 .9rem;font-weight:400;}
 .barras{display:grid;gap:.3rem;margin:0 0 1rem;}
 .fila{display:grid;grid-template-columns:minmax(6.4rem,9.5rem) 1fr 4.4rem;align-items:center;gap:.6rem;min-height:1.95rem;}
-.fila .nom{font-size:.92rem;line-height:1.15;color:var(--ink-soft);}
-.fila .val{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--ink-soft);text-align:right;
-  font-variant-numeric:tabular-nums;white-space:nowrap;}
+.fila .nom{font-size:var(--rotulo);line-height:1.15;color:var(--ink-soft);}
+.fila .val{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:400;}
 .pista{position:relative;height:.72rem;}
 .pista .b{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--ink-soft);opacity:.42;min-width:2px;}
 .pista .rg{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--ink);}
@@ -484,10 +489,10 @@ blockquote.cita{margin:.2rem 0 .5rem;padding-left:1.1rem;font-size:1.12rem;line-
 .fila.yo .nom,.fila.yo .val{color:var(--ink);font-weight:600;}
 .fila.anom .b{background:var(--ink);opacity:.85;}
 .fila.anom .nom{color:var(--ink);}
-.fila .etq{font-family:"IBM Plex Mono",monospace;font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;
+.fila .etq{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
   color:var(--ink-soft);display:block;margin-top:.1rem;font-weight:400;}
 .paso-res{font-size:.98rem;margin:0 0 .9rem;}
-.paso-nota{font-family:"IBM Plex Mono",monospace;font-size:.64rem;color:var(--ink-soft);margin:-.4rem 0 1rem;}
+.paso-nota{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:-.4rem 0 1rem;font-weight:400;}
 /* glosario emergente */
 .gl{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;
   border-bottom:1px dotted var(--lamp);text-align:inherit;line-height:inherit;}
@@ -496,7 +501,7 @@ blockquote.cita{margin:.2rem 0 .5rem;padding-left:1.1rem;font-size:1.12rem;line-
   border:1px solid var(--rule);border-left:2px solid var(--lamp);border-radius:2px;padding:.9rem 1rem .85rem;
   box-shadow:0 10px 34px rgba(0,0,0,.22);font-size:.98rem;line-height:1.5;}
 .gl-pop[hidden]{display:none;}
-.gl-pop b{display:block;font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);font-weight:500;margin:0 0 .4rem;}
+.gl-pop b{display:block;font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);font-weight:500;margin:0 0 .4rem;}
 /* «leer en contexto» y figuras ampliables */
 .resalta{background:var(--lamp-glow);box-shadow:0 0 0 .45rem var(--lamp-glow);border-radius:2px;transition:background .8s,box-shadow .8s;}
 .texto figure.fig img{cursor:zoom-in;}
@@ -508,13 +513,13 @@ html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:
 .pantalla:focus{outline:none;}
 
 @media (max-width:640px){
-  .borrador .aviso-borrador{margin-top:4.2rem;font-size:.7rem;}
+  .borrador .aviso-borrador{margin-top:4.2rem;font-size:var(--rotulo);}
   .idea{font-size:1.3rem;}
   .ix{padding:1.15rem 1rem 1rem;margin:2rem -.3rem;}
   .ix-cita{margin:2rem 0;padding:1.4rem 0 .5rem;}
   .fila{grid-template-columns:6.2rem 1fr 3.9rem;gap:.45rem;}
-  .fila .nom{font-size:.86rem;}
-  .marcas button{font-size:.54rem;letter-spacing:.05em;}
+  .fila .nom{font-size:var(--rotulo);}
+  .marcas button{font-size:var(--rotulo);}
   .tema-nav{margin-bottom:2rem;}
   details.original>summary .pal{display:none;}
   .tema-nav{flex-wrap:nowrap;}
@@ -528,6 +533,16 @@ html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:
   .tema-pie{grid-template-columns:1fr 1fr;}
   .tema-pie a.sig-rec{grid-column:1 / -1;}
 }
+/* con sitio al lado, la figura sale de la columna y acompaña al título */
+@media (min-width:1240px){
+  .cover .figura{position:absolute;left:calc(100% + 1.2rem);top:9.6rem;margin:0;
+    width:min(21rem,calc((100vw - var(--measure))/2 - 3rem));height:auto;aspect-ratio:1;}
+}
+@media (max-width:480px){
+  .sigue-con{grid-template-columns:5rem 1fr;gap:.2rem 1rem;}
+  .sigue-con canvas{width:5rem;height:5rem;}
+  .sigue-con b{font-size:1.32rem;}
+}
 @media (min-width:1024px){
   .pantalla.tema{padding-top:7rem;}
   .borrador .aviso-borrador{margin-top:6rem;}
@@ -539,7 +554,7 @@ html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:
   .op{font-size:1.1rem;}
   .fila{grid-template-columns:10rem 1fr 5rem;min-height:2.2rem;}
   .fila .nom{font-size:1rem;}
-  .fila .val{font-size:.78rem;}
+  .fila .val{font-size:var(--rotulo);}
   .lado p{font-size:1.1rem;}
   .linea .que{font-size:1.05rem;}
   .gl-pop{font-size:1.05rem;}
@@ -553,6 +568,7 @@ html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:
 <section class="pantalla" id="p-inicio" data-ruta="inicio">
   <header class="cover" id="portada">
     <div class="lamp" aria-hidden="true"></div>
+    <canvas class="figura" data-figura="karl-marx" aria-hidden="true"></canvas>
     <p class="eyebrow">Economía política · Guía de lectura</p>
     <h1>Lo que se esconde detrás de la ganancia</h1>
     <p class="subtitle">Una lectura de El Capital de Marx, de la fábrica a la superficie</p>
@@ -579,6 +595,8 @@ html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:
     <a class="btn" href="#referencias">Créditos de las imágenes</a>
   </div>
   <p class="colofon">Pieza hermana de <a href="https://alex-vazquez73.github.io/el-capitalismo/">El capitalismo a juicio</a>. La misma pregunta por el excedente: allá el límite se decide; aquí, el límite es el capital.</p>
+
+  <a class="sigue-con c-fil" href="../sisifo-despierto/"><canvas data-figura="sisifo-despierto" aria-hidden="true"></canvas><span><span class="s1">Sigue con</span><b>Imaginar a Sísifo despierto</b><span class="s2">El trabajo que vuelve a empezar cada mañana, visto desde dentro.</span></span></a>
   <footer class="end"><span>Alejandro Vázquez · 2026</span><a href="texto/">El ensayo de corrido</a></footer>
 </section>
 <section class="pantalla tema" id="p-vida" data-ruta="vida" data-titulo="Vida y contexto">
@@ -1112,6 +1130,7 @@ html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:
     <a class="sig-tema" href="#referencias"><span>Al final →</span><b>Créditos de las imágenes</b></a>
     <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
   </nav>
+  <a class="sigue-con c-fil" href="../sisifo-despierto/"><canvas data-figura="sisifo-despierto" aria-hidden="true"></canvas><span><span class="s1">Sigue con</span><b>Imaginar a Sísifo despierto</b><span class="s2">El trabajo que vuelve a empezar cada mañana, visto desde dentro.</span></span></a>
 </section>
 <section class="pantalla tema" id="p-referencias" data-ruta="referencias" data-titulo="Créditos de las imágenes">
   <nav class="tema-nav" aria-label="Navegación"><a href="#inicio">← Temas</a><span class="cuenta"></span><a class="ant" href="#balance" aria-label="Último tema">←</a></nav>
@@ -1120,6 +1139,7 @@ html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:
 <p>Todas las imágenes provienen de Wikimedia Commons. Son de dominio público, salvo la fotografía del monumento a Marx y Engels en Berlín (Mdelt, CC BY-SA 4.0).</p>
 </div>
   <nav class="tema-pie" aria-label="Seguir"><a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a></nav>
+  <a class="sigue-con c-fil" href="../sisifo-despierto/"><canvas data-figura="sisifo-despierto" aria-hidden="true"></canvas><span><span class="s1">Sigue con</span><b>Imaginar a Sísifo despierto</b><span class="s2">El trabajo que vuelve a empezar cada mañana, visto desde dentro.</span></span></a>
 </section>
 </main>
 
@@ -1226,7 +1246,10 @@ function muestra(){
   if(x.r==='recorrido'){sesion('modo','recorrido');location.replace('#'+D.recorrido[0]);return;}
   var s=P[x.r]||P.inicio;
   if(actual!==s){while(app.firstChild)app.removeChild(app.firstChild);app.appendChild(s);actual=s;}
-  if(s.classList.contains('tema')){vistos[x.r]=1;guarda('vistos',vistos);}
+  if(window.Figuras)Figuras.engancha(app);
+  if(s.classList.contains('tema')){vistos[x.r]=1;guarda('vistos',vistos);
+    /* para «Sigue donde ibas», en la portada del archivo (2026-12-22) */
+    if(D.orden.indexOf(x.r)>=0)guarda('ultimo',{r:x.r,t:Date.now()});}
   pintaVistos();pintaRecorrido(x.r);
   document.title=(s.getAttribute('data-titulo')?s.getAttribute('data-titulo')+' · ':'')+D.titulo;
   var destino=null;
@@ -1244,7 +1267,7 @@ app.addEventListener('click',function(e){
   var a=e.target.closest('a.tema-btn');if(a)sesion('modo',null);
 });
 var reinicio=P.inicio.querySelector('.reiniciar');
-if(reinicio)reinicio.addEventListener('click',function(){vistos={};guarda('vistos',vistos);pintaVistos();});
+if(reinicio)reinicio.addEventListener('click',function(){vistos={};guarda('vistos',vistos);guarda('ultimo',null);pintaVistos();});
 
 /* ← → entre temas, salvo si el foco está en un control */
 document.addEventListener('keydown',function(e){
@@ -1293,5 +1316,6 @@ function norm(t){return (t||'').replace(/[*\s ]+/g,' ').trim().toLowerCase();}
 muestra();
 })();
 </script>
+<script src="/figuras.js" defer></script>
 <script src="/comentarios.js" data-pieza="karl-marx" data-modo="app" data-endpoint="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" defer></script>
 </html>

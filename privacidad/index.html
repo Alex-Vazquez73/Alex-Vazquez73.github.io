@@ -1,486 +1,95 @@
 <!doctype html>
 <html lang="es">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{const t=localStorage.getItem('av-tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Aviso de privacidad — Archivo</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,300;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="icon" href="https://alex-vazquez73.github.io/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="https://alex-vazquez73.github.io/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
 <style>
-:root{
-  --ground:#EBEDF1; --surface:#F5F6F8; --ink:#141A22; --ink-soft:#58616F;
-  --rule:#D2D8E0; --lamp:#8A5E0F; --lamp-glow:rgba(216,162,74,.16); --shade:rgba(20,26,34,.05);
-  --tool:#2E6B66; --tool-soft:rgba(46,107,102,.09);
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --ground:#0E1218; --surface:#151B23; --ink:#E6E4DF; --ink-soft:#98A0AC;
-    --rule:#242C37; --lamp:#D8A24A; --lamp-glow:rgba(216,162,74,.10); --shade:rgba(230,228,223,.04);
-    --tool:#7BBDB4; --tool-soft:rgba(123,189,180,.08);
-  }
-}
-:root[data-theme="dark"]{
-  --ground:#0E1218; --surface:#151B23; --ink:#E6E4DF; --ink-soft:#98A0AC;
-  --rule:#242C37; --lamp:#D8A24A; --lamp-glow:rgba(216,162,74,.10); --shade:rgba(230,228,223,.04);
-  --tool:#7BBDB4; --tool-soft:rgba(123,189,180,.08);
-}
-*{box-sizing:border-box;}
-html{overflow-x:clip;}
-body{background:var(--ground);color:var(--ink);
-  font-family:"Newsreader",Georgia,"Times New Roman",serif;
-  font-size:1.09rem;line-height:1.68;font-weight:300;margin:0;padding:0;overflow-x:hidden;
-  overflow-wrap:break-word;
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
-.wrap{max-width:46rem;margin:0 auto;padding:0 1.5rem 7rem;}
+/* archivo.css — estilo común de la portada, la lista, la privacidad y la
+   página de error (2026-12-22). construir_indice.py lo escribe dentro de cada
+   página: no se publica suelto. Paleta «la madrugada» y los cinco colores de
+   categoría, los de siempre. Dos tipografías: Fraunces para títulos y
+   Newsreader para todo lo demás. Nada por debajo de 15 px. */
+:root{color-scheme:light;
+  --bg:#EBEDF1;--ink:#141A22;--soft:#58616F;--rule:#C9D0DA;--lamp:#8A5E0F;
+  --eco:#E05200;--sci:#089600;--fil:#7C8694;--mat:#8B5CF6;--mis:#E6009E;
+  --t:"Fraunces",Georgia,serif;--b:"Newsreader",Georgia,"Times New Roman",serif;--lado:max(5vw,20px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0E1218;--ink:#E6E4DF;--soft:#98A0AC;--rule:#242C37;--lamp:#D8A24A;
+  --eco:#FF7A1A;--sci:#39FF14;--fil:#9AA3AF;--mat:#C4A1FF;--mis:#FF2BD6}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0E1218;--ink:#E6E4DF;--soft:#98A0AC;--rule:#242C37;--lamp:#D8A24A;
+  --eco:#FF7A1A;--sci:#39FF14;--fil:#9AA3AF;--mat:#C4A1FF;--mis:#FF2BD6}
+.c-eco{--c:var(--eco)}.c-sci{--c:var(--sci)}.c-fil{--c:var(--fil)}.c-mat{--c:var(--mat)}.c-mis{--c:var(--mis)}
+@view-transition{navigation:auto}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--b);overflow-x:hidden;overflow-x:clip;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+a{color:inherit}button,input{font:inherit;color:inherit}[hidden]{display:none!important}
+canvas{display:block;color:var(--c,var(--soft))}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+.band{padding-inline:var(--lado)}.in{max-width:1240px;margin-inline:auto}
+.cat{display:flex;align-items:center;gap:9px}.cat::before,.pt{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 
-.hero{position:relative;padding:7rem 0 3.5rem;}
-.lamp{position:absolute;top:-15rem;left:50%;transform:translateX(-50%);
-  width:min(64rem,155vw);height:36rem;pointer-events:none;
-  background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--lamp-glow),transparent 70%);}
-.eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.19em;
-  text-transform:uppercase;color:var(--ink-soft);margin:0 0 2rem;}
-h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
-  font-size:clamp(2.7rem,9vw,4.3rem);line-height:1.02;letter-spacing:-.025em;margin:0 0 1.5rem;}
-.lede{font-family:"Fraunces",Georgia,serif;font-weight:300;font-style:italic;
-  font-size:clamp(1.1rem,3.2vw,1.34rem);line-height:1.45;color:var(--ink-soft);
-  margin:0;max-width:32rem;text-wrap:pretty;}
-/* AÑADIDO 2026-10-06 — el total del archivo */
-.totales{display:flex;flex-wrap:wrap;gap:.35rem 1.6rem;margin:2rem 0 0;
-  font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.11em;
-  text-transform:uppercase;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
-.totales b{color:var(--ink);font-weight:500;}
+/* interruptor de tema: medio disco claro, medio oscuro */
+#toggle{width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:50%;flex:none}
+#toggle::before{content:"";width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+#toggle:hover{color:var(--lamp)}
 
-/* AÑADIDO — el aviso del espejo, con los tokens de siempre */
-.aviso{background:var(--surface);border:1px solid var(--rule);
-  border-left:2px solid var(--lamp);border-radius:2px;
-  padding:1.05rem 1.2rem;margin:4.5rem 0 0;
-  font-family:"IBM Plex Mono",monospace;font-size:.75rem;line-height:1.7;
-  color:var(--ink-soft);}
-.aviso strong{color:var(--ink);font-weight:500;}
-.aviso a{color:var(--lamp);text-decoration:none;border-bottom:1px solid var(--lamp);
-  word-break:break-word;}
-.aviso a:hover{color:var(--ink);border-color:var(--ink);}
-.con-aviso .hero{padding-top:3rem;}
+/* buscador y filtros, los mismos en la portada y en la lista */
+.cab{display:grid;gap:18px;margin-bottom:30px}
+.cab h2{font:400 clamp(30px,3.4vw,44px)/1.08 var(--t);letter-spacing:-.018em}
+#q{width:100%;height:56px;border:0;border-bottom:1px solid var(--ink);background:none;font-size:20px;padding:0;border-radius:0;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:var(--soft);opacity:1}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--lado));padding:3px var(--lado)}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 17px;border:1px solid var(--rule);border-radius:22px;background:none;cursor:pointer}
+.chips button:hover{border-color:var(--soft)}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#n{color:var(--soft)}#nada{padding:40px 0;font-size:20px}
 
-/* 2026-10-26 — Alex: los títulos de sección se veían muy poco. Ahora el nombre
-   va en Fraunces, grande y en tinta plena, con una raya de lámpara sobre el
-   filete; la nota de la derecha sigue en mono pequeña. */
-.section-label{position:relative;margin:0 0 1.7rem;padding-top:2.4rem;
-  border-top:1px solid var(--rule);
-  display:flex;justify-content:space-between;align-items:baseline;gap:.4rem 1rem;flex-wrap:wrap;}
-.section-label::before{content:"";position:absolute;top:-1px;left:0;
-  width:3rem;height:3px;background:var(--lamp);}
-.section-label>span:first-child{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
-  font-size:clamp(1.6rem,4.6vw,2.05rem);line-height:1.1;letter-spacing:-.015em;color:var(--ink);}
-.section-label .count{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.15em;
-  text-transform:uppercase;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+/* pie */
+footer{border-top:1px solid var(--rule);padding-block:44px 60px}
+footer .in{display:grid;grid-template-columns:1.6fr 1fr;gap:30px 60px}
+footer .in>p:first-child{font-size:19px;max-width:34em}
+footer div p{color:var(--soft)}
 
-.meta{font-family:"IBM Plex Mono",monospace;font-size:.65rem;letter-spacing:.13em;
-  text-transform:uppercase;color:var(--ink-soft);margin:0 0 .75rem;
-  display:flex;gap:1.4rem;flex-wrap:wrap;font-variant-numeric:tabular-nums;}
-.meta .kind{color:var(--lamp);}
-.leer{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.15em;
-  text-transform:uppercase;color:var(--lamp);display:inline-flex;gap:.4rem;align-items:center;}
+/* páginas interiores: lista, privacidad y error */
+.barra{display:flex;justify-content:space-between;align-items:center;padding-block:18px}
+.barra a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.barra a:hover{text-decoration:underline;text-underline-offset:5px}
+.entrada{padding-block:clamp(26px,5vw,64px) clamp(30px,4vw,50px)}
+.entrada h1{font:400 clamp(40px,6vw,76px)/1.02 var(--t);letter-spacing:-.025em;text-wrap:balance}
+.entrada .lede{font-size:clamp(18px,1.7vw,22px);line-height:1.45;color:var(--soft);max-width:34em;margin-top:16px;text-wrap:pretty}
 
-/* AÑADIDO 2026-10-06 — cifras de cada pieza */
-.cifras{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.05em;
-  color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:0 0 1rem;
-  font-variant-numeric:tabular-nums;}
-.cifras b{color:var(--ink);font-weight:500;}
-
-/* AÑADIDO 2026-10-06 — la pieza destacada */
-.destacada{display:block;text-decoration:none;color:inherit;
-  padding:.4rem 1.1rem 2.2rem;margin:0 -1.1rem 2.6rem;border-radius:3px;transition:background .18s;}
-.destacada:hover,.destacada:focus-visible{background:var(--shade);outline:none;}
-.destacada:focus-visible{box-shadow:inset 0 0 0 2px var(--lamp);}
-.destacada h2{font-family:"Fraunces",Georgia,serif;font-weight:400;
-  font-size:clamp(1.9rem,5.5vw,2.5rem);line-height:1.1;letter-spacing:-.015em;
-  margin:0 0 .5rem;text-wrap:balance;}
-.destacada .sub{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;
-  font-size:1.08rem;color:var(--ink-soft);margin:0 0 1rem;line-height:1.38;text-wrap:pretty;}
-.destacada p.blurb{margin:0 0 1rem;font-size:1.01rem;line-height:1.62;}
-.destacada:hover .leer{gap:.75rem;}
-
-/* AÑADIDO 2026-10-06 — el estante: un lomo por ensayo */
-.leyenda{display:flex;gap:.4rem 1.2rem;flex-wrap:wrap;margin:-.5rem 0 1.1rem;
-  font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.11em;
-  text-transform:uppercase;color:var(--ink-soft);}
-.leyenda span::before{content:"";display:inline-block;width:.85rem;height:.45rem;
-  margin-right:.4rem;vertical-align:middle;border-radius:1px;background:var(--c);}
-.estante{list-style:none;margin:0 0 3.6rem;padding:0;}
-.estante li{border-bottom:1px solid var(--rule);}
-.estante li:last-child{border-bottom:none;}
-.estante a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem 1rem;
-  align-items:baseline;padding:1.05rem .8rem .95rem;margin:0 -.8rem;
-  text-decoration:none;color:inherit;border-radius:3px;transition:background .18s;}
-.estante a:hover,.estante a:focus-visible{background:var(--shade);outline:none;}
-.estante a:focus-visible{box-shadow:inset 0 0 0 2px var(--lamp);}
-.estante h3{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.28rem;
-  line-height:1.22;letter-spacing:-.008em;margin:0;min-width:0;text-wrap:balance;}
-.estante .min{font-family:"IBM Plex Mono",monospace;font-size:.68rem;color:var(--ink-soft);
-  white-space:nowrap;font-variant-numeric:tabular-nums;}
-.estante .sub{grid-column:1/-1;font-family:"Fraunces",Georgia,serif;font-style:italic;
-  font-weight:300;font-size:.98rem;color:var(--ink-soft);margin:0 0 .45rem;line-height:1.35;}
-.lomo{grid-column:1/-1;display:flex;align-items:center;gap:.7rem;min-width:0;}
-.lomo i{display:block;height:.55rem;border-radius:1px;flex:none;width:calc(var(--w)*.78%);
-  background:var(--c);opacity:.9;transition:opacity .18s;}
-.estante a:hover .lomo i{opacity:1;}
-.lomo em{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:.62rem;
-  color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums;}
-/* 2026-10-06: el resumen va visible bajo cada título (antes, plegado). */
-.estante .resumen{grid-column:1/-1;margin:0 0 .8rem;font-size:1rem;line-height:1.6;}
-
-/* AÑADIDO 2026-10-06 — aplicaciones: se usan, no se leen */
-.apps{list-style:none;margin:0 0 3.6rem;padding:0;display:flex;flex-direction:column;gap:.8rem;}
-.app{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.2rem 1rem;align-items:center;
-  border:1px dashed var(--tool);background:var(--tool-soft);border-radius:14px;
-  padding:.85rem 1.4rem;text-decoration:none;color:inherit;transition:border-style .18s,background .18s;}
-.app:hover,.app:focus-visible{border-style:solid;outline:none;}
-.app:focus-visible{box-shadow:0 0 0 2px var(--tool);}
-.app .sello{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;
-  text-transform:uppercase;color:var(--tool);white-space:nowrap;}
-.app .sello span{font-family:"Fraunces",Georgia,serif;font-size:1rem;letter-spacing:0;margin-right:.3rem;}
-.app .ti{display:block;font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.12rem;line-height:1.25;margin:0;}
-.app .sub{display:block;font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;
-  font-size:.92rem;color:var(--ink-soft);line-height:1.35;}
-.app .resumen{display:block;margin:.45rem 0 0;font-size:.95rem;line-height:1.55;}
-.app .leer{color:var(--tool);}
-
-/* AÑADIDO 2026-10-06 — suscripción */
-.sus{background:var(--surface);border:1px solid var(--rule);border-radius:2px;
-  padding:1.6rem 1.7rem 1.3rem;margin:0 0 2.4rem;}
-.sus h2{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.3rem;margin:0 0 .35rem;}
-.sus p{margin:0 0 1rem;font-size:.97rem;line-height:1.6;color:var(--ink-soft);}
-.sus form{display:flex;gap:.5rem;flex-wrap:wrap;}
-.sus .oculto{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
-.sus input[type=email]{flex:1 1 15rem;min-width:0;font:inherit;font-size:1rem;
-  padding:.6rem .85rem;border:1px solid var(--rule);border-radius:2px;
-  background:var(--ground);color:var(--ink);}
-.sus input[type=email]:focus{outline:2px solid var(--lamp);outline-offset:0;}
-.sus button{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.13em;
-  text-transform:uppercase;background:var(--ink);color:var(--ground);border:0;border-radius:2px;
-  padding:.6rem 1.1rem;cursor:pointer;min-height:2.7rem;}
-.sus button:disabled{opacity:.6;cursor:default;}
-.sus button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-.sus .estado{font-family:"IBM Plex Mono",monospace;font-size:.72rem;margin:.8rem 0 0;color:var(--tool);}
-.sus .letra{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.03em;margin:.9rem 0 0;}
-.sus .letra a{color:var(--ink-soft);}
-
-.nota{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
-  padding:1.7rem 1.7rem 1.1rem;border-radius:2px;margin:0 0 3rem;}
-.nota p{margin:0 0 .9rem;font-size:.97rem;line-height:1.65;color:var(--ink-soft);}
-.nota p:last-child{margin-bottom:0;}
-.nota strong{color:var(--ink);font-weight:600;}
-
-.end{padding-top:2.4rem;border-top:1px solid var(--rule);
-  font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.13em;
-  text-transform:uppercase;color:var(--ink-soft);
-  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
-
-#toggle{position:fixed;top:1.15rem;right:1.15rem;z-index:50;
-  background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule);
-  font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;
-  padding:.5rem .8rem;border-radius:2px;cursor:pointer;transition:color .2s,border-color .2s;
-  display:inline-flex;align-items:center;min-height:2.6rem;}
-#toggle:hover{color:var(--ink);border-color:var(--ink-soft);}
-#toggle:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
-
-/* AÑADIDO — lectura en móvil. La versión original bajaba la letra a 1.05rem,
-   que para leer en teléfono va en la dirección contraria. Aquí sube. */
-@media (max-width:640px){
-  body{font-size:1.14rem;}
-  .wrap{padding:0 1.3rem 4.5rem;}
-  .hero{padding:4.6rem 0 2.6rem;}
-  .con-aviso .hero{padding-top:2.2rem;}
-  .aviso{margin-top:4rem;font-size:.72rem;padding:.95rem 1rem;}
-  .lede{font-size:1.16rem;}
-  .destacada{padding:.4rem .9rem 2rem;margin:0 -.9rem 2.2rem;}
-  .destacada p.blurb{font-size:1.05rem;line-height:1.64;hyphens:auto;-webkit-hyphens:auto;}
-  .estante a{padding:1rem .6rem .9rem;margin:0 -.6rem;}
-  .estante h3{font-size:1.2rem;}
-  .lomo i{width:calc(var(--w)*.5%);}
-  .app{grid-template-columns:minmax(0,1fr) auto;padding:.9rem 1.1rem;}
-  .app .sello{grid-column:1/-1;}
-  .sus{padding:1.35rem 1.3rem 1.1rem;}
-  .nota{padding:1.35rem 1.3rem .9rem;}
-  .nota p{font-size:1.02rem;hyphens:auto;-webkit-hyphens:auto;}
-  .meta{gap:.35rem 1.2rem;}
-  .end{font-size:.63rem;}
-}
-/* AÑADIDO — un escalón de escritorio, para que el índice no se quede
-   pequeño al lado de los ensayos, que sí lo tienen. */
-@media (min-width:1024px){
-  body{font-size:1.2rem;}
-  .wrap{padding:0 3rem 9rem;}
-  .hero{padding:8.5rem 0 4rem;}
-  .destacada h2{font-size:2.7rem;}
-  .destacada p.blurb{font-size:1.12rem;}
-  .destacada .sub{font-size:1.18rem;}
-  .estante h3{font-size:1.42rem;}
-  .estante .sub{font-size:1.06rem;}
-  .estante .resumen{font-size:1.06rem;}
-  .nota p{font-size:1.06rem;}
-}
-
-/* ══ AÑADIDO 2026-11-09 — categorías en color, puertas y pantallas ═══════ */
-/* Los fosforescentes no sirven como color de LETRA sobre fondo claro: se
-   usan como mancha (punto, lomo, borde, relleno de botón) y la letra sigue
-   en tinta. En claro van un punto más hondos para que no se laven. */
-:root{
-  /* 2026-11-09 (tarde): naranja, verde y lila daban 2.0-2.6 de contraste
-     contra el fondo claro; con estos tonos todos pasan de 3:1. */
-  --naranja:#E05200; --verde:#089600; --gris:#7C8694; --lila:#8B5CF6; --magenta:#E6009E;
-  --sobre:#141A22;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --naranja:#FF7A1A; --verde:#39FF14; --gris:#9AA3AF; --lila:#C4A1FF; --magenta:#FF2BD6;
-  }
-}
-:root[data-theme="dark"]{
-  --naranja:#FF7A1A; --verde:#39FF14; --gris:#9AA3AF; --lila:#C4A1FF; --magenta:#FF2BD6;
-}
-.c-eco{--c:var(--naranja);} .c-sci{--c:var(--verde);} .c-fil{--c:var(--gris);}
-.c-mat{--c:var(--lila);} .c-mis{--c:var(--magenta);}
-
-/* la etiqueta «Categoría · Subcategoría» de cada pieza */
-.cat{display:inline-flex;align-items:center;gap:.45rem;
-  font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--ink-soft);}
-.cat i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:var(--c);flex:none;}
-.cat b{color:var(--ink);font-weight:500;}
-
-/* portada: las dos puertas */
-.puertas{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:0 0 3.6rem;}
-.puerta{display:flex;flex-direction:column;gap:.55rem;text-decoration:none;color:inherit;
-  background:var(--surface);border:1px solid var(--rule);border-radius:4px;
-  padding:1.5rem 1.5rem 1.3rem;transition:border-color .18s,transform .18s;}
-.puerta:hover,.puerta:focus-visible{border-color:var(--ink-soft);outline:none;transform:translateY(-2px);}
-.puerta:focus-visible{box-shadow:0 0 0 2px var(--lamp);}
-.puerta .franja{display:flex;height:.4rem;border-radius:1px;overflow:hidden;margin:0 0 .5rem;}
-.puerta .franja i{flex:var(--n) 1 0;background:var(--c);}
-.puerta .nombre{font-family:"Fraunces",Georgia,serif;font-weight:400;
-  font-size:clamp(1.7rem,5vw,2.2rem);line-height:1.05;letter-spacing:-.015em;}
-.puerta .que{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;
-  font-size:1rem;color:var(--ink-soft);line-height:1.35;}
-.puerta .datos{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.08em;
-  text-transform:uppercase;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
-.puerta .datos b{color:var(--ink);font-weight:500;}
-.puerta .cats{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin:.2rem 0 .5rem;}
-.puerta .leer{color:var(--ink);margin-top:auto;}
-.puerta:hover .leer{gap:.75rem;}
-
-/* pantallas de Ensayos y Aplicaciones */
-.volver{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.19em;
-  text-transform:uppercase;color:var(--ink-soft);text-decoration:none;}
-.volver:hover{color:var(--ink);}
-.pantalla .hero{padding-bottom:2.4rem;}
-.filtros{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .7rem;}
-.filtros.subs{padding-left:.2rem;}
-.filtros.subs[hidden]{display:none;}
-.chip{display:inline-flex;align-items:center;gap:.45rem;cursor:pointer;
-  font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.11em;text-transform:uppercase;
-  background:transparent;color:var(--ink-soft);border:1px solid var(--rule);border-radius:99px;
-  padding:.5rem .9rem;min-height:2.3rem;transition:background .15s,color .15s,border-color .15s;}
-.chip i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:var(--c,var(--ink-soft));}
-.chip em{font-style:normal;opacity:.7;font-variant-numeric:tabular-nums;}
-.chip:hover{border-color:var(--c,var(--ink-soft));color:var(--ink);}
-.chip:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-.chip[aria-pressed="true"]{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:var(--sobre);}
-.chip:not([class*="c-"])[aria-pressed="true"]{color:var(--ground);}
-.chip[aria-pressed="true"] i{background:var(--sobre);}
-.chip.sub{font-size:.6rem;padding:.35rem .75rem;min-height:2rem;border-style:dashed;}
-.chip.sub[aria-pressed="true"]{border-style:solid;}
-.cuenta{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.11em;
-  text-transform:uppercase;color:var(--ink-soft);margin:1rem 0 .4rem;
-  padding-top:1rem;border-top:1px solid var(--rule);}
-[data-cat][hidden]{display:none!important;}
-
-/* el estante y las apps toman el color de su categoría */
-.estante .cat,.app .cat{grid-column:1/-1;margin:0 0 .35rem;}
-.estante li{border-left:3px solid var(--c);padding-left:.9rem;margin:0 0 .2rem;}
-.app{border-color:var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);
-  grid-template-columns:minmax(0,1fr) auto;}
-.app:focus-visible{box-shadow:0 0 0 2px var(--c);}
-.app .leer{color:var(--ink);}
-.destacada .cat{margin:0 0 .75rem;}
-@media (max-width:640px){
-  .puertas{grid-template-columns:1fr;}
-  .estante li{padding-left:.7rem;}
-}
-
-/* ══ AÑADIDO 2026-11-09 (tarde) — mejoras de la revisión ════════════════ */
-/* El botón Tema ya no flota: en el teléfono tapaba los filtros al bajar. */
-#toggle{position:absolute;}
-
-/* las puertas enseñan lo más reciente; ya no son un solo enlace */
-.puerta{gap:0;padding:0;}
-.puerta:hover,.puerta:focus-within{transform:none;border-color:var(--ink-soft);}
-.puerta .cabeza{display:flex;flex-direction:column;gap:.55rem;text-decoration:none;color:inherit;
-  padding:1.5rem 1.5rem 1rem;border-radius:4px 4px 0 0;}
-.puerta .cabeza:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--lamp);}
-.puerta .recientes{list-style:none;margin:0;padding:.2rem 1.5rem .3rem;border-top:1px solid var(--rule);}
-.puerta .recientes li{border-bottom:1px solid var(--rule);}
-.puerta .recientes li:last-child{border-bottom:none;}
-.puerta .recientes a{display:flex;align-items:baseline;gap:.6rem;padding:.7rem 0;min-height:2.75rem;
-  text-decoration:none;color:inherit;font-family:"Fraunces",Georgia,serif;font-size:1.02rem;line-height:1.25;}
-.puerta .recientes a:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;}
-.puerta .recientes a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
-.puerta .recientes i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:var(--c);
-  flex:none;transform:translateY(-.05rem);}
-.puerta .todas{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:auto;
-  padding:.95rem 1.5rem 1.1rem;border-top:1px solid var(--rule);text-decoration:none;color:var(--ink);
-  font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.15em;text-transform:uppercase;
-  border-radius:0 0 4px 4px;}
-.puerta .todas:hover{background:var(--shade);}
-.puerta .todas:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--lamp);}
-
-/* miniatura de cada aplicación */
-.app{grid-template-columns:9.5rem minmax(0,1fr) auto;gap:.2rem 1.2rem;padding:.9rem 1.4rem .9rem .9rem;}
-.app .mini{grid-row:1/span 2;width:9.5rem;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;
-  border-radius:8px;background:var(--rule);}
-.app .cat{grid-column:2/-1;align-self:end;}
-.app .texto{grid-column:2;align-self:start;}
-.app .leer{grid-column:3;grid-row:2;}
-
-/* paso directo entre las dos pantallas */
-.pantalla .eyebrow{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-right:4.5rem;}
-@media (max-width:640px){
-  .app{grid-template-columns:minmax(0,1fr) auto;padding:.9rem;}
-  .app .mini{grid-column:1/-1;grid-row:auto;width:100%;height:auto;aspect-ratio:16/9;margin:0 0 .6rem;}
-  .app .cat{grid-column:1/-1;}
-  .app .texto{grid-column:1;}
-  .app .leer{grid-column:2;grid-row:auto;}
-  .puerta .cabeza{padding:1.3rem 1.2rem .9rem;}
-  .puerta .recientes{padding:.2rem 1.2rem .3rem;}
-  .puerta .todas{padding:.95rem 1.2rem 1.1rem;}
-}
-
-/* ══ AÑADIDO 2026-11-09 (noche) — mejoras medias de la revisión ═════════ */
-/* Letra pequeña: etiquetas y cifras medían ~10 px; suben a ~12 px. */
-.cat,.puerta .datos,.totales,.cuenta,.chip,.cifras,.estante .min,.fecha{font-size:.75rem;}
-.meta,.leer,.volver,.eyebrow,.puerta .todas,.lomo em,.chip.sub{font-size:.72rem;}
-.section-label .count,.end{font-size:.7rem;}
-.cat{letter-spacing:.09em;}
-/* Filtros cómodos para el dedo: 44 px de alto. */
-.chip,.chip.sub{min-height:2.75rem;padding:.5rem 1rem;}
-/* La cabecera de cada pieza: categoría a la izquierda, fecha a la derecha. */
-.cab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;
-  gap:.2rem 1rem;flex-wrap:wrap;margin:0 0 .35rem;}
-.estante .cab .cat,.app .cab .cat{margin:0;}
-.fecha{font-family:"IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;
-  color:var(--ink-soft);white-space:nowrap;}
-.app .cab{grid-column:2/-1;align-self:end;}
-@media (max-width:640px){
-  .app .cab{grid-column:1/-1;}
-}
-/* 2026-11-09 (detalles) — una puerta para quien tiene poco tiempo */
-.empieza{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;font-size:1.02rem;
-  line-height:1.45;color:var(--ink-soft);margin:0 0 1.6rem;text-wrap:pretty;}
-.empieza a{color:var(--ink);font-style:normal;font-weight:400;text-decoration:underline;
-  text-decoration-color:var(--lamp);text-decoration-thickness:1px;text-underline-offset:.22em;}
-.empieza a:hover{text-decoration-thickness:2px;}
-.empieza a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
-
-/* ══ AÑADIDO 2026-12-05 — una sola lista (maqueta aprobada por Alex) ══════ */
-/* el recuadro «El archivo en cifras» */
-.panel{background:var(--surface);border:1px solid var(--rule);border-radius:4px;
-  padding:1.5rem 1.6rem 1.2rem;margin:2.4rem 0 0;position:relative;}
-.panel::before{content:"";position:absolute;top:-1px;left:1.6rem;width:3rem;height:3px;background:var(--lamp);}
-.rotulo{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:400;letter-spacing:.15em;
-  text-transform:uppercase;color:var(--ink-soft);margin:0 0 1rem;}
-.grandes{display:flex;flex-wrap:wrap;gap:1.1rem 2.6rem;margin:0 0 1.5rem;padding-bottom:1.4rem;
-  border-bottom:1px solid var(--rule);}
-.grandes p{margin:0;}
-.grandes b{display:block;font-family:"Fraunces",Georgia,serif;font-weight:400;
-  font-size:clamp(2rem,6vw,2.75rem);line-height:1;letter-spacing:-.02em;color:var(--ink);
-  font-variant-numeric:tabular-nums lining-nums;}
-.grandes span{display:block;margin-top:.45rem;font-family:"IBM Plex Mono",monospace;font-size:.72rem;
-  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
-.temas{list-style:none;margin:0;padding:0;}
-.temas a{display:grid;grid-template-columns:9rem minmax(0,1fr) 1.6rem;align-items:center;gap:1rem;
-  min-height:2.75rem;padding:0 .6rem;margin:0 -.6rem;border-radius:3px;text-decoration:none;color:inherit;
-  transition:background .15s;}
-.temas a:hover{background:var(--shade);}
-.temas a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-.temas .barra{display:block;height:.6rem;}
-.temas .barra i{display:block;height:100%;width:calc(var(--p) * 1%);background:var(--c);
-  border-radius:0 4px 4px 0;opacity:.92;transition:opacity .15s;}
-.temas a:hover .barra i{opacity:1;}
-.temas .n{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink);text-align:right;
-  font-variant-numeric:tabular-nums;}
-.panel .pie{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.03em;
-  color:var(--ink-soft);margin:1rem 0 0;line-height:1.5;}
-
-/* «Lo publicado»: las más recientes */
-.ultimas{list-style:none;margin:0 0 1.3rem;padding:0;}
-.ultimas li{border-bottom:1px solid var(--rule);}
-.ultimas li:last-child{border-bottom:none;}
-.ultimas a{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.1rem 1.3rem;align-items:start;
-  padding:1.1rem .8rem;margin:0 -.8rem;text-decoration:none;color:inherit;border-radius:3px;
-  transition:background .18s;}
-.ultimas a:hover{background:var(--shade);}
-.ultimas a:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--lamp);}
-.ultimas .mini{grid-row:1/span 4;width:8rem;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;
-  border-radius:6px;background:var(--rule);border-bottom:3px solid var(--c);}
-.ultimas .cab{grid-column:2;margin:0 0 .25rem;}
-.ultimas .cat,.app .cat{flex-wrap:wrap;row-gap:0;}  /* la subcategoría larga baja entera */
-.ultimas h3{grid-column:2;font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.3rem;
-  line-height:1.2;letter-spacing:-.008em;margin:0 0 .2rem;text-wrap:balance;}
-.ultimas .sub{grid-column:2;font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;
-  font-size:.98rem;color:var(--ink-soft);margin:0 0 .5rem;line-height:1.35;text-wrap:pretty;}
-.ultimas .cifras{grid-column:2;margin:0;}
-/* el espejo en artifact no carga imágenes de fuera: va sin miniatura */
-.ultimas a.sin-mini{grid-template-columns:minmax(0,1fr);}
-.ultimas a.sin-mini>*{grid-column:1;}
-.vertodo{display:flex;flex-direction:column;gap:.7rem;text-decoration:none;color:var(--ink);
-  background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:1rem 1.3rem 1.05rem;
-  margin:0 0 3.6rem;transition:border-color .18s;}
-.vertodo:hover{border-color:var(--ink-soft);}
-.vertodo:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-.vertodo .franja{display:flex;gap:2px;height:.4rem;}
-.vertodo .franja i{flex:var(--n) 1 0;background:var(--c);border-radius:1px;}
-.vertodo .txt{display:flex;justify-content:space-between;align-items:center;gap:1rem;
-  font-family:"IBM Plex Mono",monospace;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;}
-.vertodo .txt span:last-child{transition:transform .18s;}
-.vertodo:hover .txt span:last-child{transform:translateX(3px);}
-
-/* la lista única: la tarjeta de app sirve para todas; suma las cifras */
-.app .cifras{display:flex;margin:.6rem 0 0;}
-.app .mini{border-bottom:3px solid var(--c);align-self:start;margin-top:.2rem;}
-
-@media (max-width:640px){
-  .panel{padding:1.25rem 1.15rem 1rem;}
-  .panel::before{left:1.15rem;}
-  .grandes{gap:1rem 1.8rem;}
-  .grandes b{font-size:1.9rem;}
-  .temas a{grid-template-columns:7.4rem minmax(0,1fr) 1.4rem;gap:.7rem;}
-  .ultimas a{grid-template-columns:5.2rem minmax(0,1fr);gap:.1rem .95rem;padding:1rem .6rem;margin:0 -.6rem;}
-  .ultimas .mini{width:5.2rem;grid-row:1/span 2;}
-  .ultimas h3{font-size:1.16rem;}
-  .ultimas .sub,.ultimas .cifras{grid-column:1/-1;}
-  .ultimas .sub{margin-top:.35rem;}
-}
-@media (min-width:1024px){
-  .ultimas h3{font-size:1.42rem;}
-  .ultimas .sub{font-size:1.06rem;}
-}
-
-.priv h2{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.3rem;margin:2.2rem 0 .4rem;}
-.priv p{margin:0;color:var(--ink-soft);}
-.priv .volver{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.15em;
-  text-transform:uppercase;color:var(--lamp);text-decoration:none;}
+@media(max-width:760px){footer .in{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.priv{max-width:40em;padding-bottom:80px}
+.priv h2{font:400 25px/1.2 var(--t);letter-spacing:-.01em;margin:36px 0 8px}
+.priv p{font-size:18px;line-height:1.6;text-wrap:pretty}
+.priv form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}
+.priv label{flex:1 0 100%;color:var(--soft)}
+.priv input[type=email]{flex:1 1 15em;height:50px;padding:0 14px;border:1px solid var(--soft);border-radius:4px;background:none;font-size:17px}
+.priv form button{height:50px;padding:0 24px;border:0;border-radius:25px;background:var(--ink);color:var(--bg);cursor:pointer}
+.priv form button:disabled{opacity:.5}#sus-estado{margin-top:14px}
 </style>
-<main class="wrap priv">
-  <header class="hero">
-    <p class="eyebrow"><a class="volver" href="../">&larr; Archivo</a></p>
+</head>
+<body>
+<div class="band"><div class="in barra"><a href="../">&larr; Archivo</a><button id="toggle" type="button" aria-label="Cambiar entre claro y oscuro"></button></div></div>
+<main class="band"><div class="in">
+  <header class="entrada">
     <h1>Aviso de privacidad</h1>
     <p class="lede">Para quienes dejan un comentario, un «me gusta» o su correo en este archivo.</p>
   </header>
+  <div class="priv">
   <h2>Quién es responsable</h2>
   <p>Alejandro Vázquez, autor de este archivo, con domicilio en la Ciudad de México.</p>
   <h2>Qué datos se recaban</h2>
@@ -488,22 +97,33 @@ h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
   <h2>Para qué se usan</h2>
   <p>Los comentarios y los «me gusta» son para que el autor sepa qué le sirvió a alguien: solo él los lee y no se publican. El correo se usa solo para avisarte cuando se publique una pieza nueva. Nada se usa para publicidad, nada se vende y nada se comparte con nadie.</p>
   <h2>Dónde se guardan</h2>
-  <p>En una hoja de cálculo privada de Google, en la cuenta personal del responsable, que es el único con acceso. Los avisos salen de esa misma cuenta. Tu navegador recuerda, solo en tu equipo, el tema de color y si ya diste «me gusta» o cerraste el recuadro; eso no sale de tu equipo.</p>
+  <p>En una hoja de cálculo privada de Google, en la cuenta personal del responsable, que es el único con acceso. Los avisos salen de esa misma cuenta. Tu navegador recuerda, solo en tu equipo, el tema de color, qué temas ya leíste y si ya diste «me gusta» o cerraste el recuadro; eso no sale de tu equipo.</p>
   <h2>Cómo darte de baja o borrar lo que escribiste</h2>
   <p>Cada aviso trae un enlace para darte de baja con un clic; también puedes escribir tu correo en el formulario de abajo. Si quieres que se borre un comentario tuyo, pídelo con otro comentario en la misma pieza, diciendo más o menos qué decía, y se borra. Con eso ejerces tus derechos de acceso, rectificación, cancelación y oposición.</p>
   <h2>Cambios a este aviso</h2>
   <p>Si este aviso cambia, la versión vigente estará siempre en esta página.</p>
-  <section class="sus" style="margin-top:2.6rem" aria-labelledby="baja-h">
-    <h2 id="baja-h">Darme de baja</h2>
-    <form id="sus-form" action="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" method="post">
-      <input type="hidden" name="accion" value="baja">
-      <label class="oculto" for="baja-correo">Tu correo</label>
-      <input id="baja-correo" name="correo" type="email" required autocomplete="email" placeholder="tu@correo.com">
-      <button type="submit">Darme de baja</button>
-    </form>
-    <p class="estado" id="sus-estado" role="status" hidden></p>
-  </section>
+  <h2 id="baja-h">Darme de baja</h2>
+  <form id="sus-form" action="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" method="post" aria-labelledby="baja-h">
+    <input type="hidden" name="accion" value="baja">
+    <label for="baja-correo">Tu correo</label>
+    <input id="baja-correo" name="correo" type="email" required autocomplete="email" placeholder="tu@correo.com">
+    <button type="submit">Darme de baja</button>
+  </form>
+  <p id="sus-estado" role="status" hidden></p>
+  </div>
+</div></main>
+<footer class="band"><div class="in"><p><strong>Sobre este archivo.</strong> Existe para tener las cosas en un solo lugar y poder compartirlas. No se vende nada. Si algo de aquí te sirve para pensar, ya cumplió.</p><div><p>Alejandro Vázquez · Ciudad de México</p><p>Actualizado diciembre 2026</p><p><a href="../privacidad/">Privacidad</a></p></div></div></footer>
 <script>
+{/* tema.js — claro u oscuro, con la misma clave que usan todas las piezas. */
+const raiz=document.documentElement;
+document.querySelector('#toggle').addEventListener('click',()=>{
+  const cur=raiz.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),nx=cur==='dark'?'light':'dark';
+  raiz.dataset.theme=nx;try{localStorage.setItem('av-tema',nx)}catch(e){}});
+/* la figura tocada viaja a la portada de la pieza, donde el navegador lo sabe
+   hacer (view transitions entre páginas); donde no, se abre como siempre */
+const viaja=c=>{document.querySelectorAll('canvas').forEach(x=>x.style.viewTransitionName='');if(c)c.style.viewTransitionName='figura'};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){const c=a.querySelector('canvas[data-figura]');if(c)viaja(c)}});
+addEventListener('pageshow',()=>viaja(null));}
 (function(){
   var f=document.getElementById('sus-form');
   if(f){
@@ -518,12 +138,5 @@ h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
   }
 })();
 </script>
-  <footer class="end" style="margin-top:4rem">
-    <span>Alejandro Vázquez · Ciudad de México</span>
-    <span>Actualizado diciembre 2026</span>
-  </footer>
-</main>
-<script>
-try{var sv=localStorage.getItem('av-tema');if(sv)document.documentElement.setAttribute('data-theme',sv);}catch(e){}
-</script>
+</body>
 </html>

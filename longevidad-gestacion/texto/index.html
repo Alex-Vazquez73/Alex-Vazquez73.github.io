@@ -14,12 +14,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,300;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,300;1,6..72,400&display=swap">
 <style>
 :root{
   --ground:#EBEDF1; --surface:#F5F6F8; --ink:#141A22; --ink-soft:#58616F;
   --rule:#D2D8E0; --lamp:#8A5E0F; --lamp-glow:rgba(216,162,74,.16); --shade:rgba(20,26,34,.06);
-  --measure:35rem;
+  --measure:35rem; --rotulo:.95rem; /* 2026-12-22: nada de lo que se lee baja de 15 px */
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -49,50 +49,48 @@ body{
 .lamp{position:absolute;top:-14rem;left:50%;transform:translateX(-50%);
   width:min(60rem,150vw);height:34rem;pointer-events:none;
   background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--lamp-glow),transparent 70%);}
-.eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.19em;
-  text-transform:uppercase;color:var(--ink-soft);margin:0 0 2.1rem;}
+.eyebrow{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 2.1rem;font-weight:400;}
 .cover h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
   font-size:clamp(2.6rem,8.5vw,4.1rem);line-height:1.03;letter-spacing:-.022em;
   margin:0 0 1.3rem;text-wrap:balance;}
 .subtitle{font-family:"Fraunces",Georgia,serif;font-weight:300;font-style:italic;
   font-size:clamp(1.15rem,3.4vw,1.42rem);line-height:1.4;color:var(--ink-soft);
   margin:0 0 2.6rem;text-wrap:balance;}
-.byline{font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.05em;
-  color:var(--ink-soft);margin:0;padding-top:1.5rem;border-top:1px solid var(--rule);}
-.stats{display:flex;gap:2.2rem;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;
-  font-size:.72rem;letter-spacing:.05em;color:var(--ink-soft);margin:.9rem 0 0;
-  font-variant-numeric:tabular-nums;}
+.byline{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
+  color:var(--ink-soft);margin:0;padding-top:1.5rem;border-top:1px solid var(--rule);font-weight:400;}
+.stats{display:flex;gap:2.2rem;flex-wrap:wrap;font-family:"Newsreader",Georgia,serif;
+  font-size:var(--rotulo);color:var(--ink-soft);margin:.9rem 0 0;
+  font-variant-numeric:tabular-nums;font-weight:400;}
 
 .cartucho{margin:3.5rem 0 1rem;padding:1.9rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
-.cartucho p.lead{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.17em;
-  text-transform:uppercase;color:var(--ink-soft);margin:0 0 1.5rem;}
+.cartucho p.lead{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 1.5rem;font-weight:400;}
 .st-grid{display:grid;gap:1.15rem;}
 .st{display:grid;grid-template-columns:2.6rem 1fr;gap:.9rem;align-items:baseline;
   text-decoration:none;color:inherit;padding:.45rem .55rem;margin:-.45rem -.55rem;border-radius:2px;}
 a.st:hover,a.st:focus-visible{background:var(--shade);outline:none;}
 a.st:focus-visible{box-shadow:0 0 0 2px var(--lamp);}
-.st .rn{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--lamp);letter-spacing:.08em;}
+.st .rn{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);font-weight:400;}
 .st .nm{font-family:"Fraunces",Georgia,serif;font-size:1.06rem;font-weight:400;}
-.st .ds{display:block;font-size:.92rem;color:var(--ink-soft);font-style:italic;margin-top:.12rem;}
+.st .ds{display:block;font-size:var(--rotulo);color:var(--ink-soft);font-style:italic;margin-top:.12rem;}
 
 /* el aviso del espejo: la pieza se mudó y esta copia lo dice arriba */
 .aviso{background:var(--surface);border:1px solid var(--rule);
   border-left:2px solid var(--lamp);border-radius:2px;
   padding:1.05rem 1.2rem;margin:4.5rem 0 0;
-  font-family:"IBM Plex Mono",monospace;font-size:.75rem;line-height:1.7;
-  color:var(--ink-soft);}
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);line-height:1.7;
+  color:var(--ink-soft);font-weight:400;}
 .aviso strong{color:var(--ink);font-weight:500;}
 .aviso a{color:var(--lamp);text-decoration:none;border-bottom:1px solid var(--lamp);
   word-break:break-word;}
 .aviso a:hover{color:var(--ink);border-color:var(--ink);}
 .con-aviso .cover{padding-top:3rem;}
-@media (max-width:640px){.aviso{margin-top:4rem;font-size:.72rem;padding:.95rem 1rem;}
+@media (max-width:640px){.aviso{margin-top:4rem;font-size:var(--rotulo);padding:.95rem 1rem;}
   .con-aviso .cover{padding-top:2.2rem;}}
 
 .abstract{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
   padding:1.9rem 1.8rem 1.2rem;margin:0 0 3.2rem;border-radius:2px;}
-.abstract h3{margin:0 0 1.2rem;font-family:"IBM Plex Mono",monospace;font-weight:500;
-  font-size:.72rem;letter-spacing:.17em;text-transform:uppercase;color:var(--lamp);}
+.abstract h3{margin:0 0 1.2rem;font-family:"Newsreader",Georgia,serif;font-weight:500;
+  font-size:var(--rotulo);color:var(--lamp);}
 .abstract p{font-size:.985rem;line-height:1.68;color:var(--ink-soft);margin:0 0 1.05rem;}
 .abstract p strong{color:var(--ink);font-weight:600;}
 
@@ -103,8 +101,7 @@ a.st:focus-visible{box-shadow:0 0 0 2px var(--lamp);}
 #introduccion .part-title{display:none;}
 h3{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:1.24rem;line-height:1.3;
   letter-spacing:-.005em;margin:3.2rem 0 1.1rem;text-wrap:balance;}
-h4{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.74rem;letter-spacing:.15em;
-  text-transform:uppercase;color:var(--ink-soft);margin:2.4rem 0 1rem;}
+h4{font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:var(--rotulo);color:var(--ink-soft);margin:2.4rem 0 1rem;}
 p{margin:0 0 1.35rem;}
 strong{font-weight:600;color:var(--ink);}
 em{font-style:italic;}
@@ -112,7 +109,7 @@ blockquote{margin:2.5rem 0;padding:0 0 0 1.6rem;border-left:2px solid var(--lamp
   font-family:"Fraunces",Georgia,serif;font-size:1.24rem;line-height:1.45;font-weight:300;
   color:var(--ink);text-wrap:pretty;}
 blockquote strong{font-weight:600;}
-.nota-final{color:var(--ink-soft);font-size:.86rem;line-height:1.62;}
+.nota-final{color:var(--ink-soft);font-size:var(--rotulo);line-height:1.62;}
 
 #rail{position:fixed;top:50%;transform:translateY(-50%);left:2.2rem;z-index:40;display:none;}
 #rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15rem;}
@@ -122,8 +119,8 @@ blockquote strong{font-weight:600;}
 #rail a:hover{color:var(--ink);}
 #rail a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
 #rail a.on{color:var(--ink);border-left-color:var(--lamp);}
-#rail .num{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-align:right;opacity:.8;}
-#rail .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.11em;text-transform:uppercase;}
+#rail .num{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);text-align:right;opacity:.8;font-weight:400;}
+#rail .lbl{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);font-weight:400;}
 @media (min-width:1180px){#rail{display:block;}}
 
 .topbar{position:fixed;top:1.15rem;right:1.15rem;z-index:50;display:flex;gap:.5rem;
@@ -132,10 +129,10 @@ blockquote strong{font-weight:600;}
    texto. Se esconde al bajar y vuelve en cuanto se hace el gesto de subir. */
 .topbar.oculta{transform:translateY(-160%);opacity:0;pointer-events:none;}
 .topbar a,.topbar button{background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule);
-  font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
   padding:.5rem .8rem;border-radius:2px;cursor:pointer;text-decoration:none;
   transition:color .2s,border-color .2s;display:inline-flex;align-items:center;
-  min-height:2.6rem;}
+  min-height:2.6rem;font-weight:400;}
 .topbar a:hover,.topbar button:hover{color:var(--ink);border-color:var(--ink-soft);}
 .topbar a:focus-visible,.topbar button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
 
@@ -149,8 +146,7 @@ blockquote strong{font-weight:600;}
 .colofon a:hover{border-color:var(--lamp);}
 
 .end{margin-top:5rem;padding-top:2.5rem;border-top:1px solid var(--rule);
-  font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.13em;
-  text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-weight:400;}
 .end a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--rule);}
 .end a:hover{color:var(--lamp);border-color:var(--lamp);}
 html{scroll-behavior:smooth;}
@@ -173,7 +169,7 @@ html{scroll-behavior:smooth;}
   .cover h1{font-size:clamp(2.3rem,9.5vw,3.1rem);letter-spacing:-.02em;}
   .subtitle{font-size:1.18rem;margin-bottom:2rem;}
   .eyebrow{margin-bottom:1.6rem;}
-  .stats{gap:.4rem 1.4rem;font-size:.7rem;}
+  .stats{gap:.4rem 1.4rem;font-size:var(--rotulo);}
   .cartucho{margin:2.6rem 0 .5rem;padding:1.5rem 0;}
   .st .nm{font-size:1.1rem;}
   .st .ds{font-size:.95rem;}
@@ -183,9 +179,9 @@ html{scroll-behavior:smooth;}
   h3{font-size:1.28rem;margin:2.7rem 0 .9rem;}
   blockquote{font-size:1.2rem;margin:2rem 0;padding-left:1.2rem;}
   figure.fig,.tabla{width:94vw;}
-  figcaption{font-size:.735rem;}
-  .tabla table{font-size:.8rem;}
-  .tabla th{font-size:.7rem;}
+  figcaption{font-size:var(--rotulo);}
+  .tabla table{font-size:var(--rotulo);}
+  .tabla th{font-size:var(--rotulo);}
   .tabla th,.tabla td{padding:.55rem .7rem;}
   aside.recuadro{padding:1.25rem 1.2rem .9rem;margin:2.2rem 0;}
   aside.recuadro p{font-size:1.04rem;}
@@ -197,18 +193,18 @@ html{scroll-behavior:smooth;}
    El pie se queda en tipografía mono, como el resto del aparato.        */
 figure.fig{margin:3.6rem 0;width:min(50rem,92vw);margin-left:50%;transform:translateX(-50%);}
 figure.fig img{width:100%;height:auto;display:block;border:1px solid var(--rule);border-radius:2px;}
-figcaption{font-family:"IBM Plex Mono",monospace;font-size:.715rem;line-height:1.6;
-  color:var(--ink-soft);margin:.95rem 0 0;padding-left:.1rem;}
+figcaption{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);line-height:1.6;
+  color:var(--ink-soft);margin:.95rem 0 0;padding-left:.1rem;font-weight:400;}
 figcaption .n{color:var(--lamp);letter-spacing:.06em;}
 
 .tabla{margin:3.2rem 0;width:min(50rem,92vw);margin-left:50%;transform:translateX(-50%);}
 .tabla-scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:2px;
   -webkit-overflow-scrolling:touch;}
-.tabla table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;
-  font-size:.755rem;line-height:1.52;font-variant-numeric:tabular-nums;}
+.tabla table{border-collapse:collapse;width:100%;font-family:"Newsreader",Georgia,serif;
+  font-size:var(--rotulo);line-height:1.52;font-variant-numeric:tabular-nums;font-weight:400;}
 .tabla th,.tabla td{padding:.6rem .8rem;text-align:left;vertical-align:top;
   border-bottom:1px solid var(--rule);}
-.tabla th{color:var(--lamp);font-weight:500;font-size:.665rem;letter-spacing:.1em;
+.tabla th{color:var(--lamp);font-weight:500;font-size:var(--rotulo);letter-spacing:.1em;
   text-transform:uppercase;background:var(--surface);white-space:nowrap;}
 .tabla tbody tr:last-child td{border-bottom:none;}
 .tabla td strong{color:var(--ink);}
@@ -221,8 +217,7 @@ aside.recuadro{background:var(--surface);border:1px solid var(--rule);
 aside.recuadro p{font-size:.985rem;line-height:1.66;color:var(--ink-soft);margin:0 0 1rem;}
 aside.recuadro p:last-child{margin-bottom:0;}
 aside.recuadro p strong{color:var(--ink);}
-aside.recuadro .marca{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--lamp);display:block;margin:0 0 .9rem;}
+aside.recuadro .marca{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);display:block;margin:0 0 .9rem;font-weight:400;}
 
 ul{margin:0 0 1.5rem;padding-left:1.15rem;}
 li{margin:0 0 .62rem;padding-left:.2rem;}
@@ -238,7 +233,7 @@ li::marker{color:var(--lamp);}
    largo de línea (~62 caracteres, que es donde la lectura larga cansa
    menos), y el aire lateral y vertical se duplica.                     */
 @media (min-width:1024px){
-  :root{--measure:44rem;}
+  :root{--measure:44rem;--rotulo:1.06rem;}
   body{font-size:1.42rem;line-height:1.74;}
   .wrap{padding:0 3rem 11rem;}
   .cover{padding:9rem 0 5.5rem;}
@@ -249,9 +244,9 @@ li::marker{color:var(--lamp);}
   .part-title{margin:7rem 0 3.2rem;padding-top:3.6rem;}
   blockquote{font-size:1.44rem;margin:3rem 0;padding-left:2rem;}
   figure.fig,.tabla{width:min(60rem,90vw);}
-  figcaption{font-size:.8rem;}
-  .tabla table{font-size:.85rem;}
-  .tabla th{font-size:.72rem;}
+  figcaption{font-size:var(--rotulo);}
+  .tabla table{font-size:var(--rotulo);}
+  .tabla th{font-size:var(--rotulo);}
   .tabla th,.tabla td{padding:.72rem .95rem;}
   aside.recuadro{padding:2rem 2.1rem 1.5rem;margin:3.4rem 0;}
   aside.recuadro p{font-size:1.16rem;line-height:1.7;}
@@ -275,8 +270,7 @@ li::marker{color:var(--lamp);}
 .c-mat{--c:var(--lila);} .c-mis{--c:var(--magenta);}
 .catline{margin:1.2rem 0 0;}
 .cat{display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;
-  font-family:"IBM Plex Mono",monospace;font-size:.75rem;letter-spacing:.09em;
-  text-transform:uppercase;color:var(--ink-soft);min-height:2rem;}
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);min-height:2rem;font-weight:400;}
 .cat i{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;background:var(--c);flex:none;}
 .cat b{color:var(--ink);font-weight:500;}
 .cat:hover{color:var(--ink);}

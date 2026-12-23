@@ -1,586 +1,374 @@
 <!doctype html>
 <html lang="es">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{const t=localStorage.getItem('av-tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Archivo — Alejandro Vázquez</title>
 <meta name="description" content="Aplicaciones para recorrer la filosofía, la economía, la ciencia y el misticismo. Se hacen para entender algo, no para convencer a nadie; si de paso incomodan un poco, mejor.">
 <meta property="og:title" content="Archivo — Alejandro Vázquez">
 <meta property="og:description" content="Aplicaciones para recorrer la filosofía, la economía, la ciencia y el misticismo. Se hacen para entender algo, no para convencer a nadie; si de paso incomodan un poco, mejor.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://alex-vazquez73.github.io/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,300;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="icon" href="https://alex-vazquez73.github.io/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="https://alex-vazquez73.github.io/favicon.ico" sizes="any">
 <meta property="og:image" content="https://alex-vazquez73.github.io/tarjeta.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
 <style>
-:root{
-  --ground:#EBEDF1; --surface:#F5F6F8; --ink:#141A22; --ink-soft:#58616F;
-  --rule:#D2D8E0; --lamp:#8A5E0F; --lamp-glow:rgba(216,162,74,.16); --shade:rgba(20,26,34,.05);
-  --tool:#2E6B66; --tool-soft:rgba(46,107,102,.09);
+/* archivo.css — estilo común de la portada, la lista, la privacidad y la
+   página de error (2026-12-22). construir_indice.py lo escribe dentro de cada
+   página: no se publica suelto. Paleta «la madrugada» y los cinco colores de
+   categoría, los de siempre. Dos tipografías: Fraunces para títulos y
+   Newsreader para todo lo demás. Nada por debajo de 15 px. */
+:root{color-scheme:light;
+  --bg:#EBEDF1;--ink:#141A22;--soft:#58616F;--rule:#C9D0DA;--lamp:#8A5E0F;
+  --eco:#E05200;--sci:#089600;--fil:#7C8694;--mat:#8B5CF6;--mis:#E6009E;
+  --t:"Fraunces",Georgia,serif;--b:"Newsreader",Georgia,"Times New Roman",serif;--lado:max(5vw,20px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0E1218;--ink:#E6E4DF;--soft:#98A0AC;--rule:#242C37;--lamp:#D8A24A;
+  --eco:#FF7A1A;--sci:#39FF14;--fil:#9AA3AF;--mat:#C4A1FF;--mis:#FF2BD6}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0E1218;--ink:#E6E4DF;--soft:#98A0AC;--rule:#242C37;--lamp:#D8A24A;
+  --eco:#FF7A1A;--sci:#39FF14;--fil:#9AA3AF;--mat:#C4A1FF;--mis:#FF2BD6}
+.c-eco{--c:var(--eco)}.c-sci{--c:var(--sci)}.c-fil{--c:var(--fil)}.c-mat{--c:var(--mat)}.c-mis{--c:var(--mis)}
+@view-transition{navigation:auto}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--b);overflow-x:hidden;overflow-x:clip;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+a{color:inherit}button,input{font:inherit;color:inherit}[hidden]{display:none!important}
+canvas{display:block;color:var(--c,var(--soft))}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+.band{padding-inline:var(--lado)}.in{max-width:1240px;margin-inline:auto}
+.cat{display:flex;align-items:center;gap:9px}.cat::before,.pt{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+
+/* interruptor de tema: medio disco claro, medio oscuro */
+#toggle{width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:50%;flex:none}
+#toggle::before{content:"";width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+#toggle:hover{color:var(--lamp)}
+
+/* buscador y filtros, los mismos en la portada y en la lista */
+.cab{display:grid;gap:18px;margin-bottom:30px}
+.cab h2{font:400 clamp(30px,3.4vw,44px)/1.08 var(--t);letter-spacing:-.018em}
+#q{width:100%;height:56px;border:0;border-bottom:1px solid var(--ink);background:none;font-size:20px;padding:0;border-radius:0;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:var(--soft);opacity:1}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--lado));padding:3px var(--lado)}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 17px;border:1px solid var(--rule);border-radius:22px;background:none;cursor:pointer}
+.chips button:hover{border-color:var(--soft)}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#n{color:var(--soft)}#nada{padding:40px 0;font-size:20px}
+
+/* pie */
+footer{border-top:1px solid var(--rule);padding-block:44px 60px}
+footer .in{display:grid;grid-template-columns:1.6fr 1fr;gap:30px 60px}
+footer .in>p:first-child{font-size:19px;max-width:34em}
+footer div p{color:var(--soft)}
+
+/* páginas interiores: lista, privacidad y error */
+.barra{display:flex;justify-content:space-between;align-items:center;padding-block:18px}
+.barra a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.barra a:hover{text-decoration:underline;text-underline-offset:5px}
+.entrada{padding-block:clamp(26px,5vw,64px) clamp(30px,4vw,50px)}
+.entrada h1{font:400 clamp(40px,6vw,76px)/1.02 var(--t);letter-spacing:-.025em;text-wrap:balance}
+.entrada .lede{font-size:clamp(18px,1.7vw,22px);line-height:1.45;color:var(--soft);max-width:34em;margin-top:16px;text-wrap:pretty}
+
+@media(max-width:760px){footer .in{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* ── la portada: el lienzo queda fijo detrás y los textos se deslizan encima ── */
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;max-height:1000px;overflow:hidden}
+#cielo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#viajera{position:absolute;pointer-events:none}
+.top{position:absolute;inset:0 0 auto;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;padding:16px var(--lado)}
+.top h1{font:400 21px/1.15 var(--t);letter-spacing:-.01em;margin-right:auto}
+.top h1 span{display:block;font:400 15px/1.4 var(--b);letter-spacing:0;color:var(--soft)}
+.top nav{display:flex;gap:22px}.top nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;white-space:nowrap}
+.top nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.tira{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.tira::-webkit-scrollbar{display:none}.tira:focus-visible{outline-offset:-4px}
+.tira article{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--lado) 118px}
+.tira h2{font:400 clamp(36px,5.2vw,68px)/1.03 var(--t);letter-spacing:-.022em;max-width:11.5em;text-wrap:balance;margin:8px 0 14px}
+.tira .sub{font-size:clamp(17px,1.5vw,21px);line-height:1.4;color:var(--soft);max-width:31em;text-wrap:pretty}
+.ir{align-self:flex-start;margin-top:22px;min-height:48px;display:inline-flex;align-items:center;padding:0 24px;border-radius:24px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500}
+.ir:hover{background:var(--c)}
+.mando{position:absolute;inset:auto 0 0;z-index:2;display:flex;align-items:center;gap:14px;padding:0 var(--lado) 30px}
+.mando button{width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--bg);cursor:pointer;display:grid;place-items:center}
+.mando button:hover:not(:disabled){border-color:var(--ink)}.mando button:disabled{opacity:.35;cursor:default}
+.mando svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+#cuenta{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.regla{flex:1;display:flex;gap:4px}.regla i{flex:1;height:3px;border-radius:2px;background:var(--c);opacity:.28}.regla i.si{opacity:1}
+
+.lema{padding-block:clamp(56px,8vw,110px)}
+.lema p{font:300 clamp(25px,3.4vw,44px)/1.24 var(--t);letter-spacing:-.012em;max-width:25em;text-wrap:pretty}
+#sigue{display:grid;grid-template-columns:72px 1fr auto;align-items:center;gap:18px;border-block:1px solid var(--rule);padding-block:14px;margin-bottom:clamp(44px,6vw,80px);text-decoration:none}
+#sigue canvas{width:72px;height:72px}#sigue b{display:block;font:400 20px/1.2 var(--t)}#sigue span{color:var(--soft)}#sigue b{color:var(--ink)}
+#sigue i{font-style:normal}#sigue:hover i{text-decoration:underline;text-underline-offset:5px}
+
+/* ── las piezas ── */
+#rejilla{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px 20px}
+#rejilla a{display:block;height:100%;text-decoration:none}
+#rejilla .f{aspect-ratio:1;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+#rejilla canvas{width:100%;height:100%}
+#rejilla a:hover .f{background:var(--c);border-color:var(--c)}#rejilla a:hover canvas{filter:brightness(0)}
+#rejilla h3{font:400 19px/1.2 var(--t);letter-spacing:-.006em;margin:12px 0 5px;text-wrap:balance}
+#rejilla p{font-size:15px;line-height:1.4;color:var(--soft)}#rejilla .d{display:none}
+#rejilla.libre li:first-child{grid-area:span 2/span 2}#rejilla.libre li:first-child a{display:flex;flex-direction:column}
+#rejilla.libre li:first-child .f{aspect-ratio:auto;flex:1;min-height:320px}
+#rejilla.libre li:first-child h3{font-size:clamp(26px,2.5vw,34px);line-height:1.1;letter-spacing:-.015em}
+#rejilla.libre li:first-child .d{display:block;font-size:17px;margin-bottom:4px}
+.mas{margin-top:34px}.mas a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px;text-decoration-thickness:1px}
+
+/* ── hilos ── */
+.hilos{padding-block:clamp(70px,9vw,130px) clamp(50px,7vw,90px)}
+.hilos>h2,.cifras>h2{font:400 clamp(30px,3.4vw,44px)/1.08 var(--t);letter-spacing:-.018em}
+.hilos>h2+p{color:var(--soft);max-width:36em;margin-top:10px;font-size:19px}
+.hilo{padding-top:clamp(40px,5vw,64px)}
+.hilo h3{font:300 clamp(23px,2.3vw,31px)/1.2 var(--t);letter-spacing:-.01em;margin-bottom:22px}
+.hilo ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.hilo a{display:block;position:relative;text-decoration:none;padding-right:22px;height:100%}
+.hilo canvas{width:84px;height:84px;background:var(--bg);position:relative;z-index:1;margin-bottom:12px}
+.hilo li:not(:last-child) a::before{content:"";position:absolute;top:42px;left:92px;right:8px;height:1px;background:var(--soft)}
+.hilo b{display:block;font:400 18px/1.22 var(--t);text-wrap:balance}
+.hilo a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.hilo span{display:block;color:var(--soft);font-size:16px;line-height:1.42;margin-top:6px}
+
+/* ── el archivo en cifras: cada figura es una pieza ── */
+.cifras{border-top:1px solid var(--rule);padding-block:clamp(60px,8vw,110px)}
+.cifras .par{display:grid;grid-template-columns:1fr 1.15fr;gap:40px clamp(40px,6vw,100px);margin-top:clamp(28px,4vw,48px)}
+.grandes{display:grid;grid-template-columns:1fr 1fr;gap:32px 24px;align-content:start}
+.grandes b{display:block;font:300 clamp(40px,5.4vw,74px)/1 var(--t);letter-spacing:-.03em;font-variant-numeric:lining-nums}
+.grandes p>span{display:block;color:var(--soft);margin-top:8px}
+.temas a{display:grid;grid-template-columns:8.2em 1fr auto;align-items:center;gap:14px;min-height:60px;border-bottom:1px solid var(--rule);text-decoration:none}
+.temas li:first-child a{border-top:1px solid var(--rule)}
+.temas span.u{display:flex;flex-wrap:wrap;gap:6px}.temas canvas{width:42px;height:42px}
+.temas b{font:400 24px/1 var(--t);font-variant-numeric:lining-nums tabular-nums}
+.temas a:hover .cat{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.cifras .nota{color:var(--soft);font-size:15px;margin-top:26px}
+
+@media(min-width:820px){.tira h2{max-width:min(11.5em,42vw)}.tira .sub{max-width:min(31em,40vw)}}
+@media(max-width:1080px){#rejilla{grid-template-columns:repeat(4,minmax(0,1fr))}#rejilla h3{font-size:17px}}
+.grandes b{white-space:nowrap}
+@media(max-width:1000px){.cifras .par{grid-template-columns:1fr}}
+@media(max-width:760px){.hilo ol,.cifras .par{grid-template-columns:1fr}
+  .hilo a{display:grid;grid-template-columns:64px 1fr;column-gap:18px;padding:0 0 24px}
+  .hilo canvas{width:64px;height:64px;grid-row:1/3;margin:0}.hilo b{align-self:end}
+  .hilo li:not(:last-child) a::before{top:66px;bottom:2px;left:32px;right:auto;width:1px;height:auto}}
+@media(max-width:640px){
+  .top nav{order:3;width:100%}.top{padding-top:12px}
+  .tira article{padding-bottom:96px}.mando{padding-bottom:22px}.ir{margin-top:18px}
+  .tira h2{font-size:clamp(32px,9.4vw,42px)}
+  #sigue{grid-template-columns:56px 1fr;gap:14px}#sigue canvas{width:56px;height:56px}#sigue i{display:none}
+  #rejilla{grid-template-columns:1fr;gap:0}#rejilla li{border-top:1px solid var(--rule)}
+  #rejilla.libre li:first-child{grid-area:auto}
+  #rejilla a,#rejilla.libre li:first-child a{display:grid;grid-template-columns:76px 1fr;column-gap:16px;align-content:center;padding-block:12px}
+  #rejilla .f,#rejilla.libre li:first-child .f{grid-row:1/3;width:76px;height:76px;min-height:0;border:0}
+  #rejilla h3,#rejilla.libre li:first-child h3{font-size:19px;line-height:1.18;letter-spacing:-.006em;margin:0 0 3px;align-self:end}#rejilla.libre li:first-child .d{display:none}
+  .temas a{grid-template-columns:1fr auto;padding-block:12px;gap:8px 14px}.temas .u{grid-area:2/1/3/3}
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --ground:#0E1218; --surface:#151B23; --ink:#E6E4DF; --ink-soft:#98A0AC;
-    --rule:#242C37; --lamp:#D8A24A; --lamp-glow:rgba(216,162,74,.10); --shade:rgba(230,228,223,.04);
-    --tool:#7BBDB4; --tool-soft:rgba(123,189,180,.08);
-  }
-}
-:root[data-theme="dark"]{
-  --ground:#0E1218; --surface:#151B23; --ink:#E6E4DF; --ink-soft:#98A0AC;
-  --rule:#242C37; --lamp:#D8A24A; --lamp-glow:rgba(216,162,74,.10); --shade:rgba(230,228,223,.04);
-  --tool:#7BBDB4; --tool-soft:rgba(123,189,180,.08);
-}
-*{box-sizing:border-box;}
-html{overflow-x:clip;}
-body{background:var(--ground);color:var(--ink);
-  font-family:"Newsreader",Georgia,"Times New Roman",serif;
-  font-size:1.09rem;line-height:1.68;font-weight:300;margin:0;padding:0;overflow-x:hidden;
-  overflow-wrap:break-word;
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
-.wrap{max-width:46rem;margin:0 auto;padding:0 1.5rem 7rem;}
-
-.hero{position:relative;padding:7rem 0 3.5rem;}
-.lamp{position:absolute;top:-15rem;left:50%;transform:translateX(-50%);
-  width:min(64rem,155vw);height:36rem;pointer-events:none;
-  background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--lamp-glow),transparent 70%);}
-.eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.19em;
-  text-transform:uppercase;color:var(--ink-soft);margin:0 0 2rem;}
-h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
-  font-size:clamp(2.7rem,9vw,4.3rem);line-height:1.02;letter-spacing:-.025em;margin:0 0 1.5rem;}
-.lede{font-family:"Fraunces",Georgia,serif;font-weight:300;font-style:italic;
-  font-size:clamp(1.1rem,3.2vw,1.34rem);line-height:1.45;color:var(--ink-soft);
-  margin:0;max-width:32rem;text-wrap:pretty;}
-/* AÑADIDO 2026-10-06 — el total del archivo */
-.totales{display:flex;flex-wrap:wrap;gap:.35rem 1.6rem;margin:2rem 0 0;
-  font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.11em;
-  text-transform:uppercase;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
-.totales b{color:var(--ink);font-weight:500;}
-
-/* AÑADIDO — el aviso del espejo, con los tokens de siempre */
-.aviso{background:var(--surface);border:1px solid var(--rule);
-  border-left:2px solid var(--lamp);border-radius:2px;
-  padding:1.05rem 1.2rem;margin:4.5rem 0 0;
-  font-family:"IBM Plex Mono",monospace;font-size:.75rem;line-height:1.7;
-  color:var(--ink-soft);}
-.aviso strong{color:var(--ink);font-weight:500;}
-.aviso a{color:var(--lamp);text-decoration:none;border-bottom:1px solid var(--lamp);
-  word-break:break-word;}
-.aviso a:hover{color:var(--ink);border-color:var(--ink);}
-.con-aviso .hero{padding-top:3rem;}
-
-/* 2026-10-26 — Alex: los títulos de sección se veían muy poco. Ahora el nombre
-   va en Fraunces, grande y en tinta plena, con una raya de lámpara sobre el
-   filete; la nota de la derecha sigue en mono pequeña. */
-.section-label{position:relative;margin:0 0 1.7rem;padding-top:2.4rem;
-  border-top:1px solid var(--rule);
-  display:flex;justify-content:space-between;align-items:baseline;gap:.4rem 1rem;flex-wrap:wrap;}
-.section-label::before{content:"";position:absolute;top:-1px;left:0;
-  width:3rem;height:3px;background:var(--lamp);}
-.section-label>span:first-child{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
-  font-size:clamp(1.6rem,4.6vw,2.05rem);line-height:1.1;letter-spacing:-.015em;color:var(--ink);}
-.section-label .count{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.15em;
-  text-transform:uppercase;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
-
-.meta{font-family:"IBM Plex Mono",monospace;font-size:.65rem;letter-spacing:.13em;
-  text-transform:uppercase;color:var(--ink-soft);margin:0 0 .75rem;
-  display:flex;gap:1.4rem;flex-wrap:wrap;font-variant-numeric:tabular-nums;}
-.meta .kind{color:var(--lamp);}
-.leer{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.15em;
-  text-transform:uppercase;color:var(--lamp);display:inline-flex;gap:.4rem;align-items:center;}
-
-/* AÑADIDO 2026-10-06 — cifras de cada pieza */
-.cifras{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.05em;
-  color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:0 0 1rem;
-  font-variant-numeric:tabular-nums;}
-.cifras b{color:var(--ink);font-weight:500;}
-
-/* AÑADIDO 2026-10-06 — la pieza destacada */
-.destacada{display:block;text-decoration:none;color:inherit;
-  padding:.4rem 1.1rem 2.2rem;margin:0 -1.1rem 2.6rem;border-radius:3px;transition:background .18s;}
-.destacada:hover,.destacada:focus-visible{background:var(--shade);outline:none;}
-.destacada:focus-visible{box-shadow:inset 0 0 0 2px var(--lamp);}
-.destacada h2{font-family:"Fraunces",Georgia,serif;font-weight:400;
-  font-size:clamp(1.9rem,5.5vw,2.5rem);line-height:1.1;letter-spacing:-.015em;
-  margin:0 0 .5rem;text-wrap:balance;}
-.destacada .sub{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;
-  font-size:1.08rem;color:var(--ink-soft);margin:0 0 1rem;line-height:1.38;text-wrap:pretty;}
-.destacada p.blurb{margin:0 0 1rem;font-size:1.01rem;line-height:1.62;}
-.destacada:hover .leer{gap:.75rem;}
-
-/* AÑADIDO 2026-10-06 — el estante: un lomo por ensayo */
-.leyenda{display:flex;gap:.4rem 1.2rem;flex-wrap:wrap;margin:-.5rem 0 1.1rem;
-  font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.11em;
-  text-transform:uppercase;color:var(--ink-soft);}
-.leyenda span::before{content:"";display:inline-block;width:.85rem;height:.45rem;
-  margin-right:.4rem;vertical-align:middle;border-radius:1px;background:var(--c);}
-.estante{list-style:none;margin:0 0 3.6rem;padding:0;}
-.estante li{border-bottom:1px solid var(--rule);}
-.estante li:last-child{border-bottom:none;}
-.estante a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem 1rem;
-  align-items:baseline;padding:1.05rem .8rem .95rem;margin:0 -.8rem;
-  text-decoration:none;color:inherit;border-radius:3px;transition:background .18s;}
-.estante a:hover,.estante a:focus-visible{background:var(--shade);outline:none;}
-.estante a:focus-visible{box-shadow:inset 0 0 0 2px var(--lamp);}
-.estante h3{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.28rem;
-  line-height:1.22;letter-spacing:-.008em;margin:0;min-width:0;text-wrap:balance;}
-.estante .min{font-family:"IBM Plex Mono",monospace;font-size:.68rem;color:var(--ink-soft);
-  white-space:nowrap;font-variant-numeric:tabular-nums;}
-.estante .sub{grid-column:1/-1;font-family:"Fraunces",Georgia,serif;font-style:italic;
-  font-weight:300;font-size:.98rem;color:var(--ink-soft);margin:0 0 .45rem;line-height:1.35;}
-.lomo{grid-column:1/-1;display:flex;align-items:center;gap:.7rem;min-width:0;}
-.lomo i{display:block;height:.55rem;border-radius:1px;flex:none;width:calc(var(--w)*.78%);
-  background:var(--c);opacity:.9;transition:opacity .18s;}
-.estante a:hover .lomo i{opacity:1;}
-.lomo em{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:.62rem;
-  color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums;}
-/* 2026-10-06: el resumen va visible bajo cada título (antes, plegado). */
-.estante .resumen{grid-column:1/-1;margin:0 0 .8rem;font-size:1rem;line-height:1.6;}
-
-/* AÑADIDO 2026-10-06 — aplicaciones: se usan, no se leen */
-.apps{list-style:none;margin:0 0 3.6rem;padding:0;display:flex;flex-direction:column;gap:.8rem;}
-.app{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.2rem 1rem;align-items:center;
-  border:1px dashed var(--tool);background:var(--tool-soft);border-radius:14px;
-  padding:.85rem 1.4rem;text-decoration:none;color:inherit;transition:border-style .18s,background .18s;}
-.app:hover,.app:focus-visible{border-style:solid;outline:none;}
-.app:focus-visible{box-shadow:0 0 0 2px var(--tool);}
-.app .sello{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;
-  text-transform:uppercase;color:var(--tool);white-space:nowrap;}
-.app .sello span{font-family:"Fraunces",Georgia,serif;font-size:1rem;letter-spacing:0;margin-right:.3rem;}
-.app .ti{display:block;font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.12rem;line-height:1.25;margin:0;}
-.app .sub{display:block;font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;
-  font-size:.92rem;color:var(--ink-soft);line-height:1.35;}
-.app .resumen{display:block;margin:.45rem 0 0;font-size:.95rem;line-height:1.55;}
-.app .leer{color:var(--tool);}
-
-/* AÑADIDO 2026-10-06 — suscripción */
-.sus{background:var(--surface);border:1px solid var(--rule);border-radius:2px;
-  padding:1.6rem 1.7rem 1.3rem;margin:0 0 2.4rem;}
-.sus h2{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.3rem;margin:0 0 .35rem;}
-.sus p{margin:0 0 1rem;font-size:.97rem;line-height:1.6;color:var(--ink-soft);}
-.sus form{display:flex;gap:.5rem;flex-wrap:wrap;}
-.sus .oculto{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
-.sus input[type=email]{flex:1 1 15rem;min-width:0;font:inherit;font-size:1rem;
-  padding:.6rem .85rem;border:1px solid var(--rule);border-radius:2px;
-  background:var(--ground);color:var(--ink);}
-.sus input[type=email]:focus{outline:2px solid var(--lamp);outline-offset:0;}
-.sus button{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.13em;
-  text-transform:uppercase;background:var(--ink);color:var(--ground);border:0;border-radius:2px;
-  padding:.6rem 1.1rem;cursor:pointer;min-height:2.7rem;}
-.sus button:disabled{opacity:.6;cursor:default;}
-.sus button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-.sus .estado{font-family:"IBM Plex Mono",monospace;font-size:.72rem;margin:.8rem 0 0;color:var(--tool);}
-.sus .letra{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.03em;margin:.9rem 0 0;}
-.sus .letra a{color:var(--ink-soft);}
-
-.nota{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
-  padding:1.7rem 1.7rem 1.1rem;border-radius:2px;margin:0 0 3rem;}
-.nota p{margin:0 0 .9rem;font-size:.97rem;line-height:1.65;color:var(--ink-soft);}
-.nota p:last-child{margin-bottom:0;}
-.nota strong{color:var(--ink);font-weight:600;}
-
-.end{padding-top:2.4rem;border-top:1px solid var(--rule);
-  font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.13em;
-  text-transform:uppercase;color:var(--ink-soft);
-  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
-
-#toggle{position:fixed;top:1.15rem;right:1.15rem;z-index:50;
-  background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule);
-  font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;
-  padding:.5rem .8rem;border-radius:2px;cursor:pointer;transition:color .2s,border-color .2s;
-  display:inline-flex;align-items:center;min-height:2.6rem;}
-#toggle:hover{color:var(--ink);border-color:var(--ink-soft);}
-#toggle:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
-
-/* AÑADIDO — lectura en móvil. La versión original bajaba la letra a 1.05rem,
-   que para leer en teléfono va en la dirección contraria. Aquí sube. */
-@media (max-width:640px){
-  body{font-size:1.14rem;}
-  .wrap{padding:0 1.3rem 4.5rem;}
-  .hero{padding:4.6rem 0 2.6rem;}
-  .con-aviso .hero{padding-top:2.2rem;}
-  .aviso{margin-top:4rem;font-size:.72rem;padding:.95rem 1rem;}
-  .lede{font-size:1.16rem;}
-  .destacada{padding:.4rem .9rem 2rem;margin:0 -.9rem 2.2rem;}
-  .destacada p.blurb{font-size:1.05rem;line-height:1.64;hyphens:auto;-webkit-hyphens:auto;}
-  .estante a{padding:1rem .6rem .9rem;margin:0 -.6rem;}
-  .estante h3{font-size:1.2rem;}
-  .lomo i{width:calc(var(--w)*.5%);}
-  .app{grid-template-columns:minmax(0,1fr) auto;padding:.9rem 1.1rem;}
-  .app .sello{grid-column:1/-1;}
-  .sus{padding:1.35rem 1.3rem 1.1rem;}
-  .nota{padding:1.35rem 1.3rem .9rem;}
-  .nota p{font-size:1.02rem;hyphens:auto;-webkit-hyphens:auto;}
-  .meta{gap:.35rem 1.2rem;}
-  .end{font-size:.63rem;}
-}
-/* AÑADIDO — un escalón de escritorio, para que el índice no se quede
-   pequeño al lado de los ensayos, que sí lo tienen. */
-@media (min-width:1024px){
-  body{font-size:1.2rem;}
-  .wrap{padding:0 3rem 9rem;}
-  .hero{padding:8.5rem 0 4rem;}
-  .destacada h2{font-size:2.7rem;}
-  .destacada p.blurb{font-size:1.12rem;}
-  .destacada .sub{font-size:1.18rem;}
-  .estante h3{font-size:1.42rem;}
-  .estante .sub{font-size:1.06rem;}
-  .estante .resumen{font-size:1.06rem;}
-  .nota p{font-size:1.06rem;}
-}
-
-/* ══ AÑADIDO 2026-11-09 — categorías en color, puertas y pantallas ═══════ */
-/* Los fosforescentes no sirven como color de LETRA sobre fondo claro: se
-   usan como mancha (punto, lomo, borde, relleno de botón) y la letra sigue
-   en tinta. En claro van un punto más hondos para que no se laven. */
-:root{
-  /* 2026-11-09 (tarde): naranja, verde y lila daban 2.0-2.6 de contraste
-     contra el fondo claro; con estos tonos todos pasan de 3:1. */
-  --naranja:#E05200; --verde:#089600; --gris:#7C8694; --lila:#8B5CF6; --magenta:#E6009E;
-  --sobre:#141A22;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --naranja:#FF7A1A; --verde:#39FF14; --gris:#9AA3AF; --lila:#C4A1FF; --magenta:#FF2BD6;
-  }
-}
-:root[data-theme="dark"]{
-  --naranja:#FF7A1A; --verde:#39FF14; --gris:#9AA3AF; --lila:#C4A1FF; --magenta:#FF2BD6;
-}
-.c-eco{--c:var(--naranja);} .c-sci{--c:var(--verde);} .c-fil{--c:var(--gris);}
-.c-mat{--c:var(--lila);} .c-mis{--c:var(--magenta);}
-
-/* la etiqueta «Categoría · Subcategoría» de cada pieza */
-.cat{display:inline-flex;align-items:center;gap:.45rem;
-  font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--ink-soft);}
-.cat i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:var(--c);flex:none;}
-.cat b{color:var(--ink);font-weight:500;}
-
-/* portada: las dos puertas */
-.puertas{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:0 0 3.6rem;}
-.puerta{display:flex;flex-direction:column;gap:.55rem;text-decoration:none;color:inherit;
-  background:var(--surface);border:1px solid var(--rule);border-radius:4px;
-  padding:1.5rem 1.5rem 1.3rem;transition:border-color .18s,transform .18s;}
-.puerta:hover,.puerta:focus-visible{border-color:var(--ink-soft);outline:none;transform:translateY(-2px);}
-.puerta:focus-visible{box-shadow:0 0 0 2px var(--lamp);}
-.puerta .franja{display:flex;height:.4rem;border-radius:1px;overflow:hidden;margin:0 0 .5rem;}
-.puerta .franja i{flex:var(--n) 1 0;background:var(--c);}
-.puerta .nombre{font-family:"Fraunces",Georgia,serif;font-weight:400;
-  font-size:clamp(1.7rem,5vw,2.2rem);line-height:1.05;letter-spacing:-.015em;}
-.puerta .que{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;
-  font-size:1rem;color:var(--ink-soft);line-height:1.35;}
-.puerta .datos{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.08em;
-  text-transform:uppercase;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
-.puerta .datos b{color:var(--ink);font-weight:500;}
-.puerta .cats{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin:.2rem 0 .5rem;}
-.puerta .leer{color:var(--ink);margin-top:auto;}
-.puerta:hover .leer{gap:.75rem;}
-
-/* pantallas de Ensayos y Aplicaciones */
-.volver{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.19em;
-  text-transform:uppercase;color:var(--ink-soft);text-decoration:none;}
-.volver:hover{color:var(--ink);}
-.pantalla .hero{padding-bottom:2.4rem;}
-.filtros{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .7rem;}
-.filtros.subs{padding-left:.2rem;}
-.filtros.subs[hidden]{display:none;}
-.chip{display:inline-flex;align-items:center;gap:.45rem;cursor:pointer;
-  font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.11em;text-transform:uppercase;
-  background:transparent;color:var(--ink-soft);border:1px solid var(--rule);border-radius:99px;
-  padding:.5rem .9rem;min-height:2.3rem;transition:background .15s,color .15s,border-color .15s;}
-.chip i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:var(--c,var(--ink-soft));}
-.chip em{font-style:normal;opacity:.7;font-variant-numeric:tabular-nums;}
-.chip:hover{border-color:var(--c,var(--ink-soft));color:var(--ink);}
-.chip:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-.chip[aria-pressed="true"]{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:var(--sobre);}
-.chip:not([class*="c-"])[aria-pressed="true"]{color:var(--ground);}
-.chip[aria-pressed="true"] i{background:var(--sobre);}
-.chip.sub{font-size:.6rem;padding:.35rem .75rem;min-height:2rem;border-style:dashed;}
-.chip.sub[aria-pressed="true"]{border-style:solid;}
-.cuenta{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.11em;
-  text-transform:uppercase;color:var(--ink-soft);margin:1rem 0 .4rem;
-  padding-top:1rem;border-top:1px solid var(--rule);}
-[data-cat][hidden]{display:none!important;}
-
-/* el estante y las apps toman el color de su categoría */
-.estante .cat,.app .cat{grid-column:1/-1;margin:0 0 .35rem;}
-.estante li{border-left:3px solid var(--c);padding-left:.9rem;margin:0 0 .2rem;}
-.app{border-color:var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);
-  grid-template-columns:minmax(0,1fr) auto;}
-.app:focus-visible{box-shadow:0 0 0 2px var(--c);}
-.app .leer{color:var(--ink);}
-.destacada .cat{margin:0 0 .75rem;}
-@media (max-width:640px){
-  .puertas{grid-template-columns:1fr;}
-  .estante li{padding-left:.7rem;}
-}
-
-/* ══ AÑADIDO 2026-11-09 (tarde) — mejoras de la revisión ════════════════ */
-/* El botón Tema ya no flota: en el teléfono tapaba los filtros al bajar. */
-#toggle{position:absolute;}
-
-/* las puertas enseñan lo más reciente; ya no son un solo enlace */
-.puerta{gap:0;padding:0;}
-.puerta:hover,.puerta:focus-within{transform:none;border-color:var(--ink-soft);}
-.puerta .cabeza{display:flex;flex-direction:column;gap:.55rem;text-decoration:none;color:inherit;
-  padding:1.5rem 1.5rem 1rem;border-radius:4px 4px 0 0;}
-.puerta .cabeza:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--lamp);}
-.puerta .recientes{list-style:none;margin:0;padding:.2rem 1.5rem .3rem;border-top:1px solid var(--rule);}
-.puerta .recientes li{border-bottom:1px solid var(--rule);}
-.puerta .recientes li:last-child{border-bottom:none;}
-.puerta .recientes a{display:flex;align-items:baseline;gap:.6rem;padding:.7rem 0;min-height:2.75rem;
-  text-decoration:none;color:inherit;font-family:"Fraunces",Georgia,serif;font-size:1.02rem;line-height:1.25;}
-.puerta .recientes a:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;}
-.puerta .recientes a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
-.puerta .recientes i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:var(--c);
-  flex:none;transform:translateY(-.05rem);}
-.puerta .todas{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:auto;
-  padding:.95rem 1.5rem 1.1rem;border-top:1px solid var(--rule);text-decoration:none;color:var(--ink);
-  font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.15em;text-transform:uppercase;
-  border-radius:0 0 4px 4px;}
-.puerta .todas:hover{background:var(--shade);}
-.puerta .todas:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--lamp);}
-
-/* miniatura de cada aplicación */
-.app{grid-template-columns:9.5rem minmax(0,1fr) auto;gap:.2rem 1.2rem;padding:.9rem 1.4rem .9rem .9rem;}
-.app .mini{grid-row:1/span 2;width:9.5rem;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;
-  border-radius:8px;background:var(--rule);}
-.app .cat{grid-column:2/-1;align-self:end;}
-.app .texto{grid-column:2;align-self:start;}
-.app .leer{grid-column:3;grid-row:2;}
-
-/* paso directo entre las dos pantallas */
-.pantalla .eyebrow{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-right:4.5rem;}
-@media (max-width:640px){
-  .app{grid-template-columns:minmax(0,1fr) auto;padding:.9rem;}
-  .app .mini{grid-column:1/-1;grid-row:auto;width:100%;height:auto;aspect-ratio:16/9;margin:0 0 .6rem;}
-  .app .cat{grid-column:1/-1;}
-  .app .texto{grid-column:1;}
-  .app .leer{grid-column:2;grid-row:auto;}
-  .puerta .cabeza{padding:1.3rem 1.2rem .9rem;}
-  .puerta .recientes{padding:.2rem 1.2rem .3rem;}
-  .puerta .todas{padding:.95rem 1.2rem 1.1rem;}
-}
-
-/* ══ AÑADIDO 2026-11-09 (noche) — mejoras medias de la revisión ═════════ */
-/* Letra pequeña: etiquetas y cifras medían ~10 px; suben a ~12 px. */
-.cat,.puerta .datos,.totales,.cuenta,.chip,.cifras,.estante .min,.fecha{font-size:.75rem;}
-.meta,.leer,.volver,.eyebrow,.puerta .todas,.lomo em,.chip.sub{font-size:.72rem;}
-.section-label .count,.end{font-size:.7rem;}
-.cat{letter-spacing:.09em;}
-/* Filtros cómodos para el dedo: 44 px de alto. */
-.chip,.chip.sub{min-height:2.75rem;padding:.5rem 1rem;}
-/* La cabecera de cada pieza: categoría a la izquierda, fecha a la derecha. */
-.cab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;
-  gap:.2rem 1rem;flex-wrap:wrap;margin:0 0 .35rem;}
-.estante .cab .cat,.app .cab .cat{margin:0;}
-.fecha{font-family:"IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;
-  color:var(--ink-soft);white-space:nowrap;}
-.app .cab{grid-column:2/-1;align-self:end;}
-@media (max-width:640px){
-  .app .cab{grid-column:1/-1;}
-}
-/* 2026-11-09 (detalles) — una puerta para quien tiene poco tiempo */
-.empieza{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;font-size:1.02rem;
-  line-height:1.45;color:var(--ink-soft);margin:0 0 1.6rem;text-wrap:pretty;}
-.empieza a{color:var(--ink);font-style:normal;font-weight:400;text-decoration:underline;
-  text-decoration-color:var(--lamp);text-decoration-thickness:1px;text-underline-offset:.22em;}
-.empieza a:hover{text-decoration-thickness:2px;}
-.empieza a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
-
-/* ══ AÑADIDO 2026-12-05 — una sola lista (maqueta aprobada por Alex) ══════ */
-/* el recuadro «El archivo en cifras» */
-.panel{background:var(--surface);border:1px solid var(--rule);border-radius:4px;
-  padding:1.5rem 1.6rem 1.2rem;margin:2.4rem 0 0;position:relative;}
-.panel::before{content:"";position:absolute;top:-1px;left:1.6rem;width:3rem;height:3px;background:var(--lamp);}
-.rotulo{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:400;letter-spacing:.15em;
-  text-transform:uppercase;color:var(--ink-soft);margin:0 0 1rem;}
-.grandes{display:flex;flex-wrap:wrap;gap:1.1rem 2.6rem;margin:0 0 1.5rem;padding-bottom:1.4rem;
-  border-bottom:1px solid var(--rule);}
-.grandes p{margin:0;}
-.grandes b{display:block;font-family:"Fraunces",Georgia,serif;font-weight:400;
-  font-size:clamp(2rem,6vw,2.75rem);line-height:1;letter-spacing:-.02em;color:var(--ink);
-  font-variant-numeric:tabular-nums lining-nums;}
-.grandes span{display:block;margin-top:.45rem;font-family:"IBM Plex Mono",monospace;font-size:.72rem;
-  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
-.temas{list-style:none;margin:0;padding:0;}
-.temas a{display:grid;grid-template-columns:9rem minmax(0,1fr) 1.6rem;align-items:center;gap:1rem;
-  min-height:2.75rem;padding:0 .6rem;margin:0 -.6rem;border-radius:3px;text-decoration:none;color:inherit;
-  transition:background .15s;}
-.temas a:hover{background:var(--shade);}
-.temas a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-.temas .barra{display:block;height:.6rem;}
-.temas .barra i{display:block;height:100%;width:calc(var(--p) * 1%);background:var(--c);
-  border-radius:0 4px 4px 0;opacity:.92;transition:opacity .15s;}
-.temas a:hover .barra i{opacity:1;}
-.temas .n{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink);text-align:right;
-  font-variant-numeric:tabular-nums;}
-.panel .pie{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.03em;
-  color:var(--ink-soft);margin:1rem 0 0;line-height:1.5;}
-
-/* «Lo publicado»: las más recientes */
-.ultimas{list-style:none;margin:0 0 1.3rem;padding:0;}
-.ultimas li{border-bottom:1px solid var(--rule);}
-.ultimas li:last-child{border-bottom:none;}
-.ultimas a{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.1rem 1.3rem;align-items:start;
-  padding:1.1rem .8rem;margin:0 -.8rem;text-decoration:none;color:inherit;border-radius:3px;
-  transition:background .18s;}
-.ultimas a:hover{background:var(--shade);}
-.ultimas a:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--lamp);}
-.ultimas .mini{grid-row:1/span 4;width:8rem;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;
-  border-radius:6px;background:var(--rule);border-bottom:3px solid var(--c);}
-.ultimas .cab{grid-column:2;margin:0 0 .25rem;}
-.ultimas .cat,.app .cat{flex-wrap:wrap;row-gap:0;}  /* la subcategoría larga baja entera */
-.ultimas h3{grid-column:2;font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.3rem;
-  line-height:1.2;letter-spacing:-.008em;margin:0 0 .2rem;text-wrap:balance;}
-.ultimas .sub{grid-column:2;font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:300;
-  font-size:.98rem;color:var(--ink-soft);margin:0 0 .5rem;line-height:1.35;text-wrap:pretty;}
-.ultimas .cifras{grid-column:2;margin:0;}
-/* el espejo en artifact no carga imágenes de fuera: va sin miniatura */
-.ultimas a.sin-mini{grid-template-columns:minmax(0,1fr);}
-.ultimas a.sin-mini>*{grid-column:1;}
-.vertodo{display:flex;flex-direction:column;gap:.7rem;text-decoration:none;color:var(--ink);
-  background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:1rem 1.3rem 1.05rem;
-  margin:0 0 3.6rem;transition:border-color .18s;}
-.vertodo:hover{border-color:var(--ink-soft);}
-.vertodo:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
-.vertodo .franja{display:flex;gap:2px;height:.4rem;}
-.vertodo .franja i{flex:var(--n) 1 0;background:var(--c);border-radius:1px;}
-.vertodo .txt{display:flex;justify-content:space-between;align-items:center;gap:1rem;
-  font-family:"IBM Plex Mono",monospace;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;}
-.vertodo .txt span:last-child{transition:transform .18s;}
-.vertodo:hover .txt span:last-child{transform:translateX(3px);}
-
-/* la lista única: la tarjeta de app sirve para todas; suma las cifras */
-.app .cifras{display:flex;margin:.6rem 0 0;}
-.app .mini{border-bottom:3px solid var(--c);align-self:start;margin-top:.2rem;}
-
-@media (max-width:640px){
-  .panel{padding:1.25rem 1.15rem 1rem;}
-  .panel::before{left:1.15rem;}
-  .grandes{gap:1rem 1.8rem;}
-  .grandes b{font-size:1.9rem;}
-  .temas a{grid-template-columns:7.4rem minmax(0,1fr) 1.4rem;gap:.7rem;}
-  .ultimas a{grid-template-columns:5.2rem minmax(0,1fr);gap:.1rem .95rem;padding:1rem .6rem;margin:0 -.6rem;}
-  .ultimas .mini{width:5.2rem;grid-row:1/span 2;}
-  .ultimas h3{font-size:1.16rem;}
-  .ultimas .sub,.ultimas .cifras{grid-column:1/-1;}
-  .ultimas .sub{margin-top:.35rem;}
-}
-@media (min-width:1024px){
-  .ultimas h3{font-size:1.42rem;}
-  .ultimas .sub{font-size:1.06rem;}
-}
+@media(max-width:640px) and (max-height:700px){.tira .sub{font-size:16px;line-height:1.32}.tira h2{font-size:31px;margin:6px 0 9px}.ir{margin-top:14px}.tira article{padding-bottom:86px}}
 </style>
-
-<button id="toggle" type="button" aria-label="Cambiar tema">Tema</button>
-
-<main class="wrap">
-  <header class="hero">
-    <div class="lamp" aria-hidden="true"></div>
-    <p class="eyebrow">Archivo · Alejandro Vázquez</p>
-    <h1>Lo que voy entendiendo</h1>
-    <p class="lede">Aplicaciones para recorrer la filosofía, la economía, la ciencia y el misticismo. Se hacen para entender algo, no para convencer a nadie; si de paso incomodan un poco, mejor.</p>
-    <section class="panel" aria-labelledby="cifras-h">
-      <h2 class="rotulo" id="cifras-h">El archivo en cifras</h2>
-      <div class="grandes">
-        <p><b>17</b><span>piezas</span></p>
-        <p><b>106,926</b><span>palabras</span></p>
-        <p><b title="8 h 57 min">~9 h</b><span>de lectura</span></p>
-        <p><b>5</b><span>temas</span></p>
-      </div>
-      <h3 class="rotulo">Por tema</h3>
-      <ul class="temas">
-      <li class="c-sci"><a href="aplicaciones/#sci" aria-label="Ciencia: 6 piezas. Ver en la lista"><span class="cat"><i></i><b>Ciencia</b></span><span class="barra" aria-hidden="true"><i style="--p:100.0"></i></span><span class="n">6</span></a></li>
-      <li class="c-fil"><a href="aplicaciones/#fil" aria-label="Filosofía: 3 piezas. Ver en la lista"><span class="cat"><i></i><b>Filosofía</b></span><span class="barra" aria-hidden="true"><i style="--p:50.0"></i></span><span class="n">3</span></a></li>
-      <li class="c-mat"><a href="aplicaciones/#mat" aria-label="Matemáticas: 3 piezas. Ver en la lista"><span class="cat"><i></i><b>Matemáticas</b></span><span class="barra" aria-hidden="true"><i style="--p:50.0"></i></span><span class="n">3</span></a></li>
-      <li class="c-mis"><a href="aplicaciones/#mis" aria-label="Misticismo: 3 piezas. Ver en la lista"><span class="cat"><i></i><b>Misticismo</b></span><span class="barra" aria-hidden="true"><i style="--p:50.0"></i></span><span class="n">3</span></a></li>
-      <li class="c-eco"><a href="aplicaciones/#eco" aria-label="Economía: 2 piezas. Ver en la lista"><span class="cat"><i></i><b>Economía</b></span><span class="barra" aria-hidden="true"><i style="--p:33.3"></i></span><span class="n">2</span></a></li>
-      </ul>
-      <p class="pie">Palabras y lectura: las 9 piezas con texto, a 200 palabras por minuto.</p>
-    </section>
-  </header>
-
-  <p class="section-label"><span>Lo último publicado</span><span class="count">Diciembre 2026</span></p>
-  <a class="destacada" href="rosas-planetarias/">
-    <span class="cat c-sci"><i></i><b>Ciencia</b>· Astros</span>
-    <p class="meta"><span class="kind">Astronomía y filosofía de la ciencia</span></p>
-    <h2>¿El universo hace geometría o la hacemos nosotros?</h2>
-    <p class="sub">La rosa de Venus, el sesgo de selección y el hambre de forma</p>
-    <p class="blurb">Si unes a Venus y a la Tierra con una línea cada dos días, en ocho años aparece una flor de cinco pétalos. Es la rosa que mejor cierra del Sistema Solar, pero no es excepcional: un sistema de planetas al azar produce una igual de buena seis u ocho veces de cada diez. Y es bella justo porque no es áurea. Kant, Wittgenstein, los mayas y Camus, frente a 28 pares de planetas.</p>
-    <p class="cifras"><span><b>2,800</b> palabras</span><span><b>~14 min</b> de lectura</span><span><b>4</b> figuras</span></p>
-    <p class="leer"><span>Leer</span><span>&rarr;</span></p>
-  </a>
-
-  <p class="section-label"><span>Lo publicado</span><span class="count">las 5 más recientes</span></p>
-  <ul class="ultimas">
-    <li class="c-sci"><a href="tabla-periodica/">
-      <img class="mini" src="miniaturas/tabla-periodica.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
-      <span class="cab"><span class="cat c-sci"><i></i><b>Ciencia</b>· Química</span><span class="fecha">Diciembre 2026</span></span>
-      <h3>¿Hay otra tabla periódica?</h3>
-      <p class="sub">Lo que dicen 20 propiedades de 96 elementos cuando se les deja hablar solas</p>
-      <p class="cifras"><span><b>13,000</b> palabras</span><span><b>~1 h 5 min</b> de lectura</span><span><b>13</b> figuras</span><span><b>7</b> tablas</span></p>
-    </a></li>
-    <li class="c-mis"><a href="carlos-castaneda/">
-      <img class="mini" src="miniaturas/carlos-castaneda.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
-      <span class="cab"><span class="cat c-mis"><i></i><b>Misticismo</b>· Nagualismo</span><span class="fecha">Noviembre 2026</span></span>
-      <h3>El conocimiento de don Juan</h3>
-      <p class="sub">Los doce libros de Carlos Castaneda, por temas</p>
-      <p class="cifras"><span><b>12</b> libros</span><span><b>101</b> conceptos</span><span><b>29</b> ejercicios</span></p>
-    </a></li>
-    <li class="c-sci"><a href="mentes-brillantes/">
-      <img class="mini" src="miniaturas/mentes-brillantes.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
-      <span class="cab"><span class="cat c-sci"><i></i><b>Ciencia</b>· Historia de la ciencia</span><span class="fecha">Noviembre 2026</span></span>
-      <h3>Mentes que cambiaron el mundo</h3>
-      <p class="sub">Inteligencia, descubrimiento y el precio de tener razón antes de tiempo</p>
-      <p class="cifras"><span><b>19</b> mentes</span><span><b>2,300</b> años de historia</span><span><b>3</b> en el podio</span></p>
-    </a></li>
-    <li class="c-mat"><a href="fractales/">
-      <img class="mini" src="miniaturas/fractales.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
-      <span class="cab"><span class="cat c-mat"><i></i><b>Matemáticas</b>· Geometría</span><span class="fecha">Noviembre 2026</span></span>
-      <h3>El infinito que cabe en una regla</h3>
-      <p class="sub">Un recorrido por los fractales</p>
-      <p class="cifras"><span><b>7</b> secciones</span><span><b>11</b> visualizaciones</span><span><b>12</b> fractales en el laboratorio</span></p>
-    </a></li>
-    <li class="c-mat"><a href="el-numero-mas-irracional/">
-      <img class="mini" src="miniaturas/el-numero-mas-irracional.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
-      <span class="cab"><span class="cat c-mat"><i></i><b>Matemáticas</b>· Números</span><span class="fecha">Octubre 2026</span></span>
-      <h3>El número más irracional</h3>
-      <p class="sub">Fibonacci y la proporción áurea, sin mitos</p>
-      <p class="cifras"><span><b>9</b> secciones</span><span><b>18</b> gráficas interactivas</span><span><b>9</b> calculadoras</span></p>
-    </a></li>
-  </ul>
-  <a class="vertodo" href="aplicaciones/">
-    <span class="franja" aria-hidden="true"><i class="c-eco" style="--n:2"></i><i class="c-sci" style="--n:6"></i><i class="c-fil" style="--n:3"></i><i class="c-mat" style="--n:3"></i><i class="c-mis" style="--n:3"></i></span>
-    <span class="txt"><span>Ver las 17 piezas</span><span>&rarr;</span></span>
-  </a>
-
-  <div class="nota">
-    <p><strong>Sobre este archivo.</strong> Existe para tener las cosas en un solo lugar y poder compartirlas. No se vende nada. Si algo de aquí te sirve para pensar, ya cumplió.</p>
+<script src="figuras.js" defer></script>
+<noscript><style>#q,.chips,.mando,#toggle{display:none}</style></noscript>
+</head>
+<body>
+<main>
+<section class="hero" id="inicio" aria-label="Una pieza a la vez">
+  <canvas id="cielo" aria-hidden="true"></canvas>
+  <div class="tira" id="tira" tabindex="0" role="region" aria-label="Las piezas, de la más reciente a la más antigua. Se recorre con las flechas">
+    <article class="c-sci" data-f="rosas-planetarias"><p class="cat">Ciencia, astros</p><h2>¿El universo hace geometría o la hacemos nosotros?</h2><p class="sub">La rosa de Venus, el sesgo de selección y el hambre de forma</p><a class="ir" href="rosas-planetarias/" aria-label="Leer, 14 min: ¿El universo hace geometría o la hacemos nosotros?">Leer, 14 min</a></article>
+    <article class="c-sci" data-f="tabla-periodica"><p class="cat">Ciencia, química</p><h2>¿Hay otra tabla periódica?</h2><p class="sub">Lo que dicen 20 propiedades de 96 elementos cuando se les deja hablar solas</p><a class="ir" href="tabla-periodica/" aria-label="Leer, 1 h 5 min: ¿Hay otra tabla periódica?">Leer, 1 h 5 min</a></article>
+    <article class="c-mis" data-f="carlos-castaneda"><p class="cat">Misticismo, nagualismo</p><h2>El conocimiento de don Juan</h2><p class="sub">Los doce libros de Carlos Castaneda, por temas</p><a class="ir" href="carlos-castaneda/" aria-label="Explorar: El conocimiento de don Juan">Explorar</a></article>
+    <article class="c-sci" data-f="mentes-brillantes"><p class="cat">Ciencia, historia de la ciencia</p><h2>Mentes que cambiaron el mundo</h2><p class="sub">Inteligencia, descubrimiento y el precio de tener razón antes de tiempo</p><a class="ir" href="mentes-brillantes/" aria-label="Explorar: Mentes que cambiaron el mundo">Explorar</a></article>
+    <article class="c-mat" data-f="fractales"><p class="cat">Matemáticas, geometría</p><h2>El infinito que cabe en una regla</h2><p class="sub">Un recorrido por los fractales</p><a class="ir" href="fractales/" aria-label="Explorar: El infinito que cabe en una regla">Explorar</a></article>
+    <article class="c-mat" data-f="el-numero-mas-irracional"><p class="cat">Matemáticas, números</p><h2>El número más irracional</h2><p class="sub">Fibonacci y la proporción áurea, sin mitos</p><a class="ir" href="el-numero-mas-irracional/" aria-label="Explorar: El número más irracional">Explorar</a></article>
+    <article class="c-fil" data-f="banquete-del-absurdo"><p class="cat">Filosofía, existencialismo</p><h2>El Banquete del Absurdo</h2><p class="sub">Simposio sobre por qué hay algo y no más bien nada</p><a class="ir" href="banquete-del-absurdo/" aria-label="Leer, 1 h 35 min: El Banquete del Absurdo">Leer, 1 h 35 min</a></article>
+    <article class="c-sci" data-f="longevidad-gestacion"><p class="cat">Ciencia, mundo animal</p><h2>¿Vive más quien tarda más en nacer?</h2><p class="sub">Gestación y longevidad en 877 mamíferos: un análisis estadístico</p><a class="ir" href="longevidad-gestacion/" aria-label="Leer, 40 min: ¿Vive más quien tarda más en nacer?">Leer, 40 min</a></article>
+    <article class="c-sci" data-f="la-inmensidad"><p class="cat">Ciencia, astros</p><h2>La Inmensidad del Universo</h2><p class="sub">Un atlas del vértigo cósmico</p><a class="ir" href="la-inmensidad/" aria-label="Explorar: La Inmensidad del Universo">Explorar</a></article>
+    <article class="c-mat" data-f="sudoku-maestro"><p class="cat">Matemáticas, juegos</p><h2>Sudoku Maestro</h2><p class="sub">Sudokus sin fin, cada uno con una sola solución</p><a class="ir" href="sudoku-maestro/" aria-label="Explorar: Sudoku Maestro">Explorar</a></article>
+    <article class="c-mis" data-f="frecuencias-binaurales"><p class="cat">Misticismo, sonido</p><h2>Frecuencias binaurales</h2><p class="sub">Dos tonos, uno por oído, y el pulso que el cerebro pone entre ambos</p><a class="ir" href="frecuencias-binaurales/" aria-label="Explorar: Frecuencias binaurales">Explorar</a></article>
+    <article class="c-sci" data-f="inteligencia-animal"><p class="cat">Ciencia, mundo animal</p><h2>No hay escalera de la inteligencia animal</h2><p class="sub">Ni el cerebro ni las neuronas ordenan a los animales. La escalera sirve para justificar lo que hacemos con ellos</p><a class="ir" href="inteligencia-animal/" aria-label="Leer, 30 min: No hay escalera de la inteligencia animal">Leer, 30 min</a></article>
+    <article class="c-fil" data-f="incomodidad-despertar"><p class="cat">Filosofía, espiritualidad</p><h2>La incomodidad, ¿precio del despertar?</h2><p class="sub">Una noche en Wirikuta, el Buda y el sinsentido que no se mueve</p><a class="ir" href="incomodidad-despertar/" aria-label="Leer, 16 min: La incomodidad, ¿precio del despertar?">Leer, 16 min</a></article>
+    <article class="c-mis" data-f="carta-natal"><p class="cat">Misticismo, astrología</p><h2>La energía del Universo — Carta Natal</h2><p class="sub">Tu carta natal, calculada en tu propio navegador</p><a class="ir" href="carta-natal/" aria-label="Explorar: La energía del Universo — Carta Natal">Explorar</a></article>
+    <article class="c-fil" data-f="sisifo-despierto"><p class="cat">Filosofía, existencialismo</p><h2>Imaginar a Sísifo despierto</h2><p class="sub">El sinsentido, el absurdo y la angustia</p><a class="ir" href="sisifo-despierto/" aria-label="Leer, 1 h 17 min: Imaginar a Sísifo despierto">Leer, 1 h 17 min</a></article>
+    <article class="c-eco" data-f="el-capitalismo"><p class="cat">Economía, desigualdad</p><h2>El capitalismo a juicio</h2><p class="sub">Prosperidad, desigualdad y los límites de la acumulación</p><a class="ir" href="el-capitalismo/" aria-label="Leer, 2 h 10 min: El capitalismo a juicio">Leer, 2 h 10 min</a></article>
+    <article class="c-eco" data-f="karl-marx"><p class="cat">Economía, economía política</p><h2>Lo que se esconde detrás de la ganancia</h2><p class="sub">Una lectura de El Capital de Marx, de la fábrica a la superficie</p><a class="ir" href="karl-marx/" aria-label="Leer, 1 h 10 min: Lo que se esconde detrás de la ganancia">Leer, 1 h 10 min</a></article>
   </div>
+  <header class="top">
+    <h1>Lo que voy entendiendo<span>Alejandro Vázquez</span></h1>
+    <nav aria-label="En esta página"><a href="#piezas">Las 17 piezas</a><a href="#hilos">Hilos</a><a href="#cifras">Cifras</a></nav>
+    <button id="toggle" type="button" aria-label="Cambiar entre claro y oscuro"></button>
+  </header>
+  <div class="mando">
+    <button id="ant" type="button" aria-label="Pieza anterior" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
+    <button id="sig" type="button" aria-label="Pieza siguiente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button>
+    <span id="cuenta" aria-live="polite">1 de 17</span>
+    <div class="regla" id="regla" aria-hidden="true"><i class="c-sci si"></i><i class="c-sci"></i><i class="c-mis"></i><i class="c-sci"></i><i class="c-mat"></i><i class="c-mat"></i><i class="c-fil"></i><i class="c-sci"></i><i class="c-sci"></i><i class="c-mat"></i><i class="c-mis"></i><i class="c-sci"></i><i class="c-fil"></i><i class="c-mis"></i><i class="c-fil"></i><i class="c-eco"></i><i class="c-eco"></i></div>
+  </div>
+</section>
 
-  <footer class="end">
-    <span>Alejandro Vázquez · Ciudad de México</span>
-    <span>Actualizado diciembre 2026</span>
-  </footer>
+<section class="band lema"><div class="in">
+  <a id="sigue" hidden></a>
+  <p>Aplicaciones para recorrer la filosofía, la economía, la ciencia y el misticismo. Se hacen para entender algo, no para convencer a nadie; si de paso incomodan un poco, mejor.</p>
+</div></section>
+
+<section class="band" id="piezas"><div class="in">
+  <div class="cab">
+    <h2>Las 17 piezas</h2>
+    <input id="q" type="search" placeholder="Busca una idea: Camus, Venus, desigualdad" aria-label="Buscar en las piezas" autocomplete="off">
+    <div class="chips" role="group" aria-label="Por tema"><button type="button" data-fa="" aria-pressed="true">Todo</button><button type="button" data-fa="eco" aria-pressed="false"><i class="pt c-eco"></i>Economía</button><button type="button" data-fa="sci" aria-pressed="false"><i class="pt c-sci"></i>Ciencia</button><button type="button" data-fa="fil" aria-pressed="false"><i class="pt c-fil"></i>Filosofía</button><button type="button" data-fa="mat" aria-pressed="false"><i class="pt c-mat"></i>Matemáticas</button><button type="button" data-fa="mis" aria-pressed="false"><i class="pt c-mis"></i>Misticismo</button></div>
+    <div class="chips" role="group" aria-label="Por tiempo"><button type="button" data-fr="" aria-pressed="true">Cualquier rato</button><button type="button" data-fr="corto" aria-pressed="false">Hasta 30 min</button><button type="button" data-fr="calma" aria-pressed="false">Con calma</button><button type="button" data-fr="usa" aria-pressed="false">Se explora</button></div>
+    <p id="n" role="status" data-orden="De la más reciente a la más antigua">De la más reciente a la más antigua</p>
+  </div>
+  <ul id="rejilla" class="libre">
+    <li class="c-sci" data-a="sci" data-s="Astros" data-r="corto" data-x="Si unes a Venus y a la Tierra con una línea cada dos días, en ocho años aparece una flor de cinco pétalos. Es la rosa que mejor cierra del Sistema Solar, pero no es excepcional: un sistema de planetas al azar produce una igual de buena seis u ocho veces de cada diez. Y es bella justo porque no es áurea. Kant, Wittgenstein, los mayas y Camus, frente a 28 pares de planetas. Astros"><a href="rosas-planetarias/"><div class="f"><canvas data-figura="rosas-planetarias" aria-hidden="true"></canvas></div><h3>¿El universo hace geometría o la hacemos nosotros?</h3><div><p class="d">La rosa de Venus, el sesgo de selección y el hambre de forma</p><p>Ciencia, 14 min</p></div></a></li>
+    <li class="c-sci" data-a="sci" data-s="Química" data-r="calma" data-x="Si nadie nos hubiera enseñado la tabla periódica, ¿los datos la redescubrirían? Con 20 propiedades medidas de 96 elementos, y sin decirle al análisis dónde va cada uno, aparece sola la periodicidad, pero no la cuadrícula: el magnesio se parece más al zinc que al calcio, y una simple línea ordena casi tan bien como la tabla. Con un mapa interactivo para ver a los parientes de cada elemento. Química"><a href="tabla-periodica/"><div class="f"><canvas data-figura="tabla-periodica" aria-hidden="true"></canvas></div><h3>¿Hay otra tabla periódica?</h3><div><p class="d">Lo que dicen 20 propiedades de 96 elementos cuando se les deja hablar solas</p><p>Ciencia, 1 h 5 min</p></div></a></li>
+    <li class="c-mis" data-a="mis" data-s="Nagualismo" data-r="usa" data-x="Una guía para estudiar a Castaneda por lo que enseña y no por el orden en que se publicó: el punto de encaje, el camino del guerrero, el acecho, el ensueño, el intento y la recapitulación. Con un mapa de 101 conceptos medidos sobre los doce libros, ejercicios tomados de ellos y un plan de ocho semanas. Y la pregunta incómoda: ¿qué cambia si don Juan nunca existió? Nagualismo"><a href="carlos-castaneda/"><div class="f"><canvas data-figura="carlos-castaneda" aria-hidden="true"></canvas></div><h3>El conocimiento de don Juan</h3><div><p class="d">Los doce libros de Carlos Castaneda, por temas</p><p>Misticismo, se explora</p></div></a></li>
+    <li class="c-sci" data-a="sci" data-s="Historia de la ciencia" data-r="usa" data-x="Diecinueve personas que descubrieron o inventaron algo para la humanidad, de Arquímedes a Katalin Karikó: lo que dieron, la época que les tocó, su vida íntima y cómo las juzgó su tiempo. Con una línea de tiempo, un podio de las tres mentes más brillantes y un criterio honesto: aquí no se inventa ningún CI. Historia de la ciencia"><a href="mentes-brillantes/"><div class="f"><canvas data-figura="mentes-brillantes" aria-hidden="true"></canvas></div><h3>Mentes que cambiaron el mundo</h3><div><p class="d">Inteligencia, descubrimiento y el precio de tener razón antes de tiempo</p><p>Ciencia, se explora</p></div></a></li>
+    <li class="c-mat" data-a="mat" data-s="Geometría" data-r="usa" data-x="Puntos lanzados al azar que dibujan un triángulo perfecto, una costa que no termina de medirse, un viaje de un billón de aumentos por el conjunto de Mandelbrot, helechos hechos con cuatro reglas, el caos de Lorenz y la forma quebrada del Dow Jones. Cada sección es visual primero; las fórmulas están a un botón. Al final, un laboratorio con doce fractales. Geometría"><a href="fractales/"><div class="f"><canvas data-figura="fractales" aria-hidden="true"></canvas></div><h3>El infinito que cabe en una regla</h3><div><p class="d">Un recorrido por los fractales</p><p>Matemáticas, se explora</p></div></a></li>
+    <li class="c-mat" data-a="mat" data-s="Números" data-r="usa" data-x="Un recorrido visual por la sucesión de Fibonacci y φ: de dónde sale, la espiral, el girasol, los mitos que no resisten una regla y los retrocesos que usan los traders, con un tramo real del Dow Jones. Cada sección es visual primero; la demostración está a un botón. Números"><a href="el-numero-mas-irracional/"><div class="f"><canvas data-figura="el-numero-mas-irracional" aria-hidden="true"></canvas></div><h3>El número más irracional</h3><div><p class="d">Fibonacci y la proporción áurea, sin mitos</p><p>Matemáticas, se explora</p></div></a></li>
+    <li class="c-fil" data-a="fil" data-s="Existencialismo" data-r="calma" data-x="Doce filósofos, una cena y una pregunta: ¿por qué hay algo y no más bien nada? Cada uno discute con su contrario, se burla, se confiesa y dice qué hace con la angustia. Un libreto en tres actos, con una silla vacía que es la tuya. Existencialismo"><a href="banquete-del-absurdo/"><div class="f"><canvas data-figura="banquete-del-absurdo" aria-hidden="true"></canvas></div><h3>El Banquete del Absurdo</h3><div><p class="d">Simposio sobre por qué hay algo y no más bien nada</p><p>Filosofía, 1 h 35 min</p></div></a></li>
+    <li class="c-sci" data-a="sci" data-s="Mundo animal" data-r="calma" data-x="Los mamíferos que gestan más tiempo viven más, y la relación es fuerte. Pero al tomar en cuenta el tamaño, cuántas crías tiene y el parentesco entre especies, el peso de la gestación se reduce a una fracción. No es que gestar más alargue la vida: las dos cosas van despacio por la misma razón. Mundo animal"><a href="longevidad-gestacion/"><div class="f"><canvas data-figura="longevidad-gestacion" aria-hidden="true"></canvas></div><h3>¿Vive más quien tarda más en nacer?</h3><div><p class="d">Gestación y longevidad en 877 mamíferos: un análisis estadístico</p><p>Ciencia, 40 min</p></div></a></li>
+    <li class="c-sci" data-a="sci" data-s="Astros" data-r="usa" data-x="Compara el tamaño de los astros, de una estrella de neutrones al universo observable, o viaja de la Tierra al borde de lo visible, incluso a la velocidad de la luz en tiempo real. Con fotografías reales de NASA, ESA y ESO; lo que nadie ha fotografiado está reconstruido y marcado. Astros"><a href="la-inmensidad/"><div class="f"><canvas data-figura="la-inmensidad" aria-hidden="true"></canvas></div><h3>La Inmensidad del Universo</h3><div><p class="d">Un atlas del vértigo cósmico</p><p>Ciencia, se explora</p></div></a></li>
+    <li class="c-mat" data-a="mat" data-s="Juegos" data-r="usa" data-x="Inventa un tablero nuevo cada vez y comprueba que tenga una sola solución, como debe ser. Tres niveles, notas, puntaje y una cita sobre los números en cada partida. Juegos"><a href="sudoku-maestro/"><div class="f"><canvas data-figura="sudoku-maestro" aria-hidden="true"></canvas></div><h3>Sudoku Maestro</h3><div><p class="d">Sudokus sin fin, cada uno con una sola solución</p><p>Matemáticas, se explora</p></div></a></li>
+    <li class="c-mis" data-a="mis" data-s="Sonido" data-r="usa" data-x="Genera en tu navegador tonos binaurales para dormir, meditar, calmarte o enfocarte, con temporizador, respiración guiada y sonido ambiente. Necesita audífonos. Es bienestar sonoro, no tratamiento. Sonido"><a href="frecuencias-binaurales/"><div class="f"><canvas data-figura="frecuencias-binaurales" aria-hidden="true"></canvas></div><h3>Frecuencias binaurales</h3><div><p class="d">Dos tonos, uno por oído, y el pulso que el cerebro pone entre ambos</p><p>Misticismo, se explora</p></div></a></li>
+    <li class="c-sci" data-a="sci" data-s="Mundo animal" data-r="corto" data-x="Solemos ordenar a los animales en una escalera, con nosotros hasta arriba. Esa escalera no se sostiene: hay cuervos más listos que chimpancés y mohos que resuelven laberintos sin una sola neurona. Y una pista incómoda: le negamos inteligencia a un animal justo antes de comérnoslo. Mundo animal"><a href="inteligencia-animal/"><div class="f"><canvas data-figura="inteligencia-animal" aria-hidden="true"></canvas></div><h3>No hay escalera de la inteligencia animal</h3><div><p class="d">Ni el cerebro ni las neuronas ordenan a los animales. La escalera sirve para justificar lo que hacemos con ellos</p><p>Ciencia, 30 min</p></div></a></li>
+    <li class="c-fil" data-a="fil" data-s="Espiritualidad" data-r="corto" data-x="Tras una noche de frío y lluvia en una ceremonia en el desierto, una pregunta sencilla: ¿hace falta pasarla mal para despertar? La respuesta separa el sufrimiento inútil del esfuerzo que sí transforma, con ayuda del budismo. Espiritualidad"><a href="incomodidad-despertar/"><div class="f"><canvas data-figura="incomodidad-despertar" aria-hidden="true"></canvas></div><h3>La incomodidad, ¿precio del despertar?</h3><div><p class="d">Una noche en Wirikuta, el Buda y el sinsentido que no se mueve</p><p>Filosofía, 16 min</p></div></a></li>
+    <li class="c-mis" data-a="mis" data-s="Astrología" data-r="usa" data-x="Calcula tu carta natal con datos astronómicos precisos y la dibuja: planetas, casas y aspectos. No te dice qué significa; eso queda de tu lado. Tus datos no salen de tu dispositivo. Astrología"><a href="carta-natal/"><div class="f"><canvas data-figura="carta-natal" aria-hidden="true"></canvas></div><h3>La energía del Universo — Carta Natal</h3><div><p class="d">Tu carta natal, calculada en tu propio navegador</p><p>Misticismo, se explora</p></div></a></li>
+    <li class="c-fil" data-a="fil" data-s="Existencialismo" data-r="calma" data-x="Angustia, sinsentido y absurdo parecen lo mismo, pero no lo son: una es lo que sientes, otro lo que ves y el último lo que haces con eso. De Kierkegaard a Camus, y por qué hoy estas preguntas ya no duelen aunque sigan sin respuesta. Existencialismo"><a href="sisifo-despierto/"><div class="f"><canvas data-figura="sisifo-despierto" aria-hidden="true"></canvas></div><h3>Imaginar a Sísifo despierto</h3><div><p class="d">El sinsentido, el absurdo y la angustia</p><p>Filosofía, 1 h 17 min</p></div></a></li>
+    <li class="c-eco" data-a="eco" data-s="Desigualdad" data-r="calma" data-x="¿El capitalismo nos hizo más ricos o más desiguales? Un juicio con defensa y acusación, datos de fuentes originales y México de 1982 a 2025 como caso principal. Empecé con una opinión y los datos me la cambiaron. Desigualdad"><a href="el-capitalismo/"><div class="f"><canvas data-figura="el-capitalismo" aria-hidden="true"></canvas></div><h3>El capitalismo a juicio</h3><div><p class="d">Prosperidad, desigualdad y los límites de la acumulación</p><p>Economía, 2 h 10 min</p></div></a></li>
+    <li class="c-eco" data-a="eco" data-s="Economía política" data-r="calma" data-x="Una guía para leer El Capital de principio a fin, sin ser experto: de dónde sale la ganancia, por qué el sistema tiene crisis y qué ideas de Marx siguen vigentes. También, las críticas que sí le aciertan. Economía política"><a href="karl-marx/"><div class="f"><canvas data-figura="karl-marx" aria-hidden="true"></canvas></div><h3>Lo que se esconde detrás de la ganancia</h3><div><p class="d">Una lectura de El Capital de Marx, de la fábrica a la superficie</p><p>Economía, 1 h 10 min</p></div></a></li>
+  </ul>
+  <p id="nada" hidden>Nada con esas palabras. Prueba otra o quita un filtro.</p>
+  <p class="mas"><a href="aplicaciones/">Ver las 17 con su resumen</a></p>
+</div></section>
+
+<section class="band" id="hilos"><div class="in hilos">
+  <h2>Hilos</h2>
+  <p>Una pregunta que cruza varias piezas. Se puede entrar por cualquiera; en orden, una le contesta a la otra.</p>
+  <div class="hilo"><h3>¿El orden está en el mundo o en quien lo mira?</h3><ol><li class="c-sci"><a href="rosas-planetarias/"><canvas data-figura="rosas-planetarias" aria-hidden="true"></canvas><b>¿El universo hace geometría o la hacemos nosotros?</b><span>Una flor en el cielo. ¿La puso el cielo?</span></a></li><li class="c-mat"><a href="el-numero-mas-irracional/"><canvas data-figura="el-numero-mas-irracional" aria-hidden="true"></canvas><b>El número más irracional</b><span>El número que esa flor traiciona para poder cerrarse.</span></a></li><li class="c-sci"><a href="tabla-periodica/"><canvas data-figura="tabla-periodica" aria-hidden="true"></canvas><b>¿Hay otra tabla periódica?</b><span>Los datos encuentran el ritmo, pero no la cuadrícula.</span></a></li><li class="c-mat"><a href="fractales/"><canvas data-figura="fractales" aria-hidden="true"></canvas><b>El infinito que cabe en una regla</b><span>Una regla mínima que sí fabrica la forma.</span></a></li></ol></div>
+  <div class="hilo"><h3>Si nada tiene sentido, ¿qué se hace mañana?</h3><ol><li class="c-fil"><a href="sisifo-despierto/"><canvas data-figura="sisifo-despierto" aria-hidden="true"></canvas><b>Imaginar a Sísifo despierto</b><span>Angustia, sinsentido y absurdo no son lo mismo.</span></a></li><li class="c-fil"><a href="banquete-del-absurdo/"><canvas data-figura="banquete-del-absurdo" aria-hidden="true"></canvas><b>El Banquete del Absurdo</b><span>Doce filósofos lo discuten a la mesa.</span></a></li><li class="c-fil"><a href="incomodidad-despertar/"><canvas data-figura="incomodidad-despertar" aria-hidden="true"></canvas><b>La incomodidad, ¿precio del despertar?</b><span>Una noche de frío: ¿hace falta pasarla mal?</span></a></li><li class="c-mis"><a href="carlos-castaneda/"><canvas data-figura="carlos-castaneda" aria-hidden="true"></canvas><b>El conocimiento de don Juan</b><span>El camino del guerrero, y la duda de si existió el maestro.</span></a></li></ol></div>
+  <div class="hilo"><h3>¿Quién decidió quién va hasta arriba?</h3><ol><li class="c-sci"><a href="inteligencia-animal/"><canvas data-figura="inteligencia-animal" aria-hidden="true"></canvas><b>No hay escalera de la inteligencia animal</b><span>La escalera de los animales no se sostiene.</span></a></li><li class="c-sci"><a href="mentes-brillantes/"><canvas data-figura="mentes-brillantes" aria-hidden="true"></canvas><b>Mentes que cambiaron el mundo</b><span>Un podio con sus criterios a la vista.</span></a></li><li class="c-eco"><a href="el-capitalismo/"><canvas data-figura="el-capitalismo" aria-hidden="true"></canvas><b>El capitalismo a juicio</b><span>La desigualdad, con defensa y acusación.</span></a></li><li class="c-eco"><a href="karl-marx/"><canvas data-figura="karl-marx" aria-hidden="true"></canvas><b>Lo que se esconde detrás de la ganancia</b><span>De dónde sale la ganancia, de principio a fin.</span></a></li></ol></div>
+</div></section>
+
+<section class="band" id="cifras"><div class="in cifras">
+  <h2>El archivo en cifras</h2>
+  <div class="par">
+    <div class="grandes"><p><b>17</b><span>piezas</span></p><p><b>106,926</b><span>palabras</span></p><p><b><span class="h" title="8 h 57 min">~9 h</span></b><span>de lectura</span></p><p><b>5</b><span>temas</span></p></div>
+    <ul class="temas">
+      <li class="c-sci"><a href="aplicaciones/#sci" aria-label="Ciencia: 6 piezas. Ver en la lista"><span class="cat">Ciencia</span><span class="u"><canvas data-figura="rosas-planetarias" aria-hidden="true"></canvas><canvas data-figura="tabla-periodica" aria-hidden="true"></canvas><canvas data-figura="mentes-brillantes" aria-hidden="true"></canvas><canvas data-figura="longevidad-gestacion" aria-hidden="true"></canvas><canvas data-figura="la-inmensidad" aria-hidden="true"></canvas><canvas data-figura="inteligencia-animal" aria-hidden="true"></canvas></span><b>6</b></a></li>
+      <li class="c-fil"><a href="aplicaciones/#fil" aria-label="Filosofía: 3 piezas. Ver en la lista"><span class="cat">Filosofía</span><span class="u"><canvas data-figura="banquete-del-absurdo" aria-hidden="true"></canvas><canvas data-figura="incomodidad-despertar" aria-hidden="true"></canvas><canvas data-figura="sisifo-despierto" aria-hidden="true"></canvas></span><b>3</b></a></li>
+      <li class="c-mat"><a href="aplicaciones/#mat" aria-label="Matemáticas: 3 piezas. Ver en la lista"><span class="cat">Matemáticas</span><span class="u"><canvas data-figura="fractales" aria-hidden="true"></canvas><canvas data-figura="el-numero-mas-irracional" aria-hidden="true"></canvas><canvas data-figura="sudoku-maestro" aria-hidden="true"></canvas></span><b>3</b></a></li>
+      <li class="c-mis"><a href="aplicaciones/#mis" aria-label="Misticismo: 3 piezas. Ver en la lista"><span class="cat">Misticismo</span><span class="u"><canvas data-figura="carlos-castaneda" aria-hidden="true"></canvas><canvas data-figura="frecuencias-binaurales" aria-hidden="true"></canvas><canvas data-figura="carta-natal" aria-hidden="true"></canvas></span><b>3</b></a></li>
+      <li class="c-eco"><a href="aplicaciones/#eco" aria-label="Economía: 2 piezas. Ver en la lista"><span class="cat">Economía</span><span class="u"><canvas data-figura="el-capitalismo" aria-hidden="true"></canvas><canvas data-figura="karl-marx" aria-hidden="true"></canvas></span><b>2</b></a></li>
+    </ul>
+  </div>
+  <p class="nota">Palabras y lectura: las 9 piezas con texto, a 200 palabras por minuto. Cada figura es una pieza.</p>
+</div></section>
 </main>
-
+<footer class="band"><div class="in"><p><strong>Sobre este archivo.</strong> Existe para tener las cosas en un solo lugar y poder compartirlas. No se vende nada. Si algo de aquí te sirve para pensar, ya cumplió.</p><div><p>Alejandro Vázquez · Ciudad de México</p><p>Actualizado diciembre 2026</p><p><a href="privacidad/">Privacidad</a></p></div></div></footer>
 <script>
-(function(){
-  var t=document.getElementById('toggle');
-  t.addEventListener('click',function(){
-    var r=document.documentElement,cur=r.getAttribute('data-theme');
-    if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
-    var nx=cur==='dark'?'light':'dark';r.setAttribute('data-theme',nx);
-    try{localStorage.setItem('av-tema',nx);}catch(e){}
-  });
-  try{var sv=localStorage.getItem('av-tema');if(sv)document.documentElement.setAttribute('data-theme',sv);}catch(e){}
-})();
+{/* tema.js — claro u oscuro, con la misma clave que usan todas las piezas. */
+const raiz=document.documentElement;
+document.querySelector('#toggle').addEventListener('click',()=>{
+  const cur=raiz.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),nx=cur==='dark'?'light':'dark';
+  raiz.dataset.theme=nx;try{localStorage.setItem('av-tema',nx)}catch(e){}});
+/* la figura tocada viaja a la portada de la pieza, donde el navegador lo sabe
+   hacer (view transitions entre páginas); donde no, se abre como siempre */
+const viaja=c=>{document.querySelectorAll('canvas').forEach(x=>x.style.viewTransitionName='');if(c)c.style.viewTransitionName='figura'};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){const c=a.querySelector('canvas[data-figura]');if(c)viaja(c)}});
+addEventListener('pageshow',()=>viaja(null));
+/* filtro.js — buscador y filtros de la portada y de la lista (2026-12-22).
+   Lee lo que ya está escrito en la página: cada pieza es un [data-a] con su
+   tema (data-a), subtema (data-s), rato (data-r) y, si hace falta, texto extra
+   para buscar (data-x). En la lista, el tema va también en el #, como desde el
+   2026-11-09: aplicaciones/#sci/Astros se puede compartir. */
+const llano=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const filtro=({alCambiar=()=>{},hash=false}={})=>{
+  const $$=s=>[...document.querySelectorAll(s)],q=document.querySelector('#q'),n=document.querySelector('#n'),nada=document.querySelector('#nada');
+  const piezas=$$('[data-a]').map(e=>({e,x:llano(e.textContent+' '+(e.dataset.x||''))})),E={a:'',s:'',r:''};
+  const pinta=()=>{
+    const w=llano(q.value).split(/\s+/).filter(Boolean),libre=!w.length&&!E.a&&!E.r;let k=0;
+    piezas.forEach(({e,x})=>{const si=(!E.a||e.dataset.a===E.a)&&(!E.s||e.dataset.s===E.s)&&(!E.r||e.dataset.r===E.r)&&w.every(t=>x.includes(t));e.hidden=!si;k+=si});
+    $$('[data-fa]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fa===E.a));
+    $$('[data-fr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fr===E.r));
+    $$('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fs===E.s));
+    $$('[data-de]').forEach(f=>f.hidden=f.dataset.de!==E.a);
+    n.textContent=libre?n.dataset.orden:k+(k===1?' pieza':' piezas');nada.hidden=!!k;
+    if(hash)try{history.replaceState(null,'',E.a?'#'+E.a+(E.s?'/'+encodeURIComponent(E.s):''):location.pathname+location.search)}catch(e){}
+    alCambiar(libre)};
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-fa],[data-fr],[data-fs]');if(!b)return;const d=b.dataset;
+    if('fa' in d){E.a=d.fa;E.s=''}else if('fr' in d)E.r=d.fr;else E.s=E.s===d.fs?'':d.fs;pinta()});
+  q.addEventListener('input',pinta);
+  const lee=()=>{let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}const [a,...s]=h.split('/');
+    if(!$$('[data-fa]').some(b=>b.dataset.fa===a))return;E.a=a;E.s=s.join('/');if(E.s&&!$$(`[data-de="${a}"] [data-fs]`).some(b=>b.dataset.fs===E.s))E.s=''};
+  if(hash){lee();addEventListener('hashchange',()=>{lee();pinta()})}
+  pinta()};
+const $=s=>document.querySelector(s),TOTAL={"rosas-planetarias": ["¿El universo hace geometría o la hacemos nosotros?", 7], "tabla-periodica": ["¿Hay otra tabla periódica?", 10], "banquete-del-absurdo": ["El Banquete del Absurdo", 12], "longevidad-gestacion": ["¿Vive más quien tarda más en nacer?", 7], "karl-marx": ["Lo que se esconde detrás de la ganancia", 12], "inteligencia-animal": ["No hay escalera de la inteligencia animal", 8], "incomodidad-despertar": ["La incomodidad, ¿precio del despertar?", 4], "sisifo-despierto": ["Imaginar a Sísifo despierto", 12], "el-capitalismo": ["El capitalismo a juicio", 12]};
+const libre=si=>$('#rejilla').classList.toggle('libre',si);
+filtro({alCambiar:libre});
+
+/* «Sigue donde ibas»: las apps de lectura guardan en ESTE navegador qué temas
+   se vieron (av-app-<pieza>:vistos) y cuál fue el último. Nada se manda. */
+const sigue=()=>{let mejor=null;
+  for(const [p,[titulo,total]] of Object.entries(TOTAL))try{
+    const v=JSON.parse(localStorage.getItem('av-app-'+p+':vistos')||'{}'),u=JSON.parse(localStorage.getItem('av-app-'+p+':ultimo')||'{}');
+    const k=Object.keys(v).filter(x=>x!=='referencias').length;
+    if(k&&k<total&&(!mejor||(u.t||0)>mejor.t))mejor={p,titulo,total,k,t:u.t||0,r:u.r||''}}catch(e){}
+  const a=$('#sigue');if(!mejor){a.hidden=true;return}
+  const s=$(`#rejilla a[href="${mejor.p}/"]`).closest('li').className;
+  a.className=s;a.href=mejor.p+'/'+(mejor.r?'#'+mejor.r:'');a.innerHTML=`<canvas data-figura="${mejor.p}" aria-hidden="true"></canvas><span><b></b><span></span></span><i>Seguir</i>`;
+  a.querySelector('b').textContent=mejor.titulo;a.querySelector('span span').textContent=`Sigue donde ibas: ${mejor.k} de ${mejor.total} temas`;a.hidden=false;
+  window.Figuras&&Figuras.engancha(a)};
+sigue();addEventListener('pageshow',e=>{if(e.persisted)sigue()});
+
+/* ── el cielo: la posición del deslizamiento mueve los puntos ── */
+const arranca=()=>{
+  const {sin,min,max,floor,round,PI}=Math,N=Figuras.N,arts=[...document.querySelectorAll('.tira article')],M=arts.length,PTS=arts.map(a=>Figuras.puntos(a.dataset.f));
+  const cielo=$('#cielo'),tira=$('#tira'),cx=cielo.getContext('2d'),quieto=matchMedia('(prefers-reduced-motion: reduce)'),reg=[...$('#regla').children];
+  const rgb=(el,p)=>getComputedStyle(el).getPropertyValue(p).trim(),num=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  let COL=[],LAMP='',W=0,H=0,DPR=1,CAJA=[],farol=null,cuadro=0,actual=-1,geo=null;
+  const colores=()=>{COL=arts.map(a=>{const c=[...a.classList].find(x=>x.startsWith('c-')).slice(2);return num(rgb(raiz,'--'+c))});LAMP=rgb(raiz,'--lamp')};
+  const semilla=(s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296})(99),SOPLO=Float32Array.from({length:N*2},()=>semilla()*2-1);
+  /* en pantalla ancha la figura va a la derecha; en teléfono, en el hueco
+     exacto entre el menú y el texto de cada pieza, para que nunca lo pise */
+  const caja=a=>{if(W>=820)return [W*.72,H*.47,min(W*.245,H*.4)];
+    const y0=$('.top').offsetHeight+6,y1=a.firstElementChild.offsetTop-14,h=max(120,y1-y0);return [W/2,y0+h/2,min(W*.41,h/2)]};
+  const pinta=()=>{let p=max(0,min(M-1,tira.scrollLeft/max(1,tira.clientWidth)));if(quieto.matches)p=round(p);
+    const i=floor(p),j=min(i+1,M-1),f=p-i,e=f*f*(3-2*f),v=sin(f*PI)*.2,A=PTS[i],B=PTS[j],ca=COL[i],cb=COL[j],m=(a,b)=>a+(b-a)*e;
+    geo=CAJA[i].map((c,k)=>m(c,CAJA[j][k]));const X=geo[0]*DPR,Y=geo[1]*DPR,R=geo[2]*DPR,s=max(1.35,geo[2]/150)*DPR,luz=[];
+    cx.clearRect(0,0,cielo.width,cielo.height);cx.fillStyle=`rgb(${ca.map((c,k)=>round(m(c,cb[k])))})`;
+    for(let k=0;k<N;k++){const x=X+(m(A[2*k],B[2*k])+SOPLO[2*k]*v)*R,y=Y+(m(A[2*k+1],B[2*k+1])+SOPLO[2*k+1]*v)*R;
+      if(farol&&(x-farol[0])**2+(y-farol[1])**2<(95*DPR)**2)luz.push(x,y);else cx.fillRect(x-s/2,y-s/2,s,s)}
+    if(luz.length){cx.fillStyle=LAMP;const g=s*1.9;for(let k=0;k<luz.length;k+=2)cx.fillRect(luz[k]-g/2,luz[k+1]-g/2,g,g)}
+    const a=round(p);if(a!==actual){actual=a;$('#cuenta').textContent=`${a+1} de ${M}`;reg.forEach((n,k)=>n.classList.toggle('si',k===a));$('#ant').disabled=!a;$('#sig').disabled=a===M-1}};
+  /* se cancela y se vuelve a pedir: un cerrojo dentro del cuadro se queda
+     cerrado si la pestaña pierde el foco (ya pasó; está en el registro) */
+  const pide=()=>{cancelAnimationFrame(cuadro);cuadro=requestAnimationFrame(pinta)};
+  const mide=()=>{W=cielo.clientWidth;H=cielo.clientHeight;DPR=min(2,devicePixelRatio||1);cielo.width=round(W*DPR);cielo.height=round(H*DPR);CAJA=arts.map(caja);pinta()};
+  const va=k=>tira.scrollTo({left:max(0,min(M-1,k))*tira.clientWidth,behavior:quieto.matches?'auto':'smooth'});
+  tira.addEventListener('scroll',pide,{passive:true});
+  $('#ant').onclick=()=>va(actual-1);$('#sig').onclick=()=>va(actual+1);
+  tira.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();va(actual+d)}});
+  const hero=$('.hero');
+  hero.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const b=hero.getBoundingClientRect();farol=[(e.clientX-b.left)*DPR,(e.clientY-b.top)*DPR];pide()});
+  hero.addEventListener('pointerleave',()=>{farol=null;pide()});
+  /* al abrir la pieza, su figura viaja: se recorta del cielo a un lienzo propio */
+  tira.addEventListener('click',e=>{const a=e.target.closest('a.ir');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||!('startViewTransition' in document))return;
+    const l=geo[2]*2.5,c=document.createElement('canvas');c.id='viajera';c.dataset.figura=arts[actual].dataset.f;c.className=arts[actual].className;
+    c.style.cssText=`left:${geo[0]-l/2}px;top:${geo[1]-l/2}px;width:${l}px;height:${l}px`;hero.append(c);Figuras.dibuja(c);cielo.style.visibility='hidden';viaja(c)});
+  addEventListener('pageshow',()=>{const c=$('#viajera');c&&c.remove();cielo.style.visibility=''});
+  const todo=()=>{colores();mide()};todo();
+  let ancho=innerWidth;new ResizeObserver(()=>{const k=actual;mide();if(innerWidth!==ancho){ancho=innerWidth;tira.scrollTo({left:k*tira.clientWidth,behavior:'instant'})}}).observe(hero);
+  new MutationObserver(todo).observe(raiz,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',todo);
+  document.fonts&&document.fonts.ready.then(mide)};
+window.Figuras?arranca():document.addEventListener('figuras',arranca,{once:true});
+}
 </script>
+</body>
 </html>
