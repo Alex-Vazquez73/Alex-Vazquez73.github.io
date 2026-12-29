@@ -59,6 +59,8 @@
      linea(o,p-g,y,p,-.2,52);linea(o,p,-.2+g*1.6,p+.27,.17+g*1.2,32)}
      aro(o,x+.02,-.885,.08,75);
      const r=azar(9);while(o.length<N){const u=(r()*2-1)*1.25,v=(r()*2-1)*1.25,w=u*u+v*v-1;if(w*w*w-u*u*v*v*v>0||(abs(u)<.1&&v<-.12))continue;o.push([p+u*.35,-.32-v*.35])}},
+   'congreso-mexicano'(o){const s=[];for(let i=0;i<6;i++){const r=.42+i*.103,m=round(r*26);for(let j=0;j<m;j++)s.push([T/2*j/(m-1),r])}
+     s.sort((a,b)=>a[0]-b[0]);s.forEach(([t,r],k)=>{const l=k<s.length*.56,h=(l?-1:1)*.02,x=-r*cos(t)+h,y=.47-r*sin(t);l?disco(o,x,y,.041,27):aro(o,x,y,.038,17)})},
    'incomodidad-despertar'(o){const r=azar(3);while(o.length<N){const u=r(),s=round(r()*15)/15;if(u>.55&&r()<(u-.55)*1.7)continue;const t=-1.15+u*5.75,w=.05+.25*sin(Math.min(1,u*1.25)*2.6)*(1-u*.45),q=.78+(s-.5)*w+.03*sin(t);o.push([q*cos(t),q*sin(t)])}},
    'carta-natal'(o){aro(o,0,0,.98,520);aro(o,0,0,.78,420);aro(o,0,0,.26,140);for(let i=0;i<12;i++){const t=i/12*T+.2;linea(o,.78*cos(t),.78*sin(t),.98*cos(t),.98*sin(t),24)}
      const A=[.3,.9,1.35,2.2,2.9,3.6,4.1,4.75,5.6,5.95];A.forEach(t=>disco(o,.88*cos(t),.88*sin(t),.035,26));

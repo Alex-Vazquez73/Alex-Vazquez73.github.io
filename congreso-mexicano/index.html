@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medio siglo de Congreso, asiento por asiento</title>
+<meta name="description" content="Quién ha ocupado el Congreso mexicano desde 1976, un punto por escaño. Diputados y Senado, año por año, con filtro por año y la tabla completa.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Medio siglo de Congreso, asiento por asiento">
+<meta property="og:description" content="Quién ha ocupado el Congreso mexicano desde 1976, un punto por escaño. Diputados y Senado, año por año, con filtro por año y la tabla completa.">
+<meta property="og:url" content="https://alex-vazquez73.github.io/congreso-mexicano/">
+<meta property="og:image" content="https://alex-vazquez73.github.io/congreso-mexicano/tarjeta.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<script>try{var t=localStorage.getItem("av-tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,300&display=swap">
+<style>
+:root{color-scheme:light;--modo:0;--ground:#EBEDF1;--surface:#F5F6F8;--ink:#141A22;--ink-soft:#58616F;--rule:#D2D8E0;--lamp:#8A5E0F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--modo:1;--ground:#0E1218;--surface:#151B23;--ink:#E6E4DF;--ink-soft:#98A0AC;--rule:#242C37;--lamp:#D8A24A}}
+:root[data-theme="dark"]{color-scheme:dark;--modo:1;--ground:#0E1218;--surface:#151B23;--ink:#E6E4DF;--ink-soft:#98A0AC;--rule:#242C37;--lamp:#D8A24A}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;background:var(--ground);color:var(--ink);font:300 1.1rem/1.62 Newsreader,Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.w{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+a{color:inherit;text-decoration-color:var(--lamp);text-underline-offset:.2em}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:3px;border-radius:3px}
+.aviso{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;justify-content:space-between;padding:1rem 0;font-size:.95rem;color:var(--ink-soft)}
+h1,h2{font-family:Fraunces,Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.018em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,5vw,3.25rem);line-height:1.05;max-width:18ch}
+h2{font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:1.12;margin-bottom:.8rem}
+.cab{display:grid;gap:1rem 3rem;padding:1.4rem 0 1.6rem}
+.cab p,.txt{max-width:36rem;margin:0}
+.txt+.txt{margin-top:1rem}
+@media(min-width:860px){.cab{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:end}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.mandos{display:flex;flex-wrap:wrap;gap:.7rem 1.4rem;align-items:center;border-top:1px solid var(--rule);padding:1rem 0 .4rem}
+.camara{display:flex;border:1px solid var(--rule);border-radius:99px;padding:3px}
+.camara button{padding:0 1.1rem;min-height:40px;border-radius:99px;color:var(--ink-soft)}
+.camara button[aria-pressed=true]{background:var(--ink);color:var(--ground);font-weight:400}
+.ano{display:flex;align-items:center;gap:.6rem}
+.ano select{font:400 1.1rem/1 Newsreader,Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:99px;min-height:46px;padding:0 2.3rem 0 1.1rem;appearance:none;-webkit-appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--lamp) 50%),linear-gradient(-45deg,transparent 50%,var(--lamp) 50%);background-position:right 1.25rem center,right .9rem center;background-size:6px 6px;background-repeat:no-repeat}
+.ano select:hover{border-color:var(--lamp)}
+.ano option,.ano optgroup{background:var(--surface);color:var(--ink)}
+@media(max-width:460px){.mandos{gap:.6rem}.camara button{padding:0 .8rem}.ano{gap:.4rem;margin-left:auto}.ano select{padding:0 1.8rem 0 .8rem;background-position:right 1rem center,right .65rem center}}
+.pasos{display:flex;gap:.3rem;align-items:center}
+.pasos button{min-height:44px;min-width:44px;border-radius:99px;border:1px solid var(--rule)}
+#anda{padding:0 1.2rem}
+.pasos button:hover{border-color:var(--lamp)}
+.pasos button:disabled{opacity:.35;cursor:default}
+.sala{display:grid;gap:1.2rem 2.4rem}
+@media(min-width:900px){.sala{grid-template-columns:minmax(0,1fr) 272px;align-items:end}}
+.escena{position:relative}
+#hemi{display:block;width:100%;touch-action:manipulation}
+.centro{position:absolute;left:50%;bottom:0;transform:translateX(-50%);text-align:center;width:46%;pointer-events:none;line-height:1.25}
+.centro b{display:block;font:300 clamp(2.3rem,7.6vw,5rem)/1 Fraunces,Georgia,serif;letter-spacing:-.03em;font-variant-numeric:lining-nums}
+.centro span{display:block;color:var(--ink-soft);font-size:.95rem}
+#globo{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:.25rem .7rem;font-size:1rem;white-space:nowrap;transform:translate(-50%,-140%);opacity:0;transition:opacity .12s}
+#lista{list-style:none;margin:0;padding:0}
+#lista button{display:grid;grid-template-columns:14px minmax(0,1fr) auto 3.6em;gap:.7rem;align-items:center;width:100%;text-align:left;min-height:36px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums lining-nums;transition:opacity .15s}
+#lista i{width:12px;height:12px;border-radius:50%}
+#lista em{font-style:normal;font-weight:400;text-align:right}
+#lista small{font-size:.95rem;color:var(--ink-soft);text-align:right}
+#lista.f button:not(.on){opacity:.4}
+@media(max-width:899px){#lista{columns:2;column-gap:1.6rem}#lista li{break-inside:avoid}#lista button{min-height:44px;grid-template-columns:14px minmax(0,1fr) auto}#lista small{display:none}}
+#quien{font-size:.98rem;color:var(--ink-soft);margin:.6rem 0 0;min-height:3.1em;line-height:1.5}
+#nota{font:300 clamp(1.15rem,2.2vw,1.4rem)/1.45 Fraunces,Georgia,serif;margin:1.4rem 0 0;max-width:46rem;min-height:4.4em}
+#nota span{display:block;font:300 1rem/1.5 Newsreader,Georgia,serif;color:var(--ink-soft);margin-top:.35rem}
+.tiempo{margin:1.6rem 0 0}
+.tiempo h3,.fig h3{font:400 1rem/1.4 Newsreader,Georgia,serif;margin:0 0 .2rem}
+#cols{--m:2.1rem;position:relative;display:flex;gap:2px;height:178px;padding:26px var(--m) 0 0}
+@media(min-width:900px){#cols,#anios{--m:5.4rem!important}}
+.raya{position:absolute;left:0;right:0;border-top:1px solid var(--ink-soft);opacity:.55;pointer-events:none}
+.raya span{position:absolute;right:0;bottom:1px;font-size:.95rem;line-height:1.2}
+.raya span::before{content:attr(data-c)}
+@media(min-width:900px){.raya span::before{content:attr(data-l)}}
+#cols button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+#cols button i{width:100%;max-width:44px;border-radius:4px 4px 0 0;opacity:.42;transition:opacity .2s}
+#cols button:hover i{opacity:.75}
+#cols button[aria-current=true] i{opacity:1}
+#cols button u{text-decoration:none;font-size:.95rem;line-height:1.3;font-variant-numeric:lining-nums;visibility:hidden;white-space:nowrap}
+#cols button[aria-current=true] u{visibility:visible;font-weight:400}
+#anios{--m:2.1rem;display:flex;gap:2px;padding-right:var(--m);border-top:1px solid var(--ink-soft);font-size:.95rem;color:var(--ink-soft);font-variant-numeric:lining-nums tabular-nums}
+#anios span{flex:1;text-align:center;padding-top:.25rem}
+#anios span.on{color:var(--ink);font-weight:600}
+#anios span::before{content:attr(data-c)}
+@media(min-width:900px){#anios span::before{content:attr(data-l)}}
+@media(max-width:560px){.muchos span:nth-child(even):not(.on),.muchos .on+span,.muchos span:has(+.on){visibility:hidden}}
+section{padding:clamp(3.2rem,7vw,5.5rem) 0 0}
+.dos{display:grid;gap:1.6rem 4rem}
+@media(min-width:900px){.dos{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}}
+#mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:1.6rem 1.4rem;margin-top:1.6rem}
+#mini button{text-align:center;padding:.4rem 0;border-radius:6px}
+#mini button:hover{background:var(--surface)}
+#mini canvas{display:block;width:100%}
+#mini b{font-weight:400;font-variant-numeric:lining-nums}
+#mini span{display:block;font-size:.95rem;color:var(--ink-soft);line-height:1.35}
+.paso{margin:0 0 1.8rem}
+.paso h3{margin-bottom:.7rem;font-size:1.1rem}
+.b{display:grid;grid-template-columns:minmax(0,1fr);gap:.1rem;margin-bottom:.7rem}
+.b div{position:relative;height:20px}
+.b i{position:absolute;inset:0 auto 0 0;border-radius:0 4px 4px 0}
+.b div::after{content:"";position:absolute;left:83.667%;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}
+.b p{margin:0;display:flex;justify-content:space-between;gap:1rem;line-height:1.4}
+.b p b{font-weight:600;font-variant-numeric:lining-nums}
+.pie{font-size:1rem;color:var(--ink-soft);margin:.4rem 0 0;line-height:1.5}
+#nep{display:block;width:100%;height:300px;overflow:visible}
+#nep text{font:300 15px Newsreader,Georgia,serif;fill:var(--ink-soft);font-variant-numeric:lining-nums}
+#nep .v{fill:var(--ink);font-weight:400}
+details{border-top:1px solid var(--rule);margin-top:1.6rem}
+details:last-of-type{border-bottom:1px solid var(--rule)}
+details+details{margin-top:0}
+summary{cursor:pointer;min-height:48px;padding:.7rem 0;font-weight:400}
+details>*:not(summary){margin-bottom:1.2rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.98rem;font-variant-numeric:tabular-nums lining-nums;line-height:1.35}
+th,td{padding:.45rem .8rem .45rem 0;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:400;color:var(--ink-soft)}
+td:nth-child(1),td:nth-child(2){white-space:nowrap}
+ul.txt{padding-left:1.1rem}ul.txt li{margin-bottom:.6rem}
+footer{padding:3.4rem 0 3rem;color:var(--ink-soft);font-size:1rem}
+#av-buzon{--lamp-glow:rgba(216,162,74,.16)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="aviso"><a href="https://alex-vazquez73.github.io/">← Archivo de Alejandro Vázquez</a></div>
+<header class="cab">
+<h1>Medio siglo de Congreso, asiento por asiento</h1>
+<p>En 1976 un solo partido ocupaba 83 de cada cien curules. Entre 1997 y 2021 ninguno empezó una legislatura con más de la mitad. En 2024 uno volvió a hacerlo. Cada punto es un escaño.</p>
+</header>
+
+<main>
+<div class="mandos">
+<div class="camara" role="group" aria-label="Cámara"><button id="c-dip" aria-pressed="true">Diputados</button><button id="c-sen" aria-pressed="false">Senado</button></div>
+<label class="ano" for="ano">Año <select id="ano"></select></label>
+<div class="pasos"><button id="antes" aria-label="Legislatura anterior">←</button><button id="anda">Recorrer desde 1976</button><button id="sigue" aria-label="Legislatura siguiente">→</button></div>
+</div>
+<div class="sala">
+<div class="escena"><canvas id="hemi" role="img"></canvas><div class="centro" aria-hidden="true"><b id="anio"></b><span id="leg"></span></div><div id="globo"></div></div>
+<div><ol id="lista"></ol><p id="quien"></p></div>
+</div>
+<p id="nota" aria-live="polite"></p>
+<div class="tiempo"><h3 id="tt"></h3><div id="cols" role="group" aria-labelledby="tt"></div><div id="anios" aria-hidden="true"></div></div>
+
+<section>
+<h2>Las diecisiete Cámaras de Diputados</h2>
+<p class="txt">La misma sala, diecisiete veces. De izquierda a derecha van los partidos del más grande al más chico. Toca una para verla en grande.</p>
+<div id="mini"></div>
+</section>
+
+<section class="dos">
+<div>
+<h2>La mayoría que se forma después de la elección</h2>
+<p class="txt">En 2018 el INE le asignó a Morena 191 diputados. Cuando la Cámara se instaló, su bancada tenía 247: decenas de electos por el PT y por Encuentro Social se habían pasado a ella. El 5 de septiembre cinco diputados del Verde completaron los 252.</p>
+<p class="txt">En 2024 se repitió en menor escala. De 236 asignados pasó a 257 al instalarse, mientras el Verde bajaba de 77 a 60 y el PT de 51 a 47.</p>
+<p class="txt">Cambiar de bancada está permitido y no empezó en 2018: en 2006 el PRD le prestó tres senadores al PT para que completara grupo parlamentario. Pero importa, porque el tope constitucional de sobrerrepresentación, ocho puntos sobre la votación, se mide al asignar las curules y no vuelve a medirse.</p>
+</div>
+<div class="fig" id="urna"></div>
+</section>
+
+<section class="dos">
+<div>
+<h2>Cuántos partidos pesan de verdad</h2>
+<p class="txt">Contar siglas engaña: en 1985 había nueve partidos en la Cámara y uno solo tenía el 72 % de las curules. El número efectivo de partidos corrige eso, porque cada uno cuenta según su tamaño.</p>
+<p class="txt">En 1976 la Cámara funcionaba como si hubiera 1.4 partidos. En 2021, como si hubiera cuatro. En 2024 bajó a 3.2.</p>
+<p class="pie">Índice de Laakso y Taagepera: uno entre la suma de los cuadrados de la proporción de curules de cada partido.</p>
+</div>
+<div class="fig"><h3>Número efectivo de partidos en la Cámara de Diputados</h3><svg id="nep" role="img" aria-label="Línea del número efectivo de partidos: 1.4 en 1976, 4.1 en 2021 y 3.2 en 2024"></svg></div>
+</section>
+
+<section>
+<h2>De dónde salen los datos</h2>
+<p class="txt">Es una base propia de 17 legislaturas, armada con el Archivo Histórico del Senado hasta 2006, los boletines de la Cámara de Diputados desde 2018 y, entre 2009 y 2015, Wikipedia, que cita al IFE y al INE. La pieza nació como un tablero de Power BI.</p>
+<details><summary>Qué momento retrata cada cifra</summary>
+<ul class="txt">
+<li>Las bancadas cambian durante la legislatura. En Diputados, de 2018 en adelante se usa la composición del día en que se instaló la Cámara.</li>
+<li>La cifra de 2000 corresponde a un corte posterior: al instalarse, el PRI tenía 211 y el PAN 206.</li>
+<li>En un año de elección se muestra la Cámara que entró ese año, no la que salía.</li>
+<li>El Senado no se renueva en todas las elecciones: cuando no toca, siguen los mismos senadores. En 1991 y 1997 solo se renovó una parte.</li>
+<li>En el Senado de 2000 otras fuentes dan 60 escaños al PRI y 46 al PAN, en lugar de 58 y 47.</li>
+<li>En el Senado de 2024 se usa la asignación del INE. Después Morena siguió creciendo.</li>
+<li>En el Senado de 2018 las fuentes difieren en un escaño entre el PRI (13 o 14) y el Verde (7 o 6).</li>
+</ul></details>
+<details><summary>Fuentes consultadas</summary>
+<ul class="txt">
+<li>Senado de la República, Archivo Histórico, <i>Boletín</i>, año I, núm. 40 (2006): legislaturas L a LX.</li>
+<li>Cámara de Diputados: <a href="https://www5.diputados.gob.mx/index.php/esl/Comunicacion/Agencia-de-Noticias/2018/Agosto/29/10457-Queda-Morena-integrado-por-247-diputados-seguido-por-PAN-80-PRI-47-PES-31-PT-29-MC-28-PRD-20-PVEM-16-y-dos-sin-partido-Farah-Gebara">integración de 2018</a> y <a href="https://comunicacionnoticias.diputados.gob.mx/index.php/boletines/informa-secretaria-general-la-composicion-inicial-de-la-lxv-legislatura-de-la-camara-de-diputados-">de 2021</a>.</li>
+<li>Integración de 2024: <a href="https://comunicacionsocial.diputados.gob.mx/index.php/boletines/la-secretaria-general-informa-la-composicion-inicial-de-la-lxvi-legislatura-de-la-camara-de-diputados">bancadas al instalarse</a> y <a href="https://repositoriodocumental.ine.mx/xmlui/bitstream/handle/123456789/176370/CGex202408-23-ap-4.pdf">acuerdo del INE</a>.</li>
+<li>Cambios de bancada en 2018: <a href="https://www.te.gob.mx/editorial_service/media/pdf/070420241251392260.pdf">Tribunal Electoral</a> y <a href="https://politica.expansion.mx/congreso/2018/09/05/el-verde-cede-diputados-a-morena-para-que-alcance-mayoria-en-san-lazaro">Expansión</a>.</li>
+<li>Senado: <a href="https://www.eluniversal.com.mx/opinion/jose-woldenberg/senado-como-en-1988/">1988</a>, <a href="https://archivos.juridicas.unam.mx/www/bjv/libros/12/5631/22.pdf">1994 y 1997</a>, <a href="https://www.excelsior.com.mx/nacional/concluye-senado-polemico-ausentismo-y-chapulineo-el-sello/1666483">2006</a>, <a href="https://lasillarota.com/nacion/2018/8/23/ine-avala-composicion-del-congreso-amlo-con-mayoria-absoluta-134177.html">2018</a> y <a href="https://centralelectoral.ine.mx/2024/08/23/aprueba-ine-asignacion-de-diputaciones-y-senadurias-por-el-principio-de-representacion-proporcional/">2024</a>.</li>
+</ul></details>
+<details><summary>La tabla completa</summary><div class="scroll"><table id="tabla"></table></div></details>
+</section>
+</main>
+<footer>Alejandro Vázquez · 2026 · <a href="https://alex-vazquez73.github.io/">El archivo</a></footer>
+</div>
+<script>
+{
+const D={"dip":[{"a":1976,"l":"L","p":"1976–1979","pr":"José López Portillo","c":[["PRI",196],["PAN",20],["PPS",12],["PARM",9]]},{"a":1979,"l":"LI","p":"1979–1982","pr":"José López Portillo","c":[["PRI",296],["PAN",42],["PCM",18],["PPS",12],["PARM",12],["PST",10],["PDM",10]]},{"a":1982,"l":"LII","p":"1982–1985","pr":"Miguel de la Madrid","c":[["PRI",299],["PAN",51],["PSUM",17],["PDM",12],["PST",11],["PPS",10]]},{"a":1985,"l":"LIII","p":"1985–1988","pr":"Miguel de la Madrid","c":[["PRI",289],["PAN",41],["PST",12],["PSUM",12],["PDM",12],["PPS",11],["PARM",11],["PMT",6],["PRT",6]]},{"a":1988,"l":"LIV","p":"1988–1991","pr":"Carlos Salinas de Gortari","c":[["PRI",262],["PAN",101],["PPS",49],["PFCRN",36],["PARM",30],["PMS",22]]},{"a":1991,"l":"LV","p":"1991–1994","pr":"Carlos Salinas de Gortari","c":[["PRI",320],["PAN",89],["PRD",41],["PFCRN",23],["PARM",15],["PPS",12]]},{"a":1994,"l":"LVI","p":"1994–1997","pr":"Ernesto Zedillo","c":[["PRI",300],["PAN",119],["PRD",71],["PT",10]]},{"a":1997,"l":"LVII","p":"1997–2000","pr":"Ernesto Zedillo","c":[["PRI",239],["PRD",125],["PAN",121],["PVEM",8],["PT",7]]},{"a":2000,"l":"LVIII","p":"2000–2003","pr":"Vicente Fox","c":[["PRI",208],["PAN",207],["PRD",53],["PVEM",16],["PT",8],["PSN",3],["PAS",2],["Centro Dem.",1],["Sin partido",2]]},{"a":2003,"l":"LIX","p":"2003–2006","pr":"Vicente Fox","c":[["PRI",224],["PAN",151],["PRD",97],["PVEM",17],["PT",6],["Convergencia",5]]},{"a":2006,"l":"LX","p":"2006–2009","pr":"Felipe Calderón","c":[["PAN",206],["PRD",126],["PRI",104],["PVEM",19],["PT",16],["Convergencia",16],["Nueva Alianza",9],["Alternativa",4]]},{"a":2009,"l":"LXI","p":"2009–2012","pr":"Felipe Calderón","c":[["PRI",237],["PAN",143],["PRD",71],["PVEM",21],["PT",13],["Nueva Alianza",9],["Convergencia",6]]},{"a":2012,"l":"LXII","p":"2012–2015","pr":"Enrique Peña Nieto","c":[["PRI",212],["PAN",114],["PRD",104],["PVEM",29],["MC",16],["PT",15],["Nueva Alianza",10]]},{"a":2015,"l":"LXIII","p":"2015–2018","pr":"Enrique Peña Nieto","c":[["PRI",207],["PAN",109],["PRD",60],["PVEM",42],["Morena",35],["MC",25],["Nueva Alianza",11],["PES",8],["Sin partido",1],["Independiente",1],["Vacante",1]]},{"a":2018,"l":"LXIV","p":"2018–2021","pr":"Andrés Manuel López Obrador","c":[["Morena",247],["PAN",80],["PRI",47],["PES",31],["PT",29],["MC",28],["PRD",20],["PVEM",16],["Sin partido",2]]},{"a":2021,"l":"LXV","p":"2021–2024","pr":"Andrés Manuel López Obrador","c":[["Morena",198],["PAN",114],["PRI",71],["PVEM",43],["PT",37],["MC",23],["PRD",14]]},{"a":2024,"l":"LXVI","p":"2024–2027","pr":"Claudia Sheinbaum","c":[["Morena",257],["PAN",71],["PVEM",60],["PT",47],["PRI",36],["MC",27],["PRD",1],["Independiente",1]]}],"sen":[{"a":1976,"l":"L","p":"1976–1982","pr":"José López Portillo","c":[["PRI",62],["PPS",1],["PARM",1]]},{"a":1982,"l":"LII","p":"1982–1988","pr":"Miguel de la Madrid","c":[["PRI",64]]},{"a":1988,"l":"LIV","p":"1988–1991","pr":"Carlos Salinas de Gortari","c":[["PRI",60],["FDN",4]]},{"a":1991,"l":"LV","p":"1991–1994","pr":"Carlos Salinas de Gortari","c":[["PRI",61],["PRD",2],["PAN",1]]},{"a":1994,"l":"LVI","p":"1994–1997","pr":"Ernesto Zedillo","c":[["PRI",95],["PAN",25],["PRD",8]]},{"a":1997,"l":"LVII","p":"1997–2000","pr":"Ernesto Zedillo","c":[["PRI",77],["PAN",33],["PRD",16],["PT",1],["PVEM",1]]},{"a":2000,"l":"LVIII","p":"2000–2006","pr":"Vicente Fox","c":[["PRI",58],["PAN",47],["PRD",15],["PVEM",5],["PT",1],["Centro Dem.",1],["Sin partido",1]]},{"a":2006,"l":"LX","p":"2006–2012","pr":"Felipe Calderón","c":[["PAN",52],["PRI",33],["PRD",29],["PVEM",6],["Convergencia",5],["PT",2],["Nueva Alianza",1]]},{"a":2012,"l":"LXII","p":"2012–2018","pr":"Enrique Peña Nieto","c":[["PRI",52],["PAN",38],["PRD",22],["PVEM",9],["PT",5],["Nueva Alianza",1],["MC",1]]},{"a":2018,"l":"LXIV","p":"2018–2024","pr":"Andrés Manuel López Obrador","c":[["Morena",55],["PAN",23],["PRI",14],["PRD",8],["PES",8],["MC",7],["PVEM",6],["PT",6],["Nueva Alianza",1]]},{"a":2024,"l":"LXVI","p":"2024–2030","pr":"Claudia Sheinbaum","c":[["Morena",60],["PAN",22],["PRI",16],["PVEM",14],["PT",9],["MC",5],["PRD",2]]}],"nombres":{"PRI":"Partido Revolucionario Institucional","PAN":"Partido Acción Nacional","PPS":"Partido Popular Socialista","PARM":"Partido Auténtico de la Revolución Mexicana","PCM":"Partido Comunista Mexicano","PST":"Partido Socialista de los Trabajadores","PDM":"Partido Demócrata Mexicano","PSUM":"Partido Socialista Unificado de México","PMT":"Partido Mexicano de los Trabajadores","PRT":"Partido Revolucionario de los Trabajadores","PFCRN":"Partido del Frente Cardenista de Reconstrucción Nacional","PMS":"Partido Mexicano Socialista","PRD":"Partido de la Revolución Democrática","PT":"Partido del Trabajo","PVEM":"Partido Verde Ecologista de México","PSN":"Partido de la Sociedad Nacionalista","PAS":"Partido Alianza Social","Sin partido":"Sin partido","Centro Dem.":"Partido de Centro Democrático","Convergencia":"Convergencia (hoy Movimiento Ciudadano)","Nueva Alianza":"Partido Nueva Alianza","Alternativa":"Alternativa Socialdemócrata y Campesina","MC":"Movimiento Ciudadano","Morena":"Movimiento Regeneración Nacional","PES":"Partido Encuentro Social","Independiente":"Independiente","Vacante":"Curul vacante","FDN":"Frente Democrático Nacional"}}, C={"PRI":["#016b2c","#3f9f6b"],"PAN":["#1e4e9e","#638cdf"],"Morena":["#7d0327","#af3656"],"PRD":["#e1b72f","#f5dd78"],"PVEM":["#6a9a42","#82ce2f"],"PT":["#bc1d10","#bf2219"],"MC":["#e06c0d","#cd7710"],"Nueva Alianza":["#009299","#098794"],"PES":["#6d419d","#a98adf"],"PPS":["#e16c4a","#c23334"],"PARM":["#5c3d9b","#9967c3"],"PCM":["#924812","#f39f27"],"PST":["#379b9f","#34caca"],"PDM":["#9a2677","#d363b0"],"PMT":["#628629","#babb01"],"PRT":["#a2243f","#bb4b66"],"PFCRN":["#34929e","#31c5e2"],"PSN":["#940377","#f289c6"],"PAS":["#9f74f0","#955cbe"],"Convergencia":["#e06c0d","#cd7710"],"Centro Dem.":["#e06c0d","#cd7710"],"Alternativa":["#940377","#f289c6"],"PSUM":["#924812","#f39f27"],"PMS":["#924812","#f39f27"],"FDN":["#e1b72f","#f5dd78"],"Independiente":["#7C8490","#7F8895"],"Sin partido":["#7C8490","#7F8895"],"Vacante":["#B4BBC5","#3C4450"]};
+const NOTAS={dip:{
+1976:'López Portillo fue el único candidato registrado a la Presidencia. En la Cámara, 41 de los 237 asientos eran «diputados de partido», un cupo para la oposición.',
+1979:'La reforma de 1977 abre cien curules de representación proporcional. La sala crece a 400 y el Partido Comunista entra con 18.',
+1982:'La sala es más grande y la proporción es la misma: tres de cada cuatro curules siguen siendo del PRI.',
+1985:'Nueve partidos en la Cámara. Uno solo tiene el 72 %.',
+1988:'La Cámara llega a 500. El PRI conserva la mayoría absoluta y pierde los dos tercios que hacen falta para reformar la Constitución.',
+1991:'El PRI se recupera hasta 320. El PRD, fundado dos años antes, entra con 41.',
+1994:'Solo cuatro partidos, como en 1976. Es la última vez en treinta años que uno empieza con más de la mitad.',
+1997:'El PRI se queda en 239. Por primera vez en la serie nadie tiene la mitad, y para aprobar una ley hay que sumar.',
+2000:'La Presidencia cambia de partido y la Cámara sigue sin dueño: el PRI y el PAN quedan casi empatados.',
+2003:'El PRI vuelve a crecer desde la oposición. Aun así le faltan 27.',
+2006:'Tras la elección presidencial más cerrada de la serie, el PAN es la bancada más grande y el PRD la segunda. El PRI cae al tercer lugar.',
+2009:'El PRI pasa de 104 a 237 en tres años.',
+2012:'El PRI regresa a la Presidencia con menos curules que las que tenía en la oposición.',
+2015:'Morena aparece por primera vez, con 35. El PRD baja a 60, menos de la mitad de los que tenía nueve años antes.',
+2018:'Morena arranca con 247. El 5 de septiembre, con cinco diputados del Verde, llega a 252.',
+2021:'Morena baja a 198 y para la mayoría simple necesita al Verde y al PT. Es la Cámara más repartida de la serie.',
+2024:'Por primera vez desde 1994 un partido empieza con más de la mitad. El INE le había asignado 236. Los 21 que ganó antes de la instalación son los que perdieron el Verde y el PT.'},
+sen:{
+1976:'Dos senadores por entidad, 64 en total. Solo dos no son del PRI.',
+1982:'El PRI tiene los 64 escaños. No hay un solo senador de oposición.',
+1988:'El Frente Democrático Nacional gana cuatro escaños: dos del Distrito Federal y dos de Michoacán.',
+1991:'El PRI recupera uno. El PAN tiene por primera vez un senador en la serie.',
+1994:'El Senado se duplica, de 64 a 128, y cada estado reserva un lugar para la primera minoría.',
+1997:'El PRI conserva la mayoría del Senado el mismo año en que la pierde en la Cámara.',
+2000:'También el Senado se queda sin mayoría de un solo partido.',
+2006:'El PAN es la bancada más grande y le faltan 13 para la mitad más uno.',
+2012:'Mismo tamaño que la bancada ganadora de seis años antes, otro partido: 52 del PRI.',
+2018:'Morena entra al Senado con 55, a diez de la mayoría.',
+2024:'Morena recibe 60 en la asignación del INE. Con el Verde y el PT suman 83, tres menos que los dos tercios.'}};
+const $=i=>document.getElementById(i),quieto=matchMedia('(prefers-reduced-motion:reduce)');
+const modo=()=>+getComputedStyle(document.documentElement).getPropertyValue('--modo');
+const col=p=>C[p][modo()],css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const tot=x=>x.c.reduce((s,q)=>s+q[1],0),may=n=>Math.floor(n/2)+1;
+const top1=x=>x.c.reduce((a,b)=>b[1]>a[1]?b:a);
+const pct=(a,b)=>(100*a/b).toFixed(1)+' %';
+/* La sala: filas concéntricas; el hueco mide siempre la mitad del arco. */
+const FUERA=2.05,guarda={};
+function sala(x){
+  const n=tot(x),k=x.a+'-'+n+x.c.length;if(guarda[k])return guarda[k];
+  const f=Math.max(4,Math.round(.5+Math.sqrt(.25+n/4.563))),g=(FUERA-1)/(f-1),r=[...Array(f)].map((_,i)=>1+g*i),s=r.reduce((a,b)=>a+b);
+  const m=r.map(v=>Math.round(v/s*n));let d=n-m.reduce((a,b)=>a+b);for(let i=f-1;d;i=(i-1+f)%f){m[i]+=Math.sign(d);d-=Math.sign(d)}
+  const p=[];r.forEach((v,i)=>{for(let j=0;j<m[i];j++)p.push([Math.PI*(1-j/(m[i]-1)),v])});
+  p.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+  const P=x.c.length,h=.034,t=[];let i=0;
+  x.c.forEach(([q,e],j)=>{for(let z=0;z<e;z++,i++){const a=p[i][0]*(Math.PI-(P-1)*h)/Math.PI+(P-1-j)*h;t.push({x:Math.cos(a)*p[i][1]/FUERA,y:Math.sin(a)*p[i][1]/FUERA,a,q})}});
+  return guarda[k]={t,g:g/FUERA};
+}
+/* El año elegido puede ser cualquiera: se muestra la Cámara que estaba en funciones.
+   FIN se sube a mano: en 2027 hay elección y esa Cámara todavía no está en los datos. */
+const FIN=2026,en=(k,a)=>D[k].reduce((b,x,z)=>x.a<=a?z:b,0);
+let ano=2024;
+let cam='dip',i=D.dip.length-1,foco=null,fijo=null,timer=0,cuadro=0,ant=null;
+const hemi=$('hemi'),act=()=>D[cam][i];
+function medidas(){const w=hemi.clientWidth,ancho=w>=560,punto=sala(act()).g*w*.21+2,lado=ancho?86:punto,arr=ancho?40:punto,R=w/2-lado;return{w,h:R+arr+punto,R,cx:w/2,cy:R+arr,ancho}}
+function pinta(k=1){
+  const x=act(),S=sala(x),M=medidas(),d=Math.min(2,devicePixelRatio||1),c=hemi.getContext('2d');
+  if(hemi.width!==Math.round(M.w*d)||hemi.height!==Math.round(M.h*d)){hemi.width=Math.round(M.w*d);hemi.height=Math.round(M.h*d);hemi.style.height=M.h+'px'}
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,M.w,M.h);
+  const e=1-(1-k)**3,rad=S.g*M.R*.405,A=ant&&k<1?ant:null,radA=A?A.g*M.R*.405:rad,N=Math.max(S.t.length,A?A.t.length:0),r=radA+(rad-radA)*e;
+  for(let j=0;j<N;j++){
+    const b=S.t[j],a=A?A.t[j]:b;let o=1,X,Y,f;
+    if(a&&b){X=a.x+(b.x-a.x)*e;Y=a.y+(b.y-a.y)*e;const u=rgb(col(a.q)),v=rgb(col(b.q));f=`rgb(${u.map((q,z)=>Math.round(q+(v[z]-q)*e))})`}
+    else{const z=b||a;X=z.x;Y=z.y;f=col(z.q);o=b?e:1-e}
+    if(foco&&(b||a).q!==foco)o*=.16;
+    c.globalAlpha=o;c.fillStyle=f;c.beginPath();c.arc(M.cx+X*M.R,M.cy-Y*M.R,r,0,7);c.fill()}
+  c.globalAlpha=1;
+  if(M.ancho&&k===1){c.font='400 16px Newsreader,Georgia,serif';const n=tot(x);
+    for(const [q,m] of x.c){if(m/n<.05||C[q][0]==='#7C8490')continue;const l=S.t.filter(z=>z.q===q),a=(l[0].a+l[l.length-1].a)/2,X=M.cx+Math.cos(a)*(M.R+13),Y=M.cy-Math.sin(a)*(M.R+13);
+      c.globalAlpha=foco&&foco!==q?.3:1;c.textAlign=Math.abs(Math.cos(a))<.2?'center':Math.cos(a)<0?'right':'left';c.fillStyle=css('--ink');c.fillText(q+' '+m,X,Y+(Math.sin(a)>.8?0:5))}c.globalAlpha=1}
+}
+function anima(){cancelAnimationFrame(cuadro);if(quieto.matches||!ant){pinta();return}const t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/650);pinta(k);if(k<1)cuadro=requestAnimationFrame(f)};cuadro=requestAnimationFrame(f)}
+function enfoca(q){foco=q||fijo;$('lista').classList.toggle('f',!!foco);document.querySelectorAll('#lista button').forEach(b=>{b.classList.toggle('on',b.dataset.q===foco);b.setAttribute('aria-pressed',b.dataset.q===fijo)});
+  $('quien').textContent=foco?(D.nombres[foco]||foco):'Toca un partido para encontrarlo en la sala.';cancelAnimationFrame(cuadro);pinta()}
+function textos(){
+  const x=act(),n=tot(x),m=may(n),[q,e]=top1(x),s=cam==='dip'?'curules':'escaños';
+  $('anio').textContent=ano;$('ano').value=ano;$('leg').textContent=D.dip[en('dip',ano)].l+' Legislatura';
+  hemi.setAttribute('aria-label',`${cam==='dip'?'Cámara de Diputados':'Senado'} en ${ano}: `+x.c.map(c=>c.join(' ')).join(', '));
+  $('lista').innerHTML=x.c.map(([p,v])=>`<li><button data-q="${p}" aria-pressed="false"><i style="background:${col(p)}"></i>${p}<em>${v}</em><small>${pct(v,n)}</small></button></li>`).join('');
+  const f=e-m,bal=f>=0?`${q==='Morena'?q:'El '+q} tiene ${e} de ${n}: ${f===0?'justo':f+' más que'} los ${m} que hacen mayoría.`:`A la bancada más grande, la ${q==='Morena'?'de':'del'} ${q}, le faltan ${-f} para los ${m} que hacen mayoría.`;
+  const antes=ano===x.a?'':cam==='dip'?`En ${ano} estaba en funciones la Cámara elegida en ${x.a}. `:`En ${ano} el Senado era el que quedó tras la elección de ${x.a}. `;
+  $('nota').innerHTML=`${NOTAS[cam][x.a]}<span>${antes}${bal} Presidencia: ${x.pr}.</span>`;
+  document.querySelectorAll('#cols button').forEach((b,j)=>b.setAttribute('aria-current',j===i));
+  document.querySelectorAll('#anios span').forEach((b,j)=>b.classList.toggle('on',j===i));
+  $('antes').disabled=i===0;$('sigue').disabled=i===D[cam].length-1;
+}
+function columnas(){
+  $('tt').textContent=cam==='dip'?'Qué parte de la Cámara tiene la bancada más grande':'Qué parte del Senado tiene la bancada más grande';
+  $('cols').innerHTML=[[50,'la mitad','½'],[66.667,'dos tercios','⅔']].map(([v,t,z])=>`<div class="raya" style="bottom:${v*1.52}px"><span data-c="${z}" data-l="${t}"></span></div>`).join('')+D[cam].map((x,j)=>{const [q,e]=top1(x),p=100*e/tot(x);return `<button data-j="${j}" aria-label="${x.a}: ${q}, ${pct(e,tot(x))}"><u>${Math.round(p)} %</u><i style="height:${p*1.52}px;background:${col(q)}"></i></button>`}).join('');
+  $('anios').className=D[cam].length>12?'muchos':'';$('anios').innerHTML=D[cam].map(x=>`<span data-c="${String(x.a).slice(2)}" data-l="${x.a}"></span>`).join('');
+}
+function ve(j,otra,a){
+  ant=sala(act());if(otra){cam=otra;a=ano;j=en(cam,a);columnas();$('c-dip').setAttribute('aria-pressed',cam==='dip');$('c-sen').setAttribute('aria-pressed',cam==='sen')}
+  i=Math.max(0,Math.min(D[cam].length-1,j));ano=a||act().a;if(!act().c.some(q=>q[0]===fijo))fijo=null;foco=fijo;textos();$('lista').classList.toggle('f',!!foco);
+  document.querySelectorAll('#lista button').forEach(b=>{b.classList.toggle('on',b.dataset.q===foco);b.setAttribute('aria-pressed',b.dataset.q===fijo)});
+  $('quien').textContent=foco?D.nombres[foco]:'Toca un partido para encontrarlo en la sala.';$('globo').style.opacity=0;anima();
+}
+function para(){clearInterval(timer);timer=0;$('anda').textContent='Recorrer desde 1976'}
+$('anda').onclick=()=>{if(timer)return para();ve(0);$('anda').textContent='Detener';timer=setInterval(()=>{if(i>=D[cam].length-1)return para();ve(i+1);if(i>=D[cam].length-1)para()},1700)};
+$('antes').onclick=()=>{para();ve(i-1)};$('sigue').onclick=()=>{para();ve(i+1)};
+$('c-dip').onclick=()=>{para();if(cam!=='dip')ve(0,'dip')};$('c-sen').onclick=()=>{para();if(cam!=='sen')ve(0,'sen')};
+$('ano').innerHTML=D.dip.map((x,j)=>{const f=j<D.dip.length-1?D.dip[j+1].a-1:FIN;let o='';for(let a=x.a;a<=f;a++)o+=`<option value="${a}">${a}</option>`;return `<optgroup label="${x.l} Legislatura">${o}</optgroup>`}).join('');
+$('ano').onchange=e=>{const a=+e.target.value;para();ve(en(cam,a),null,a)};
+$('cols').onclick=e=>{const b=e.target.closest('button');if(b){para();ve(+b.dataset.j)}};
+$('lista').onclick=e=>{const b=e.target.closest('button');if(b){fijo=fijo===b.dataset.q?null:b.dataset.q;enfoca()}};
+$('lista').onpointerover=e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('button');if(b)enfoca(b.dataset.q)};
+$('lista').onpointerleave=()=>enfoca();
+function cerca(e){const c=hemi.getBoundingClientRect(),M=medidas(),S=sala(act()),X=(e.clientX-c.left-M.cx)/M.R,Y=(M.cy-(e.clientY-c.top))/M.R;let b=null,d=(S.g*1.6)**2;for(const t of S.t){const z=(t.x-X)**2+(t.y-Y)**2;if(z<d){d=z;b=t}}return b&&{b,M}}
+function apunta(e){const r=cerca(e),g=$('globo');if(!r){if(foco!==fijo)enfoca();g.style.opacity=0;return}
+  const v=act().c.find(q=>q[0]===r.b.q)[1];if(foco!==r.b.q)enfoca(r.b.q);g.textContent=`${r.b.q}: ${v} (${pct(v,tot(act()))})`;
+  const m=g.offsetWidth/2+4;g.style.left=Math.max(m,Math.min(r.M.w-m,r.M.cx+r.b.x*r.M.R))+'px';g.style.top=Math.max(44,r.M.cy-r.b.y*r.M.R)+'px';g.style.opacity=1}
+hemi.onpointermove=e=>{if(e.pointerType==='mouse')apunta(e)};hemi.onclick=apunta;hemi.onpointerleave=()=>{$('globo').style.opacity=0;enfoca()};
+/* pequeñas */
+$('mini').innerHTML=D.dip.map((x,j)=>{const [q,e]=top1(x);return `<button data-j="${j}"><canvas></canvas><b>${x.a}</b><span>${q}, ${Math.round(100*e/tot(x))} %</span></button>`}).join('');
+$('mini').onclick=e=>{const b=e.target.closest('button');if(!b)return;para();if(cam!=='dip')ve(0,'dip');ve(+b.dataset.j);document.querySelector('.mandos').scrollIntoView({behavior:quieto.matches?'auto':'smooth'})};
+function chicas(){document.querySelectorAll('#mini canvas').forEach((cv,j)=>{const w=cv.clientWidth,h=w/2+5,d=Math.min(2,devicePixelRatio||1),S=sala(D.dip[j]),R=w/2-S.g*w*.22-1,c=cv.getContext('2d');cv.width=w*d;cv.height=h*d;cv.style.height=h+'px';c.scale(d,d);for(const t of S.t){c.fillStyle=col(t.q);c.beginPath();c.arc(w/2+t.x*R,h-1-S.g*w*.22-t.y*R,S.g*R*.42,0,7);c.fill()}})}
+/* urna y bancada: la escala llega a 300, la raya marca 251 */
+const PASOS=[['Morena en 2018',[['Asignados por el INE',191],['Al instalarse la Cámara',247],['El 5 de septiembre',252]]],['Morena en 2024',[['Asignados por el INE',236],['Al instalarse la Cámara',257]]]];
+function urna(){$('urna').innerHTML=PASOS.map(([t,l])=>`<div class="paso"><h3>${t}</h3>${l.map(([n,v])=>`<div class="b"><p><span>${n}</span><b>${v}</b></p><div><i style="width:${v/3}%;background:${col('Morena')}"></i></div></div>`).join('')}</div>`).join('')+'<p class="pie">La raya vertical marca 251, la mitad más uno.</p>'}
+/* número efectivo de partidos */
+const NEP=D.dip.map(x=>{const c=x.c.filter(q=>q[0]!=='Vacante').map(q=>q[1]),t=c.reduce((a,b)=>a+b);return{a:x.a,v:t*t/c.reduce((s,q)=>s+q*q,0)}});
+function linea(sel){const s=$('nep'),w=s.clientWidth,h=300,X=a=>8+(a-1976)/48*(w-40),Y=v=>h-34-(v-1)/3.4*(h-64),L=css('--lamp'),R=css('--rule'),G=css('--ground');
+  let o='';for(const v of[1,2,3,4])o+=`<line x1="0" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${R}"/><text x="0" y="${Y(v)-5}">${v}</text>`;
+  o+=`<path d="${NEP.map((p,j)=>(j?'L':'M')+X(p.a)+' '+Y(p.v)).join('')}" fill="none" stroke="${L}" stroke-width="2"/>`;
+  const marca=new Set(sel==null?[0,15,16]:[sel]);
+  NEP.forEach((p,j)=>{o+=`<circle cx="${X(p.a)}" cy="${Y(p.v)}" r="${marca.has(j)?6:4}" fill="${L}" stroke="${G}" stroke-width="2"/>`;if(marca.has(j))o+=`<text class="v" x="${X(p.a)+(j===16?4:j===0?10:0)}" y="${Y(p.v)+(j===16?24:j===0?18:-14)}" text-anchor="${j===0?'start':j===16?'middle':X(p.a)>w-60?'end':'middle'}">${sel==null?'':p.a+': '}${p.v.toFixed(1)}</text>`});
+  for(const a of[1976,1988,2000,2012,2024])o+=`<text x="${X(a)}" y="${h-6}" text-anchor="${a===1976?'start':'middle'}">${a}</text>`;s.innerHTML=o}
+$('nep').onpointermove=e=>{const b=$('nep').getBoundingClientRect(),a=1976+(e.clientX-b.left-8)/(b.width-40)*48;let m=0;NEP.forEach((p,j)=>{if(Math.abs(p.a-a)<Math.abs(NEP[m].a-a))m=j});linea(m)};$('nep').onpointerleave=()=>linea();
+$('tabla').innerHTML='<thead><tr><th>Año</th><th>Cámara</th><th>Total</th><th>Escaños por partido</th></tr></thead><tbody>'+['dip','sen'].map(k=>D[k].map(x=>`<tr><td>${x.a}</td><td>${k==='dip'?'Diputados':'Senado'}</td><td>${tot(x)}</td><td>${x.c.map(q=>q.join(' ')).join(' · ')}</td></tr>`).join('')).join('')+'</tbody>';
+function todo(){columnas();textos();enfoca();chicas();urna();linea()}
+todo();
+const ro=new ResizeObserver(()=>{pinta();chicas();linea()});ro.observe(document.body);
+new MutationObserver(todo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',todo);
+document.fonts&&document.fonts.ready.then(()=>pinta());
+}
+</script>
+<script src="/comentarios.js" data-pieza="congreso-mexicano" data-modo="app" data-endpoint="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" defer></script>
+</body>
+</html>

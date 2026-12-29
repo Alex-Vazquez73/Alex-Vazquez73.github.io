@@ -3,6 +3,15 @@
  "sitio": "https://alex-vazquez73.github.io/",
  "piezas": [
   {
+   "pieza": "congreso-mexicano",
+   "titulo": "Medio siglo de Congreso, asiento por asiento",
+   "sub": "Diputados y Senado de México, de 1976 a 2026",
+   "resumen": "Cada punto es un escaño. Elige un año y mira quién ocupaba la Cámara de Diputados y el Senado: cuándo un partido dejó de tener la mitad, cuándo otro la recuperó y cómo cambian las bancadas entre la elección y el primer día de sesiones.",
+   "categoria": "Economía · Política",
+   "publicado": "2026-12-29",
+   "url": "https://alex-vazquez73.github.io/congreso-mexicano/"
+  },
+  {
    "pieza": "amor-no-es-para-nosotros",
    "titulo": "El amor no es para nosotros",
    "sub": "Sobre el amor, el dolor y la astucia de la vida",

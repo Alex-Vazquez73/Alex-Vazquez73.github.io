@@ -180,6 +180,7 @@ footer div p{color:var(--soft)}
 <section class="hero" id="inicio" aria-label="Una pieza a la vez">
   <canvas id="cielo" aria-hidden="true"></canvas>
   <div class="tira" id="tira" tabindex="0" role="region" aria-label="Las piezas, de la más reciente a la más antigua. Se recorre con las flechas">
+    <article class="c-eco" data-f="congreso-mexicano"><p class="cat">Economía, política</p><h2>Medio siglo de Congreso, asiento por asiento</h2><p class="sub">Diputados y Senado de México, de 1976 a 2026</p><a class="ir" href="congreso-mexicano/" aria-label="Explorar: Medio siglo de Congreso, asiento por asiento">Explorar</a></article>
     <article class="c-fil" data-f="amor-no-es-para-nosotros"><p class="cat">Filosofía, existencialismo</p><h2>El amor no es para nosotros</h2><p class="sub">Sobre el amor, el dolor y la astucia de la vida</p><a class="ir" href="amor-no-es-para-nosotros/" aria-label="Leer, 28 min: El amor no es para nosotros">Leer, 28 min</a></article>
     <article class="c-sci" data-f="rosas-planetarias"><p class="cat">Ciencia, astros</p><h2>¿El universo hace geometría o la hacemos nosotros?</h2><p class="sub">La rosa de Venus, el sesgo de selección y el hambre de forma</p><a class="ir" href="rosas-planetarias/" aria-label="Leer, 14 min: ¿El universo hace geometría o la hacemos nosotros?">Leer, 14 min</a></article>
     <article class="c-sci" data-f="tabla-periodica"><p class="cat">Ciencia, química</p><h2>¿Hay otra tabla periódica?</h2><p class="sub">Lo que dicen 20 propiedades de 96 elementos cuando se les deja hablar solas</p><a class="ir" href="tabla-periodica/" aria-label="Leer, 1 h 5 min: ¿Hay otra tabla periódica?">Leer, 1 h 5 min</a></article>
@@ -201,14 +202,14 @@ footer div p{color:var(--soft)}
   </div>
   <header class="top">
     <h1>Lo que voy entendiendo<span>Alejandro Vázquez</span></h1>
-    <nav aria-label="En esta página"><a href="#piezas">Las 18 piezas</a><a href="#hilos">Hilos</a><a href="#cifras">Cifras</a></nav>
+    <nav aria-label="En esta página"><a href="#piezas">Las 19 piezas</a><a href="#hilos">Hilos</a><a href="#cifras">Cifras</a></nav>
     <button id="toggle" type="button" aria-label="Cambiar entre claro y oscuro"></button>
   </header>
   <div class="mando">
     <button id="ant" type="button" aria-label="Pieza anterior" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
     <button id="sig" type="button" aria-label="Pieza siguiente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button>
-    <span id="cuenta" aria-live="polite">1 de 18</span>
-    <div class="regla" id="regla" aria-hidden="true"><i class="c-fil si"></i><i class="c-sci"></i><i class="c-sci"></i><i class="c-mis"></i><i class="c-sci"></i><i class="c-mat"></i><i class="c-mat"></i><i class="c-fil"></i><i class="c-sci"></i><i class="c-sci"></i><i class="c-mat"></i><i class="c-mis"></i><i class="c-sci"></i><i class="c-fil"></i><i class="c-mis"></i><i class="c-fil"></i><i class="c-eco"></i><i class="c-eco"></i></div>
+    <span id="cuenta" aria-live="polite">1 de 19</span>
+    <div class="regla" id="regla" aria-hidden="true"><i class="c-eco si"></i><i class="c-fil"></i><i class="c-sci"></i><i class="c-sci"></i><i class="c-mis"></i><i class="c-sci"></i><i class="c-mat"></i><i class="c-mat"></i><i class="c-fil"></i><i class="c-sci"></i><i class="c-sci"></i><i class="c-mat"></i><i class="c-mis"></i><i class="c-sci"></i><i class="c-fil"></i><i class="c-mis"></i><i class="c-fil"></i><i class="c-eco"></i><i class="c-eco"></i></div>
   </div>
 </section>
 
@@ -219,13 +220,14 @@ footer div p{color:var(--soft)}
 
 <section class="band" id="piezas"><div class="in">
   <div class="cab">
-    <h2>Las 18 piezas</h2>
+    <h2>Las 19 piezas</h2>
     <input id="q" type="search" placeholder="Busca una idea: Camus, Venus, desigualdad" aria-label="Buscar en las piezas" autocomplete="off">
     <div class="chips" role="group" aria-label="Por tema"><button type="button" data-fa="" aria-pressed="true">Todo</button><button type="button" data-fa="eco" aria-pressed="false"><i class="pt c-eco"></i>Economía</button><button type="button" data-fa="sci" aria-pressed="false"><i class="pt c-sci"></i>Ciencia</button><button type="button" data-fa="fil" aria-pressed="false"><i class="pt c-fil"></i>Filosofía</button><button type="button" data-fa="mat" aria-pressed="false"><i class="pt c-mat"></i>Matemáticas</button><button type="button" data-fa="mis" aria-pressed="false"><i class="pt c-mis"></i>Misticismo</button></div>
     <div class="chips" role="group" aria-label="Por tiempo"><button type="button" data-fr="" aria-pressed="true">Cualquier rato</button><button type="button" data-fr="corto" aria-pressed="false">Hasta 30 min</button><button type="button" data-fr="calma" aria-pressed="false">Con calma</button><button type="button" data-fr="usa" aria-pressed="false">Se explora</button></div>
     <p id="n" role="status" data-orden="De la más reciente a la más antigua">De la más reciente a la más antigua</p>
   </div>
   <ul id="rejilla" class="libre">
+    <li class="c-eco" data-a="eco" data-s="Política" data-r="usa" data-x="Cada punto es un escaño. Elige un año y mira quién ocupaba la Cámara de Diputados y el Senado: cuándo un partido dejó de tener la mitad, cuándo otro la recuperó y cómo cambian las bancadas entre la elección y el primer día de sesiones. Política"><a href="congreso-mexicano/"><div class="f"><canvas data-figura="congreso-mexicano" aria-hidden="true"></canvas></div><h3>Medio siglo de Congreso, asiento por asiento</h3><div><p class="d">Diputados y Senado de México, de 1976 a 2026</p><p>Economía, se explora</p></div></a></li>
     <li class="c-fil" data-a="fil" data-s="Existencialismo" data-r="corto" data-x="Criar a un hijo es un contrato de veinte años que nadie firmaría en frío. ¿Y si el amor fuera el anestésico? De Schopenhauer a la biología, una sospecha: lo que sentimos como lo más nuestro no fue hecho para nosotros. Existencialismo"><a href="amor-no-es-para-nosotros/"><div class="f"><canvas data-figura="amor-no-es-para-nosotros" aria-hidden="true"></canvas></div><h3>El amor no es para nosotros</h3><div><p class="d">Sobre el amor, el dolor y la astucia de la vida</p><p>Filosofía, 28 min</p></div></a></li>
     <li class="c-sci" data-a="sci" data-s="Astros" data-r="corto" data-x="Si unes a Venus y a la Tierra con una línea cada dos días, en ocho años aparece una flor de cinco pétalos. Es la rosa que mejor cierra del Sistema Solar, pero no es excepcional: un sistema de planetas al azar produce una igual de buena seis u ocho veces de cada diez. Y es bella justo porque no es áurea. Kant, Wittgenstein, los mayas y Camus, frente a 28 pares de planetas. Astros"><a href="rosas-planetarias/"><div class="f"><canvas data-figura="rosas-planetarias" aria-hidden="true"></canvas></div><h3>¿El universo hace geometría o la hacemos nosotros?</h3><div><p class="d">La rosa de Venus, el sesgo de selección y el hambre de forma</p><p>Ciencia, 14 min</p></div></a></li>
     <li class="c-sci" data-a="sci" data-s="Química" data-r="calma" data-x="Si nadie nos hubiera enseñado la tabla periódica, ¿los datos la redescubrirían? Con 20 propiedades medidas de 96 elementos, y sin decirle al análisis dónde va cada uno, aparece sola la periodicidad, pero no la cuadrícula: el magnesio se parece más al zinc que al calcio, y una simple línea ordena casi tan bien como la tabla. Con un mapa interactivo para ver a los parientes de cada elemento. Química"><a href="tabla-periodica/"><div class="f"><canvas data-figura="tabla-periodica" aria-hidden="true"></canvas></div><h3>¿Hay otra tabla periódica?</h3><div><p class="d">Lo que dicen 20 propiedades de 96 elementos cuando se les deja hablar solas</p><p>Ciencia, 1 h 5 min</p></div></a></li>
@@ -246,7 +248,7 @@ footer div p{color:var(--soft)}
     <li class="c-eco" data-a="eco" data-s="Economía política" data-r="calma" data-x="Una guía para leer El Capital de principio a fin, sin ser experto: de dónde sale la ganancia, por qué el sistema tiene crisis y qué ideas de Marx siguen vigentes. También, las críticas que sí le aciertan. Economía política"><a href="karl-marx/"><div class="f"><canvas data-figura="karl-marx" aria-hidden="true"></canvas></div><h3>Lo que se esconde detrás de la ganancia</h3><div><p class="d">Una lectura de El Capital de Marx, de la fábrica a la superficie</p><p>Economía, 1 h 10 min</p></div></a></li>
   </ul>
   <p id="nada" hidden>Nada con esas palabras. Prueba otra o quita un filtro.</p>
-  <p class="mas"><a href="aplicaciones/">Ver las 18 con su resumen</a></p>
+  <p class="mas"><a href="aplicaciones/">Ver las 19 con su resumen</a></p>
 </div></section>
 
 <section class="band" id="hilos"><div class="in hilos">
@@ -260,13 +262,13 @@ footer div p{color:var(--soft)}
 <section class="band" id="cifras"><div class="in cifras">
   <h2>El archivo en cifras</h2>
   <div class="par">
-    <div class="grandes"><p><b>18</b><span>piezas</span></p><p><b>112,526</b><span>palabras</span></p><p><b><span class="h" title="9 h 25 min">~9 h</span></b><span>de lectura</span></p><p><b>5</b><span>temas</span></p></div>
+    <div class="grandes"><p><b>19</b><span>piezas</span></p><p><b>112,526</b><span>palabras</span></p><p><b><span class="h" title="9 h 25 min">~9 h</span></b><span>de lectura</span></p><p><b>5</b><span>temas</span></p></div>
     <ul class="temas">
       <li class="c-sci"><a href="aplicaciones/#sci" aria-label="Ciencia: 6 piezas. Ver en la lista"><span class="cat">Ciencia</span><span class="u"><canvas data-figura="rosas-planetarias" aria-hidden="true"></canvas><canvas data-figura="tabla-periodica" aria-hidden="true"></canvas><canvas data-figura="mentes-brillantes" aria-hidden="true"></canvas><canvas data-figura="longevidad-gestacion" aria-hidden="true"></canvas><canvas data-figura="la-inmensidad" aria-hidden="true"></canvas><canvas data-figura="inteligencia-animal" aria-hidden="true"></canvas></span><b>6</b></a></li>
       <li class="c-fil"><a href="aplicaciones/#fil" aria-label="Filosofía: 4 piezas. Ver en la lista"><span class="cat">Filosofía</span><span class="u"><canvas data-figura="amor-no-es-para-nosotros" aria-hidden="true"></canvas><canvas data-figura="banquete-del-absurdo" aria-hidden="true"></canvas><canvas data-figura="incomodidad-despertar" aria-hidden="true"></canvas><canvas data-figura="sisifo-despierto" aria-hidden="true"></canvas></span><b>4</b></a></li>
+      <li class="c-eco"><a href="aplicaciones/#eco" aria-label="Economía: 3 piezas. Ver en la lista"><span class="cat">Economía</span><span class="u"><canvas data-figura="congreso-mexicano" aria-hidden="true"></canvas><canvas data-figura="el-capitalismo" aria-hidden="true"></canvas><canvas data-figura="karl-marx" aria-hidden="true"></canvas></span><b>3</b></a></li>
       <li class="c-mat"><a href="aplicaciones/#mat" aria-label="Matemáticas: 3 piezas. Ver en la lista"><span class="cat">Matemáticas</span><span class="u"><canvas data-figura="fractales" aria-hidden="true"></canvas><canvas data-figura="el-numero-mas-irracional" aria-hidden="true"></canvas><canvas data-figura="sudoku-maestro" aria-hidden="true"></canvas></span><b>3</b></a></li>
       <li class="c-mis"><a href="aplicaciones/#mis" aria-label="Misticismo: 3 piezas. Ver en la lista"><span class="cat">Misticismo</span><span class="u"><canvas data-figura="carlos-castaneda" aria-hidden="true"></canvas><canvas data-figura="frecuencias-binaurales" aria-hidden="true"></canvas><canvas data-figura="carta-natal" aria-hidden="true"></canvas></span><b>3</b></a></li>
-      <li class="c-eco"><a href="aplicaciones/#eco" aria-label="Economía: 2 piezas. Ver en la lista"><span class="cat">Economía</span><span class="u"><canvas data-figura="el-capitalismo" aria-hidden="true"></canvas><canvas data-figura="karl-marx" aria-hidden="true"></canvas></span><b>2</b></a></li>
     </ul>
   </div>
   <p class="nota">Palabras y lectura: las 10 piezas con texto, a 200 palabras por minuto. Cada figura es una pieza.</p>
