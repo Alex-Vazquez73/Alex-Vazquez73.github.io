@@ -1,7 +1,16 @@
 {
- "generado": "2026-12-22",
+ "generado": "2026-12-28",
  "sitio": "https://alex-vazquez73.github.io/",
  "piezas": [
+  {
+   "pieza": "amor-no-es-para-nosotros",
+   "titulo": "El amor no es para nosotros",
+   "sub": "Sobre el amor, el dolor y la astucia de la vida",
+   "resumen": "Criar a un hijo es un contrato de veinte años que nadie firmaría en frío. ¿Y si el amor fuera el anestésico? De Schopenhauer a la biología, una sospecha: lo que sentimos como lo más nuestro no fue hecho para nosotros.",
+   "categoria": "Filosofía · Existencialismo",
+   "publicado": "2026-12-28",
+   "url": "https://alex-vazquez73.github.io/amor-no-es-para-nosotros/"
+  },
   {
    "pieza": "rosas-planetarias",
    "titulo": "¿El universo hace geometría o la hacemos nosotros?",

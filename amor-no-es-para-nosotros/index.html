@@ -1,0 +1,987 @@
+<!doctype html>
+<!--
+  plantilla_ensayo_app.html — la plantilla común de los ensayos interactivos
+  del Archivo (Fase 2, 2026-12-06). NO se edita el HTML de salida a mano:
+  el contenido vive en el *_app.md de cada pieza y en su .md original, y
+  construir_app_ensayo.py rellena los huecos {{…}} de aquí.
+
+  Cómo funciona la página:
+  - Todas las pantallas (entrada, un tema por tramo, referencias) se
+    escriben en el HTML. Sin JavaScript se leen una tras otra, como una
+    página larga: nada queda escondido para siempre.
+  - Con JavaScript, la app despega las pantallas y deja en <main> solo la
+    activa, según el #hash. Así el botón «atrás» funciona, cada tema tiene
+    su enlace, y el buzón (/comentarios.js) sabe qué tema se está leyendo:
+    busca el título en main h2/h3.
+  - Lo que el lector elige (temas vistos, respuestas) se guarda en su
+    navegador (localStorage, clave av-app-<pieza>:…). No se manda a nadie.
+-->
+<html lang="es" class="c-fil">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El amor no es para nosotros</title>
+<meta name="description" content="Criar a un hijo es un contrato de veinte años que nadie firmaría en frío. ¿Y si el amor fuera el anestésico? De Schopenhauer a la biología, una sospecha: lo que sentimos como lo más nuestro no fue hecho para nosotros.">
+<meta property="og:title" content="El amor no es para nosotros">
+<meta property="og:description" content="Criar a un hijo es un contrato de veinte años que nadie firmaría en frío. ¿Y si el amor fuera el anestésico? De Schopenhauer a la biología, una sospecha: lo que sentimos como lo más nuestro no fue hecho para nosotros.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://alex-vazquez73.github.io/amor-no-es-para-nosotros/">
+<meta property="og:image" content="https://alex-vazquez73.github.io/amor-no-es-para-nosotros/tarjeta.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,300;1,6..72,400&display=swap">
+<style>
+:root{
+  --ground:#EBEDF1; --surface:#F5F6F8; --ink:#141A22; --ink-soft:#58616F;
+  --rule:#D2D8E0; --lamp:#8A5E0F; --lamp-glow:rgba(216,162,74,.16); --shade:rgba(20,26,34,.06);
+  --measure:35rem; --rotulo:.95rem; /* 2026-12-22: nada de lo que se lee baja de 15 px */
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0E1218; --surface:#151B23; --ink:#E6E4DF; --ink-soft:#98A0AC;
+    --rule:#242C37; --lamp:#D8A24A; --lamp-glow:rgba(216,162,74,.10); --shade:rgba(230,228,223,.05);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0E1218; --surface:#151B23; --ink:#E6E4DF; --ink-soft:#98A0AC;
+  --rule:#242C37; --lamp:#D8A24A; --lamp-glow:rgba(216,162,74,.10); --shade:rgba(230,228,223,.05);
+}
+*{box-sizing:border-box;}
+/* el resplandor del farol es más ancho que la pantalla a propósito;
+   sin esto, en móvil la página se desliza de lado. */
+html{overflow-x:clip;}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:"Newsreader",Georgia,"Times New Roman",serif;
+  font-size:1.135rem; line-height:1.72; font-weight:300;
+  margin:0; padding:0; overflow-x:hidden; overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+#bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--lamp);z-index:60;transition:width .12s linear;}
+.wrap{max-width:var(--measure);margin:0 auto;padding:0 1.5rem 8rem;}
+
+.cover{position:relative;padding:7.5rem 0 4.5rem;}
+.lamp{position:absolute;top:-14rem;left:50%;transform:translateX(-50%);
+  width:min(60rem,150vw);height:34rem;pointer-events:none;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--lamp-glow),transparent 70%);}
+.eyebrow{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 2.1rem;font-weight:400;}
+.cover h1{font-family:"Fraunces","Newsreader",Georgia,serif;font-weight:400;
+  font-size:clamp(2.6rem,8.5vw,4.1rem);line-height:1.03;letter-spacing:-.022em;
+  margin:0 0 1.3rem;text-wrap:balance;}
+.subtitle{font-family:"Fraunces",Georgia,serif;font-weight:300;font-style:italic;
+  font-size:clamp(1.15rem,3.4vw,1.42rem);line-height:1.4;color:var(--ink-soft);
+  margin:0 0 2.6rem;text-wrap:balance;}
+.byline{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
+  color:var(--ink-soft);margin:0;padding-top:1.5rem;border-top:1px solid var(--rule);font-weight:400;}
+.stats{display:flex;gap:2.2rem;flex-wrap:wrap;font-family:"Newsreader",Georgia,serif;
+  font-size:var(--rotulo);color:var(--ink-soft);margin:.9rem 0 0;
+  font-variant-numeric:tabular-nums;font-weight:400;}
+
+.cartucho{margin:3.5rem 0 1rem;padding:1.9rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.cartucho p.lead{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 1.5rem;font-weight:400;}
+.st-grid{display:grid;gap:1.15rem;}
+.st{display:grid;grid-template-columns:2.6rem 1fr;gap:.9rem;align-items:baseline;
+  text-decoration:none;color:inherit;padding:.45rem .55rem;margin:-.45rem -.55rem;border-radius:2px;}
+a.st:hover,a.st:focus-visible{background:var(--shade);outline:none;}
+a.st:focus-visible{box-shadow:0 0 0 2px var(--lamp);}
+.st .rn{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);font-weight:400;}
+.st .nm{font-family:"Fraunces",Georgia,serif;font-size:1.06rem;font-weight:400;}
+.st .ds{display:block;font-size:var(--rotulo);color:var(--ink-soft);font-style:italic;margin-top:.12rem;}
+
+/* el aviso del espejo: la pieza se mudó y esta copia lo dice arriba */
+.aviso{background:var(--surface);border:1px solid var(--rule);
+  border-left:2px solid var(--lamp);border-radius:2px;
+  padding:1.05rem 1.2rem;margin:4.5rem 0 0;
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);line-height:1.7;
+  color:var(--ink-soft);font-weight:400;}
+.aviso strong{color:var(--ink);font-weight:500;}
+.aviso a{color:var(--lamp);text-decoration:none;border-bottom:1px solid var(--lamp);
+  word-break:break-word;}
+.aviso a:hover{color:var(--ink);border-color:var(--ink);}
+.con-aviso .cover{padding-top:3rem;}
+@media (max-width:640px){.aviso{margin-top:4rem;font-size:var(--rotulo);padding:.95rem 1rem;}
+  .con-aviso .cover{padding-top:2.2rem;}}
+
+.abstract{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
+  padding:1.9rem 1.8rem 1.2rem;margin:0 0 3.2rem;border-radius:2px;}
+.abstract h3{margin:0 0 1.2rem;font-family:"Newsreader",Georgia,serif;font-weight:500;
+  font-size:var(--rotulo);color:var(--lamp);}
+.abstract p{font-size:.985rem;line-height:1.68;color:var(--ink-soft);margin:0 0 1.05rem;}
+.abstract p strong{color:var(--ink);font-weight:600;}
+
+.part{padding-top:1rem;}
+.part-title{font-family:"Fraunces",Georgia,serif;font-weight:400;
+  font-size:clamp(1.75rem,5vw,2.35rem);line-height:1.14;letter-spacing:-.015em;
+  margin:5.5rem 0 2.6rem;padding-top:3rem;border-top:1px solid var(--rule);text-wrap:balance;}
+#introduccion .part-title{display:none;}
+h3{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:1.24rem;line-height:1.3;
+  letter-spacing:-.005em;margin:3.2rem 0 1.1rem;text-wrap:balance;}
+h4{font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:var(--rotulo);color:var(--ink-soft);margin:2.4rem 0 1rem;}
+p{margin:0 0 1.35rem;}
+strong{font-weight:600;color:var(--ink);}
+em{font-style:italic;}
+blockquote{margin:2.5rem 0;padding:0 0 0 1.6rem;border-left:2px solid var(--lamp);
+  font-family:"Fraunces",Georgia,serif;font-size:1.24rem;line-height:1.45;font-weight:300;
+  color:var(--ink);text-wrap:pretty;}
+blockquote strong{font-weight:600;}
+.nota-final{color:var(--ink-soft);font-size:var(--rotulo);line-height:1.62;}
+
+#rail{position:fixed;top:50%;transform:translateY(-50%);left:2.2rem;z-index:40;display:none;}
+#rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15rem;}
+#rail a{display:grid;grid-template-columns:1.6rem 1fr;gap:.55rem;align-items:baseline;
+  text-decoration:none;color:var(--ink-soft);padding:.42rem .5rem;border-radius:2px;
+  border-left:2px solid transparent;transition:color .2s,border-color .2s;}
+#rail a:hover{color:var(--ink);}
+#rail a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+#rail a.on{color:var(--ink);border-left-color:var(--lamp);}
+#rail .num{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);text-align:right;opacity:.8;font-weight:400;}
+#rail .lbl{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);font-weight:400;}
+@media (min-width:1180px){#rail{display:block;}}
+
+.topbar{position:fixed;top:1.15rem;right:1.15rem;z-index:50;display:flex;gap:.5rem;
+  transition:transform .28s ease,opacity .28s ease;}
+/* en móvil la columna ocupa todo el ancho y la barra fija caía encima del
+   texto. Se esconde al bajar y vuelve en cuanto se hace el gesto de subir. */
+.topbar.oculta{transform:translateY(-160%);opacity:0;pointer-events:none;}
+.topbar a,.topbar button{background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule);
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
+  padding:.5rem .8rem;border-radius:2px;cursor:pointer;text-decoration:none;
+  transition:color .2s,border-color .2s;display:inline-flex;align-items:center;
+  min-height:2.6rem;font-weight:400;}
+.topbar a:hover,.topbar button:hover{color:var(--ink);border-color:var(--ink-soft);}
+.topbar a:focus-visible,.topbar button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+
+/* el colofón: enlaza esta pieza con su hermana del archivo. Va en la voz
+   del cuerpo (serif, minúsculas), no en la del pie, porque es texto que se
+   lee, no metadato. */
+.colofon{margin:4rem 0 0;font-family:"Newsreader",Georgia,serif;
+  font-style:italic;font-size:.94rem;line-height:1.6;color:var(--ink-soft);}
+.colofon a{color:var(--lamp);font-style:normal;text-decoration:none;
+  border-bottom:1px solid var(--lamp-glow);}
+.colofon a:hover{border-color:var(--lamp);}
+
+.end{margin-top:5rem;padding-top:2.5rem;border-top:1px solid var(--rule);
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-weight:400;}
+.end a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--rule);}
+.end a:hover{color:var(--lamp);border-color:var(--lamp);}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;} *{transition:none!important;}}
+/* ── lectura en móvil ─────────────────────────────────────────────────
+   Hasta el 2026-08-25 estas reglas eran letra muerta: la página no
+   declaraba <meta viewport>, así que el teléfono la componía a 980px y la
+   encogía entera. El resultado era un escritorio en miniatura —letra de
+   7px efectivos y media pantalla de margen desperdiciado— y al hacer zoom
+   el texto se salía de lado, porque el documento seguía midiendo 980px.
+   Con el viewport puesto, el móvil deja de ser un escritorio encogido y
+   pasa a merecer su propia medida. Aquí está.                          */
+@media (max-width:640px){
+  body{font-size:1.16rem;line-height:1.70;}
+  /* el español encadena palabras largas; en una columna de ~330px sin
+     guionado la línea queda con agujeros. */
+  p,li,.abstract p,aside.recuadro p,.st .ds{hyphens:auto;-webkit-hyphens:auto;}
+  .wrap{padding:0 1.3rem 5rem;}
+  .cover{padding:4.6rem 0 3rem;}
+  .cover h1{font-size:clamp(2.3rem,9.5vw,3.1rem);letter-spacing:-.02em;}
+  .subtitle{font-size:1.18rem;margin-bottom:2rem;}
+  .eyebrow{margin-bottom:1.6rem;}
+  .stats{gap:.4rem 1.4rem;font-size:var(--rotulo);}
+  .cartucho{margin:2.6rem 0 .5rem;padding:1.5rem 0;}
+  .st .nm{font-size:1.1rem;}
+  .st .ds{font-size:.95rem;}
+  .abstract{padding:1.4rem 1.25rem .9rem;margin-bottom:2.6rem;}
+  .abstract p{font-size:1.04rem;line-height:1.66;}
+  .part-title{font-size:1.9rem;margin:4rem 0 2rem;padding-top:2.4rem;}
+  h3{font-size:1.28rem;margin:2.7rem 0 .9rem;}
+  blockquote{font-size:1.2rem;margin:2rem 0;padding-left:1.2rem;}
+  figure.fig,.tabla{width:94vw;}
+  figcaption{font-size:var(--rotulo);}
+  .tabla table{font-size:var(--rotulo);}
+  .tabla th{font-size:var(--rotulo);}
+  .tabla th,.tabla td{padding:.55rem .7rem;}
+  aside.recuadro{padding:1.25rem 1.2rem .9rem;margin:2.2rem 0;}
+  aside.recuadro p{font-size:1.04rem;}
+  .end{margin-top:3.5rem;}
+}
+
+/* ── figuras, tablas y listas ─────────────────────────────────────────
+   Rompen el ancho de lectura: una gráfica de datos a 35rem es ilegible.
+   El pie se queda en tipografía mono, como el resto del aparato.        */
+figure.fig{margin:3.6rem 0;width:min(50rem,92vw);margin-left:50%;transform:translateX(-50%);}
+figure.fig img{width:100%;height:auto;display:block;border:1px solid var(--rule);border-radius:2px;}
+figcaption{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);line-height:1.6;
+  color:var(--ink-soft);margin:.95rem 0 0;padding-left:.1rem;font-weight:400;}
+figcaption .n{color:var(--lamp);}
+
+.tabla{margin:3.2rem 0;width:min(50rem,92vw);margin-left:50%;transform:translateX(-50%);}
+.tabla-scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:2px;
+  -webkit-overflow-scrolling:touch;}
+.tabla table{border-collapse:collapse;width:100%;font-family:"Newsreader",Georgia,serif;
+  font-size:var(--rotulo);line-height:1.52;font-variant-numeric:tabular-nums;font-weight:400;}
+.tabla th,.tabla td{padding:.6rem .8rem;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--rule);}
+.tabla th{color:var(--lamp);font-weight:500;font-size:var(--rotulo);letter-spacing:.1em;background:var(--surface);white-space:nowrap;}
+.tabla tbody tr:last-child td{border-bottom:none;}
+.tabla td strong{color:var(--ink);}
+.tabla caption{caption-side:bottom;}
+
+/* recuadro: la celda única con que Word marcaba los apartes del ensayo
+   (◆ veredictos, diseños de demostración, epígrafes) */
+aside.recuadro{background:var(--surface);border:1px solid var(--rule);
+  border-left:2px solid var(--lamp);padding:1.5rem 1.6rem 1.1rem;margin:2.8rem 0;border-radius:2px;}
+aside.recuadro p{font-size:.985rem;line-height:1.66;color:var(--ink-soft);margin:0 0 1rem;}
+aside.recuadro p:last-child{margin-bottom:0;}
+aside.recuadro p strong{color:var(--ink);}
+aside.recuadro .marca{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);display:block;margin:0 0 .9rem;font-weight:400;}
+
+ul{margin:0 0 1.5rem;padding-left:1.15rem;}
+li{margin:0 0 .62rem;padding-left:.2rem;}
+li::marker{color:var(--lamp);}
+
+@media (max-width:900px){
+  figure.fig,.tabla{width:92vw;}
+}
+
+/* ── escala de escritorio ─────────────────────────────────────────────
+   El móvil ya estaba bien y no se toca. De 1024px para arriba la página
+   crece: la letra sube ~25%, la columna crece con ella para conservar el
+   largo de línea (~62 caracteres, que es donde la lectura larga cansa
+   menos), y el aire lateral y vertical se duplica.                     */
+@media (min-width:1024px){
+  :root{--measure:44rem;--rotulo:1.06rem;}
+  body{font-size:1.42rem;line-height:1.74;}
+  .wrap{padding:0 3rem 11rem;}
+  .cover{padding:9rem 0 5.5rem;}
+  .cover h1{font-size:clamp(3.4rem,6vw,4.8rem);}
+  .subtitle{font-size:1.62rem;}
+  p{margin:0 0 1.6rem;}
+  h3{font-size:1.46rem;margin:4rem 0 1.3rem;}
+  .part-title{margin:7rem 0 3.2rem;padding-top:3.6rem;}
+  blockquote{font-size:1.44rem;margin:3rem 0;padding-left:2rem;}
+  figure.fig,.tabla{width:min(60rem,90vw);}
+  figcaption{font-size:var(--rotulo);}
+  .tabla table{font-size:var(--rotulo);}
+  .tabla th{font-size:var(--rotulo);}
+  .tabla th,.tabla td{padding:.72rem .95rem;}
+  aside.recuadro{padding:2rem 2.1rem 1.5rem;margin:3.4rem 0;}
+  aside.recuadro p{font-size:1.16rem;line-height:1.7;}
+  .abstract{padding:2.3rem 2.2rem 1.5rem;}
+  .abstract p{font-size:1.16rem;line-height:1.72;}
+  li{margin:0 0 .75rem;}
+  ul{padding-left:1.4rem;}
+}
+@media (min-width:1500px){
+  :root{--measure:47rem;}
+  body{font-size:1.5rem;}
+  figure.fig,.tabla{width:min(64rem,86vw);}
+}
+
+:root{--naranja:#E05200;--verde:#089600;--gris:#7C8694;--lila:#8B5CF6;--magenta:#E6009E;}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--naranja:#FF7A1A;--verde:#39FF14;--gris:#9AA3AF;--lila:#C4A1FF;--magenta:#FF2BD6;}
+}
+:root[data-theme="dark"]{--naranja:#FF7A1A;--verde:#39FF14;--gris:#9AA3AF;--lila:#C4A1FF;--magenta:#FF2BD6;}
+.c-eco{--c:var(--naranja);} .c-sci{--c:var(--verde);} .c-fil{--c:var(--gris);}
+.c-mat{--c:var(--lila);} .c-mis{--c:var(--magenta);}
+.catline{margin:1.2rem 0 0;}
+.cat{display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);min-height:2rem;font-weight:400;}
+.cat i{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;background:var(--c);flex:none;}
+.cat b{color:var(--ink);font-weight:500;}
+.cat:hover{color:var(--ink);}
+.cat:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);border-radius:2px;}
+/* propio de esta pieza: citas con su fuente aparte, subtitulos legibles, tabla de las pruebas en movil */
+.procedencia{display:block;margin-top:.85rem;font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);line-height:1.5;color:var(--ink-soft);font-weight:400;letter-spacing:0;}
+.texto h4,main.wrap>h4{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.32rem;line-height:1.25;letter-spacing:-.008em;color:var(--ink);margin:3.2rem 0 1rem;text-wrap:balance;}
+@media (max-width:640px){
+  .tabla table:has(th:nth-child(4)),.tabla table:has(th:nth-child(4)) tbody,.tabla table:has(th:nth-child(4)) tr,.tabla table:has(th:nth-child(4)) td{display:block;}
+  .tabla table:has(th:nth-child(4)) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  .tabla table:has(th:nth-child(4)) tr{padding:1rem 1rem .9rem;border-bottom:1px solid var(--rule);}
+  .tabla table:has(th:nth-child(4)) tr:last-child{border-bottom:0;}
+  .tabla table:has(th:nth-child(4)) td{padding:0;border:0;}
+  .tabla table:has(th:nth-child(4)) td:nth-child(1){font-family:"Fraunces",Georgia,serif;font-size:1.18rem;line-height:1.3;}
+  .tabla table:has(th:nth-child(4)) td:nth-child(2){color:var(--ink-soft);margin-bottom:.6rem;}
+  .tabla table:has(th:nth-child(4)) td:nth-child(n+3){margin-top:.5rem;line-height:1.45;}
+  .tabla table:has(th:nth-child(4)) td:nth-child(n+3)::before{display:block;color:var(--lamp);}
+  .tabla table:has(th:nth-child(4)) td:nth-child(3)::before{content:"Lo que parece";}
+  .tabla table:has(th:nth-child(4)) td:nth-child(4)::before{content:"Lo que preserva";}
+}
+
+/* ══ la app de ensayo (común a todo el archivo) ═════════════════════════ */
+/* 2026-12-22 — la figura de la pieza (/figuras.js), la misma de la portada del
+   archivo: llega viajando desde allá donde el navegador sabe hacerlo. */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;}}
+canvas[data-figura]{display:block;color:var(--c);}
+.cover .figura{width:9.5rem;height:9.5rem;margin:0 0 1.6rem -.55rem;view-transition-name:figura;}
+/* «sigue con»: la siguiente pieza del hilo (HILOS, en construir_indice.py) */
+.sigue-con{display:grid;grid-template-columns:7rem 1fr;gap:.2rem 1.4rem;align-items:center;margin:3rem 0 0;padding:1.4rem 0;
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink);}
+.sigue-con canvas{width:7rem;height:7rem;}
+.sigue-con .s1{font-size:var(--rotulo);font-weight:400;color:var(--ink-soft);display:block;}
+.sigue-con b{display:block;font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.5rem;line-height:1.15;letter-spacing:-.012em;margin:.25rem 0 .4rem;text-wrap:balance;}
+.sigue-con .s2{display:block;line-height:1.45;text-wrap:pretty;}
+.sigue-con:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;}
+.sigue-con:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.k{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 .95rem;display:flex;
+  align-items:center;gap:.55rem;flex-wrap:wrap;font-weight:400;}
+/* la marca «Borrador de Claude»: solo existe mientras Alex revisa */
+.tag{display:none;font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);border:1px dashed var(--ink-soft);
+  border-radius:2px;padding:.12rem .45rem;line-height:1.4;font-style:normal;font-weight:400;}
+.borrador .tag{display:inline-block;}
+.aviso-borrador{display:none;}
+.borrador .aviso-borrador{display:block;margin:4.6rem 0 0;padding:1rem 1.15rem;
+  border:1px dashed var(--ink-soft);border-radius:2px;font-family:"Newsreader",Georgia,serif;
+  font-size:var(--rotulo);line-height:1.7;color:var(--ink-soft);font-weight:400;}
+.borrador .aviso-borrador strong{color:var(--ink);font-weight:500;}
+.borrador #p-inicio .cover{padding-top:2.6rem;}
+
+/* ── entrada ── */
+.pregunta{margin:3.2rem 0 2.6rem;}
+.pregunta blockquote{margin:0 0 .9rem;font-size:clamp(1.55rem,5.6vw,2.15rem);line-height:1.22;
+  letter-spacing:-.01em;text-wrap:balance;}
+.fuente{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0;font-weight:400;}
+.treinta{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--lamp);
+  border-radius:2px;padding:1.35rem 1.3rem .6rem;margin:0 0 1.2rem;}
+.treinta p{margin:0 0 1rem;}
+.progreso{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);
+  margin:-.3rem 0 1.1rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;font-weight:400;}
+.progreso[hidden]{display:none;}
+.progreso button{font:inherit;color:var(--ink-soft);background:none;border:0;border-bottom:1px dotted var(--ink-soft);
+  padding:.3rem 0;cursor:pointer;}
+.progreso button:hover{color:var(--ink);}
+.temas{list-style:none;margin:0 0 2.2rem;padding:0;display:grid;gap:.7rem;}
+.temas li{margin:0;padding:0;}
+.tema-btn{display:grid;grid-template-columns:2.3rem 1fr;gap:.15rem .6rem;height:100%;
+  padding:1rem 1.05rem .95rem;background:var(--surface);border:1px solid var(--rule);border-radius:2px;
+  text-decoration:none;color:inherit;transition:border-color .2s,box-shadow .2s;}
+.tema-btn:hover{border-color:var(--ink-soft);}
+.tema-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-btn .rn{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);padding-top:.3rem;font-weight:400;}
+.tema-btn .nm{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;line-height:1.25;font-weight:400;}
+.tema-btn .ds{grid-column:2;font-size:.97rem;line-height:1.45;color:var(--ink-soft);font-style:italic;}
+.tema-btn .meta{grid-column:2;display:flex;gap:.9rem;margin-top:.4rem;font-family:"Newsreader",Georgia,serif;
+  font-size:var(--rotulo);color:var(--ink-soft);font-weight:400;}
+.tema-btn .ok{display:none;color:var(--ink);}
+.tema-btn .ok i{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--c);margin-right:.35rem;}
+.tema-btn.visto{box-shadow:inset 2px 0 0 var(--c);}
+.tema-btn.visto .ok{display:inline;}
+.acciones{display:flex;flex-wrap:wrap;gap:.65rem;margin:0 0 1rem;}
+.btn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.9rem;padding:.55rem 1.05rem;
+  background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:2px;
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
+  text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s;font-weight:400;}
+.btn:hover{border-color:var(--ink-soft);}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.btn.principal{color:var(--lamp);border-color:var(--lamp);background:var(--lamp-glow);}
+.btn small{font-size:inherit;color:var(--ink-soft);}
+
+/* ── el texto íntegro, plegado ── */
+details.original{margin:1.6rem 0 2.6rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+details.original>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.65rem;
+  min-height:3.1rem;padding:.55rem 0;font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);font-weight:400;}
+details.original>summary::-webkit-details-marker{display:none;}
+details.original>summary:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+details.original>summary .fl{display:inline-block;transition:transform .2s;}
+details.original[open]>summary .fl{transform:rotate(90deg);}
+details.original>summary .min{margin-left:auto;color:var(--ink-soft);}
+details.original>summary .plegar{display:none;}
+details.original[open]>summary .plegar{display:inline;}
+details.original[open]>summary .abrir{display:none;}
+details.original .texto{padding:.8rem 0 1.4rem;}
+details.original h3.sub-tramo{scroll-margin-top:1.5rem;}
+/* lo que el .md trae entre el título y el primer tramo (la firma, un enlace al mapa) */
+.cab-extra p{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 .9rem;font-weight:400;}
+.cab-extra a{color:var(--lamp);}
+details.original .texto>:first-child{margin-top:.6rem;}
+#p-inicio details.original .texto{font-size:.97em;}
+
+/* ── un tema ── */
+.tema-nav{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:0 0 2.4rem;
+  font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);font-weight:400;}
+.tema-nav a{display:inline-flex;align-items:center;min-height:2.6rem;min-width:2.6rem;justify-content:center;
+  padding:0 .7rem;border:1px solid var(--rule);border-radius:2px;color:var(--ink-soft);text-decoration:none;background:var(--surface);}
+.tema-nav a:hover{color:var(--ink);border-color:var(--ink-soft);}
+.tema-nav a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-nav .cuenta{margin-right:auto;padding-left:.35rem;line-height:1.5;}
+.tema-nav .en-rec{display:none;color:var(--lamp);}
+.recorriendo .tema-nav .en-rec{display:inline;}
+.tema-nav .en-rec::before{content:" · ";}
+.tema-nav [aria-disabled="true"]{opacity:.35;pointer-events:none;}
+.pantalla.tema{padding-top:5rem;}
+.tema .eyebrow{margin:0 0 1.2rem;}
+h2.titulo{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:clamp(1.95rem,6.6vw,2.7rem);
+  line-height:1.1;letter-spacing:-.016em;margin:0 0 2.2rem;text-wrap:balance;}
+h2.titulo:focus{outline:none;}
+.capa{margin:0 0 1rem;}
+.idea{font-family:"Fraunces",Georgia,serif;font-weight:300;font-size:1.36rem;line-height:1.38;
+  margin:0 0 1.5rem;text-wrap:pretty;}
+.puntos{margin:0 0 1.2rem;}
+.puntos li{margin:0 0 .7rem;}
+.tema-pie{display:grid;gap:.6rem;margin:3rem 0 0;padding-top:1.6rem;border-top:1px solid var(--rule);}
+.tema-pie a{display:flex;flex-direction:column;gap:.2rem;padding:.85rem 1rem;border:1px solid var(--rule);
+  border-radius:2px;background:var(--surface);text-decoration:none;color:var(--ink);}
+.tema-pie a:hover{border-color:var(--ink-soft);}
+.tema-pie a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.tema-pie a span{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);font-weight:400;}
+.tema-pie a b{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.08rem;}
+.tema-pie a.sig-rec{display:none;border-color:var(--lamp);}
+.tema-pie a.sig-rec span{color:var(--lamp);}
+.recorriendo .tema-pie a.sig-rec{display:flex;}
+
+/* ── interactivos (catálogo cerrado) ── */
+.ix{background:var(--surface);border:1px solid var(--rule);border-radius:2px;padding:1.3rem 1.2rem 1.15rem;margin:2.4rem 0;}
+.ix-preg{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:1.22rem;line-height:1.35;margin:0 0 1.15rem;text-wrap:pretty;}
+.ops{display:grid;gap:.55rem;}
+.op{display:block;width:100%;text-align:left;font:inherit;font-size:1.02rem;line-height:1.4;color:var(--ink);
+  background:var(--ground);border:1px solid var(--rule);border-radius:2px;padding:.75rem .95rem;min-height:3rem;cursor:pointer;
+  transition:border-color .2s,box-shadow .2s;}
+.op:hover{border-color:var(--ink-soft);}
+.op:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.op[aria-pressed="true"]{border-color:var(--lamp);box-shadow:inset 3px 0 0 var(--lamp);}
+.op .marca-op{display:none;font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);margin-left:.5rem;color:var(--ink-soft);font-weight:400;}
+.op[aria-pressed="true"] .tu{display:inline;}
+.ix-pregunta.respondida .op.correcta{border-color:var(--c);box-shadow:inset 3px 0 0 var(--c);}
+.ix-pregunta.respondida .op.correcta .bien{display:inline;color:var(--ink);}
+.resp{margin-top:1.25rem;padding-top:1.15rem;border-top:1px solid var(--rule);}
+.resp[hidden],.r[hidden],.veredicto[hidden]{display:none;}
+.resp p{margin:0 0 .9rem;}
+.resp .r{margin:0 0 .4rem;}
+blockquote.cita{margin:.2rem 0 .5rem;padding-left:1.1rem;font-size:1.12rem;line-height:1.48;}
+.cita-pie{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);
+  margin:0 0 1rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;font-weight:400;}
+/* dentro de un duelo o una respuesta, «.lado p» y «.resp p» le ganarían */
+.ix p.cita-pie{font-size:var(--rotulo);line-height:1.5;margin:0 0 1rem;}
+.en-contexto{font:inherit;letter-spacing:inherit;color:var(--lamp);background:none;border:0;padding:.35rem 0;cursor:pointer;
+  border-bottom:1px dotted var(--lamp);}
+.en-contexto:hover{color:var(--ink);}
+.ix-cita{background:none;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);border-radius:0;padding:1.6rem 0 .6rem;}
+.ix-cita blockquote.cita{font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.28;border-left:0;padding:0;margin:0 0 1rem;}
+.ix-cita blockquote.cita::before{content:"«";color:var(--lamp);}
+.ix-cita blockquote.cita::after{content:"»";color:var(--lamp);}
+/* línea de tiempo */
+.linea{list-style:none;margin:.4rem 0 .2rem;padding:0 0 0 1.15rem;border-left:1px solid var(--rule);}
+.linea li{position:relative;margin:0 0 1.25rem;padding-left:.55rem;}
+.linea li:last-child{margin-bottom:.2rem;}
+.linea li::before{content:"";position:absolute;left:-1.15rem;top:.42rem;width:.6rem;height:.6rem;border-radius:50%;
+  background:var(--lamp);transform:translateX(-50%);box-shadow:0 0 0 3px var(--surface);}
+.linea .cuando{display:block;font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);font-weight:400;}
+.linea .quien{display:block;font-family:"Fraunces",Georgia,serif;font-size:1.08rem;line-height:1.3;margin:.1rem 0 .15rem;}
+.linea .que{display:block;font-size:.97rem;line-height:1.5;color:var(--ink-soft);}
+/* duelo */
+.lados{display:grid;gap:.8rem;margin:0 0 1.1rem;}
+.lado{background:var(--ground);border:1px solid var(--rule);border-radius:2px;padding:1rem 1rem .4rem;}
+.lado-t{font-family:"Fraunces",Georgia,serif;font-size:1.18rem;margin:0 0 .15rem;}
+.lado .quien{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 .8rem;font-weight:400;}
+.lado p{font-size:1rem;line-height:1.55;margin:0 0 .8rem;}
+.lado blockquote.cita{font-size:1.02rem;}
+.vs{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);text-align:center;font-weight:400;}
+.veredicto{margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--rule);}
+.ops.voto{margin:0 0 .2rem;}
+/* deslizador con datos */
+.ix-desliz input[type=range]{width:100%;margin:.2rem 0 .1rem;accent-color:var(--lamp);min-height:2.75rem;cursor:pointer;}
+.marcas{display:grid;gap:.25rem;margin:0 0 1.1rem;}
+.marcas button{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
+  color:var(--ink-soft);background:none;border:0;border-top:2px solid var(--rule);padding:.5rem .1rem;min-height:2.6rem;
+  cursor:pointer;text-align:center;line-height:1.3;font-weight:400;}
+.marcas button[aria-current="true"]{color:var(--ink);border-top-color:var(--lamp);}
+.marcas button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.paso[hidden]{display:none;}
+.paso-t{font-family:"Fraunces",Georgia,serif;font-size:1.14rem;margin:0 0 .15rem;}
+.paso-u{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:0 0 .9rem;font-weight:400;}
+.barras{display:grid;gap:.3rem;margin:0 0 1rem;}
+.fila{display:grid;grid-template-columns:minmax(6.4rem,9.5rem) 1fr 4.4rem;align-items:center;gap:.6rem;min-height:1.95rem;}
+.fila .nom{font-size:var(--rotulo);line-height:1.15;color:var(--ink-soft);}
+.fila .val{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:400;}
+.pista{position:relative;height:.72rem;}
+.pista .b{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--ink-soft);opacity:.42;min-width:2px;}
+.pista .rg{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--ink);}
+.pista .rg::before,.pista .rg::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--ink);}
+.pista .rg::before{left:0;} .pista .rg::after{right:0;}
+.fila.yo .b{background:var(--lamp);opacity:1;}
+.fila.yo .nom,.fila.yo .val{color:var(--ink);font-weight:600;}
+.fila.anom .b{background:var(--ink);opacity:.85;}
+.fila.anom .nom{color:var(--ink);}
+.fila .etq{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);
+  color:var(--ink-soft);display:block;margin-top:.1rem;font-weight:400;}
+.paso-res{font-size:.98rem;margin:0 0 .9rem;}
+.paso-nota{font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--ink-soft);margin:-.4rem 0 1rem;font-weight:400;}
+/* glosario emergente */
+.gl{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;
+  border-bottom:1px dotted var(--lamp);text-align:inherit;line-height:inherit;}
+.gl:focus-visible{outline:none;box-shadow:0 0 0 2px var(--lamp);}
+.gl-pop{position:fixed;z-index:70;max-width:min(23rem,calc(100vw - 1.5rem));background:var(--surface);color:var(--ink);
+  border:1px solid var(--rule);border-left:2px solid var(--lamp);border-radius:2px;padding:.9rem 1rem .85rem;
+  box-shadow:0 10px 34px rgba(0,0,0,.22);font-size:.98rem;line-height:1.5;}
+.gl-pop[hidden]{display:none;}
+.gl-pop b{display:block;font-family:"Newsreader",Georgia,serif;font-size:var(--rotulo);color:var(--lamp);font-weight:500;margin:0 0 .4rem;}
+/* «leer en contexto» y figuras ampliables */
+.resalta{background:var(--lamp-glow);box-shadow:0 0 0 .45rem var(--lamp-glow);border-radius:2px;transition:background .8s,box-shadow .8s;}
+.texto figure.fig img{cursor:zoom-in;}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(8,10,14,.9);display:flex;align-items:center;justify-content:center;padding:1rem;cursor:zoom-out;}
+.zoom img{max-width:100%;max-height:100%;border-radius:2px;}
+/* sin JavaScript: todas las pantallas una tras otra */
+html:not(.js) .pantalla+.pantalla{margin-top:5rem;padding-top:3rem;border-top:1px solid var(--rule);}
+html:not(.js) .tema-nav,html:not(.js) .tema-pie,html:not(.js) .progreso{display:none;}
+.pantalla:focus{outline:none;}
+
+@media (max-width:640px){
+  .borrador .aviso-borrador{margin-top:4.2rem;font-size:var(--rotulo);}
+  .idea{font-size:1.3rem;}
+  .ix{padding:1.15rem 1rem 1rem;margin:2rem -.3rem;}
+  .ix-cita{margin:2rem 0;padding:1.4rem 0 .5rem;}
+  .fila{grid-template-columns:6.2rem 1fr 3.9rem;gap:.45rem;}
+  .fila .nom{font-size:var(--rotulo);}
+  .marcas button{font-size:var(--rotulo);}
+  .tema-nav{margin-bottom:2rem;}
+  details.original>summary .pal{display:none;}
+  .tema-nav{flex-wrap:nowrap;}
+  .recorriendo .tema-nav .en-rec{display:block;}
+  .tema-nav .en-rec::before{content:none;}
+}
+@media (min-width:700px){
+  .temas{grid-template-columns:1fr 1fr;}
+  .lados{grid-template-columns:1fr auto 1fr;align-items:stretch;}
+  .vs{align-self:center;}
+  .tema-pie{grid-template-columns:1fr 1fr;}
+  .tema-pie a.sig-rec{grid-column:1 / -1;}
+}
+/* con sitio al lado, la figura sale de la columna y acompaña al título */
+@media (min-width:1240px){
+  .cover .figura{position:absolute;left:calc(100% + 1.2rem);top:9.6rem;margin:0;
+    width:min(21rem,calc((100vw - var(--measure))/2 - 3rem));height:auto;aspect-ratio:1;}
+}
+@media (max-width:480px){
+  .sigue-con{grid-template-columns:5rem 1fr;gap:.2rem 1rem;}
+  .sigue-con canvas{width:5rem;height:5rem;}
+  .sigue-con b{font-size:1.32rem;}
+}
+@media (min-width:1024px){
+  .pantalla.tema{padding-top:7rem;}
+  .borrador .aviso-borrador{margin-top:6rem;}
+  .idea{font-size:1.62rem;}
+  .tema-btn .nm{font-size:1.22rem;}
+  .tema-btn .ds{font-size:1.02rem;}
+  .ix{padding:1.7rem 1.8rem 1.5rem;}
+  .ix-preg{font-size:1.4rem;}
+  .op{font-size:1.1rem;}
+  .fila{grid-template-columns:10rem 1fr 5rem;min-height:2.2rem;}
+  .fila .nom{font-size:1rem;}
+  .fila .val{font-size:var(--rotulo);}
+  .lado p{font-size:1.1rem;}
+  .linea .que{font-size:1.05rem;}
+  .gl-pop{font-size:1.05rem;}
+}
+</style>
+
+<div id="bar"></div>
+<div class="topbar"><a href="../">Archivo</a><a href="../aplicaciones/">Aplicaciones</a><button id="toggle" type="button" aria-label="Cambiar tema">Tema</button></div>
+
+<main class="wrap" id="app">
+<section class="pantalla" id="p-inicio" data-ruta="inicio">
+  <header class="cover" id="portada">
+    <div class="lamp" aria-hidden="true"></div>
+    <canvas class="figura" data-figura="amor-no-es-para-nosotros" aria-hidden="true"></canvas>
+    <p class="eyebrow">Ensayo · Filosofía existencialista</p>
+    <h1 data-original="0.0">El amor no es para nosotros</h1>
+    <div class="cab-extra" data-original="0.1"><p><em>Sobre el amor, el dolor y la astucia de la vida</em></p></div>
+    <p class="byline">Alejandro Vázquez · 19 de diciembre de 2026</p>
+    <p class="stats"><span>5,600 palabras</span><span>5 temas</span><span>~28 min de lectura íntegra</span></p>
+    <p class="catline"><a class="cat c-fil" href="../aplicaciones/#fil/Existencialismo"><i></i><b>Filosofía</b>· Existencialismo</a></p>
+  </header>
+  <div class="pregunta"><p class="k">La pregunta</p><blockquote>¿Para quién trabaja el amor?</blockquote>
+    <p class="fuente"></p></div>
+  <p class="k">En 30 segundos</p>
+  <div class="treinta"><p>Un padre hace la cuenta en frío: embarazo, desvelos, escuela, adolescencia, universidad. Nadie firmaría ese contrato de veinte años sin un anestésico, y el anestésico se llama amor.</p><p>La biología, Schopenhauer y casi todos sus herederos coinciden en la sospecha: el amor no fue pensado para nuestra felicidad, sino para que la vida siga. Los existencialistas preguntan qué puede hacer con eso un ser libre. El autor no se consuela, y mañana volverá a pagar la universidad.</p></div>
+  
+  <h2 class="k" id="temas">Elige por dónde entrar</h2>
+  <p class="progreso" hidden><span class="cuantos"></span><button type="button" class="reiniciar">Empezar de cero</button></p>
+  <ol class="temas"><li><a class="tema-btn" href="#cuenta" data-tema="cuenta"><span class="rn">I–<wbr>II</span><span class="nm">La cuenta</span><span class="ds">Un contrato de veinte años que nadie firmaría en frío.</span><span class="meta"><span>4 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#pruebas" data-tema="pruebas"><span class="rn">III</span><span class="nm">Las pruebas</span><span class="ds">El dolor, las condiciones y el pleito: tres huellas de una herramienta.</span><span class="meta"><span>5 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#herederos" data-tema="herederos"><span class="rn">IV</span><span class="nm">Schopenhauer y sus herederos</span><span class="ds">Siglo y medio cambiándole el nombre a la misma fuerza.</span><span class="meta"><span>11 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#libertad" data-tema="libertad"><span class="rn">V</span><span class="nm">Los que van dentro</span><span class="ds">Si la máquina existe, ¿qué hace con ella un ser libre?</span><span class="meta"><span>5 min</span><span class="ok"><i></i>visto</span></span></a></li><li><a class="tema-btn" href="#cierre" data-tema="cierre"><span class="rn">VI</span><span class="nm">Desde dentro de la máquina</span><span class="ds">Sin consuelo, y aun así mañana se paga la universidad.</span><span class="meta"><span>2 min</span><span class="ok"><i></i>visto</span></span></a></li></ol>
+  <div class="acciones">
+    <a class="btn principal" href="#recorrido">Recorrido sugerido <small>4 temas · ~22 min</small> →</a>
+    <a class="btn" href="texto/">Leer de corrido</a>
+    <a class="btn" href="#referencias">Fuentes</a>
+  </div>
+
+  <footer class="end"><span>Alejandro Vázquez · 2026</span><a href="texto/">El ensayo de corrido</a></footer>
+</section>
+<section class="pantalla tema" id="p-cuenta" data-ruta="cuenta" data-titulo="La cuenta">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">1 de 5<span class="en-rec"></span></span><a class="ant" href="#inicio" aria-disabled="true" aria-label="No hay tema anterior">←</a><a class="sig" href="#pruebas" aria-label="Tema siguiente: Las pruebas">→</a></nav>
+  <p class="eyebrow">Temas I–II · 4 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="1.0">I. Una pregunta que se hace en frío y en el frío</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">El amor hace invisible el costo de criar; por eso cabe sospechar que esa es su función.</p>
+    <ul class="puntos"><li>La pregunta no es por qué pensamos, sino por qué sentimos: un ser puramente racional habría sido más eficiente.</li><li>No es una queja. El autor ama a sus hijos y lo volvería a dar todo, pero para preguntar tiene que lavarse las manos, como un médico.</li><li>La cuenta incluye algo que no viene en ninguna factura: la preocupación. Con dos hijos, uno vive pendiente de tres cuerpos.</li><li>La hipótesis: los sentimientos son una herramienta para que la vida se perpetúe. El amor es el <button type="button" class="gl" aria-expanded="false" data-termino="anestésico" data-def="La imagen del ensayo para el amor: lo que permite firmar un contrato de veinte años que nadie aceptaría haciendo la cuenta en frío.">anestésico</button> del contrato.</li></ul>
+  </div>
+  <div class="ix ix-opina" data-ix="opina" id="ix-cuenta-1"><p class="k">¿Tú qué piensas?</p><p class="ix-preg">Si te mostraran la cuenta completa antes de tener hijos, ¿firmarías?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Sí, sin dudarlo<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">En frío, no<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">La cuenta está mal planteada<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden><p>El autor también. Lo que le intriga es de dónde sale esa certeza:</p><blockquote class="cita">El amor hace que todo lo anterior no nos importe: somos felices mientras les damos a ellos.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="El amor hace que todo lo anterior no nos importe: somos felices mientras les damos a ellos.">Leer en contexto ↓</button></p></div><div class="r" data-i="1" hidden><p>Es el punto de partida del ensayo:</p><blockquote class="cita">Ningún ser racional, haciendo la cuenta en frío, firmaría un contrato de veinte años con esas condiciones.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Ningún ser racional, haciendo la cuenta en frío, firmaría un contrato de veinte años con esas condiciones.">Leer en contexto ↓</button></p></div><div class="r" data-i="2" hidden><p>El ensayo admite que la cuenta exige apartarse del sentimiento, y avisa desde dónde habla:</p><blockquote class="cita">Lo que sigue está escrito con las manos lavadas.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Lo que sigue está escrito con las manos lavadas.">Leer en contexto ↓</button></p></div><blockquote class="cita">Para que lo firmemos, el contrato tiene que venir con un anestésico.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Para que lo firmemos, el contrato tiene que venir con un anestésico.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-cuenta">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">4 min<span class="pal"> · 761 palabras</span></span></summary>
+    <div class="texto" data-original="1.1">
+<p>Para mí, el amor fue durante mucho tiempo la energía más pura y fuerte del universo. Esa fuerza invisible que mantiene unidas las cosas. Es un sentimiento tan intenso que nos penetra hasta el fondo de nuestro ser: amor a los hijos, amor a la pareja, amor a los padres, amor a los amigos. Es la manera en que casi todos lo vivimos o lo creemos, y es la que aprendimos desde pequeños. Por ejemplo, el enamoramiento es una fuerza superfuerte que nos hace poner todo lo demás en segundo plano sin ni siquiera inmutarnos. Igual el llanto de un hijo nos hace silenciar el mundo alrededor de nosotros hasta saber qué le pasa a nuestro hijo.</p>
+<p>Durante años me pregunté por qué sentimos. No por qué pensamos: eso parece obvio, el pensamiento sirve para resolver, anticipar, calcular. Pero ¿por qué el que nos hizo —o la evolución, o lo que haya sido el principio— nos dio además sentimientos? Un ser puramente racional habría sido más eficiente. No se angustiaría a las tres de la mañana, no lloraría en un funeral, no se quedaría mirando el teléfono esperando una llamada.</p>
+<p>La respuesta me llegó por el lado menos filosófico posible: por el trabajo que cuesta la crianza de un hijo.</p>
+<p>Este texto podría leerse como una queja y no lo es. Amo a mis hijos. Por ellos no me pesa dar mi esfuerzo, ni mi trabajo, ni mi dinero, y lo volvería a dar. Pero para hacerme ciertas preguntas tengo que apartarme un momento del sentimiento, como el médico que se lava las manos antes de examinar a alguien que quiere. Lo que sigue está escrito con las manos lavadas.</p>
+</div><h3 class="sub-tramo" id="ii-la-cuenta" data-original="2.0">II. La cuenta</h3><div class="texto" data-original="2.1">
+<p>Un hijo es, en términos fríos, una carga enorme. Empieza con un embarazo que transforma el cuerpo de la madre. Siguen cinco años en los que hay que estar ahí detrás de él, levantándose temprano, llevándolo al doctor cada vez que se enferma, sin descanso. Luego la escuela: acompañarlos, tareas, cumpleaños de compañeros, hacer el desayuno para todos por una semana, regalos, mentiras (Santa Claus y los Reyes Magos): toda una dinámica enfocada por completo en ellos. Las rutinas: horarios fijos para bañarlos, cenar y caer dormidos, exhaustos; al día siguiente, lo mismo. Después la adolescencia: nuestros bebés chiquitos ya no quieren estar con nosotros, quieren y buscan su independencia, y aguantamos sus desprecios. Después la universidad, que en mi caso todavía sigo sosteniendo.</p>
+<p>Y debajo de todo, algo que no aparece en ninguna factura: la preocupación constante. Cuando un hijo se enferma o sufre un accidente, ya no está en juego solo tu salud. Si eres padre de dos, tienes tres cuerpos vulnerables, y si cualquiera falla, la pasas mal. De repente, la probabilidad de que estés mal casi se triplica: ya no depende de un cuerpo, sino de tres. Todo lo que uno tiene —la comida, la ropa, el techo, el dinero— prefiere dárselo a ellos. La conclusión fría es que los hijos drenan la energía de los padres con la preocupación, la tristeza y el dolor.</p>
+<p>Sin embargo, todo eso queda escondido detrás de una fuerza increíble (la más resistente posible) que hace que no lo sintamos como despojo, ni como drenaje de energía, sino como entrega total: el amor. El amor hace que todo lo anterior no nos importe: somos felices mientras les damos a ellos. Nada más cuenta: son, por mucho, el número uno de nuestras prioridades. Cambiamos nuestras propias metas para criar a unos hijos felices y nos adaptamos por completo a ellos. Sacrificamos nuestro ser por ellos, sin queja y muy felices.</p>
+<p class="nota-final"><strong>Ahí me cayó el veinte. Nadie haría esto sin amor.</strong> Ningún ser racional, haciendo la cuenta en frío, firmaría un contrato de veinte años con esas condiciones. No es fácil seguirle el ritmo a los hijos, no es fácil ser capaces de dar todo por ellos, no es fácil tener que trabajar para poder darles el sustento diario. Se necesita un vínculo fuerte, muy fuerte y la naturaleza o Dios no lo pasaron por alto. Si no fuera por el amor o por el sexo, no mucha gente tendría hijos. Si el sexo no fuera placentero, no tendríamos hijos. La naturaleza nos premia por procrear: placer y amor. Se asegura de continuar. Para que lo firmemos, el contrato tiene que venir con un anestésico. Y la hipótesis que quiero poner a prueba es esta:</p>
+<blockquote><strong>Los sentimientos, y el amor sobre todo, no nos fueron dados para hacernos felices ni fueron pensados para nosotros. Son una herramienta para que la vida se perpetúe.</strong></blockquote>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#pruebas"><span>Tema siguiente →</span><b>Las pruebas</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-pruebas" data-ruta="pruebas" data-titulo="Las pruebas">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">2 de 5<span class="en-rec"></span></span><a class="ant" href="#cuenta" aria-label="Tema anterior: La cuenta">←</a><a class="sig" href="#herederos" aria-label="Tema siguiente: Schopenhauer y sus herederos">→</a></nav>
+  <p class="eyebrow">Tema III · 5 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="3.0">III. Las pruebas: el amor y su familia</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Si el amor es una herramienta deben verse sus huellas, y las tres que se ven sirven a la supervivencia de los hijos, no a nuestra felicidad.</p>
+    <ul class="puntos"><li>La corrección de la biología enfría la hipótesis: lo que se conserva no es la especie, son los genes. Es la <button type="button" class="gl" aria-expanded="false" data-termino="selección de parentesco" data-def="La idea de William D. Hamilton: cuidamos más a quien más genes comparte con nosotros.">selección de parentesco</button>.</li><li>Bowlby: el dolor no es un descuido del diseño. Es una alarma, y el duelo es esa alarma sonando cuando ya no hay nada que hacer.</li><li>Hrdy: el compromiso materno es real, pero depende de los recursos, de la ayuda y de las probabilidades de la cría.</li><li>Trivers: la <button type="button" class="gl" aria-expanded="false" data-termino="inversión parental" data-def="Término de Robert Trivers (1972): todo lo que un padre hace para que un hijo sobreviva, a costa de lo que podría invertir en otros.">inversión parental</button> se reparte. Cada hijo pide un poco más de lo que al padre le conviene dar, y de ahí el pleito.</li></ul>
+  </div>
+  <div class="ix ix-pregunta" data-ix="pregunta" id="ix-pruebas-1"><p class="k">Pregunta rápida</p><p class="ix-preg">Según el ensayo, ¿qué es el duelo?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Un descuido del diseño<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op correcta" data-i="1" aria-pressed="false">La alarma del cuidado, sonando cuando ya no hay nada que hacer<span class="marca-op tu">· tu respuesta</span><span class="marca-op bien">· la respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">Una costumbre que se aprende<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden></div><div class="r" data-i="1" hidden></div><div class="r" data-i="2" hidden></div><p>El autor llegó a pensar lo primero y se corrige. La misma alarma que protege al hijo es la que duele cuando falta.</p><blockquote class="cita">Si el amor no doliera al perderse, no habría sido lo bastante fuerte para sostener veinte años de crianza.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Si el amor no doliera al perderse, no habría sido lo bastante fuerte para sostener veinte años de crianza.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-pruebas">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">5 min<span class="pal"> · 1,096 palabras</span></span></summary>
+    <div class="texto" data-original="3.1">
+<p>En la escuela nos enseñaron otra cosa: que el amor es un sentimiento muy bonito y que hay que amar a nuestros semejantes. La biología cuenta una historia menos tierna: el amor no es eso, sino un mecanismo “para conservar la especie”. Y ni siquiera esa versión es exacta, porque la propia biología la corrigió hace más de medio siglo. Vale la pena explicar por qué: la corrección hace la hipótesis más fría, no más tibia.</p>
+<p>La evolución no tiene planes ni mira hacia el futuro de nadie: cuando una variante de un gen hace que quien la porta deje más descendientes, esa variante se vuelve más común, y nadie lo decide. A esa cuenta no le importa “la especie” en abstracto. Un gen que hiciera a un animal sacrificarse por cualquier miembro de su especie desaparecería pronto, porque sus portadores morirían cargando genes ajenos. Lo mostraron George C. Williams y William D. Hamilton en los años sesenta, y Richard Dawkins lo popularizó en <em>El gen egoísta</em> (1976). Hamilton explicó además por qué cuidamos más a quien más se nos parece: un hijo hereda la mitad de tus genes; un hermano comparte contigo, en promedio, la mitad de lo que heredó de los mismos padres; con un primo hermano, la proporción baja a una octava parte. A esto se le llama <em>selección de parentesco</em>. Por eso, cuando en este ensayo digo “preservar la especie”, hay que leerlo con esta precisión, más incómoda:</p>
+<blockquote><strong>El amor es el mecanismo con que los genes de los padres se aseguran de cruzar a la siguiente generación, usando como vehículo a los padres mismos.</strong></blockquote>
+<p>La especie sobrevive, sí, pero como efecto secundario. El que trabaja eres tú. El que cobra es el gen.</p>
+<p>Si la naturaleza —o quien la haya puesto en marcha— nos dio los sentimientos para preservar la especie, deberían verse sus huellas. Y se ven. Hay una familia entera de mecanismos de supervivencia emparentados con el amor, y el amor es el papá de todos. Aquí van tres muestras, en el orden en que la vida de un hijo las va encendiendo: el apego de los primeros años, la crianza y la adolescencia.</p>
+<div class="tabla"><div class="tabla-scroll"><table><thead><tr><th>Muestra</th><th>Quién la vio</th><th>Lo que parece</th><th>Lo que preserva</th></tr></thead><tbody><tr><td>El dolor</td><td>John Bowlby (1950–1980)</td><td>Un sufrimiento inútil al perder a alguien</td><td>La cercanía: una alarma que no deja soltar a quien cuidamos</td></tr><tr><td>Las condiciones</td><td>Sarah B. Hrdy (1999, 2009)</td><td>Un amor incondicional</td><td>La inversión: se cuida con más fuerza lo que tiene más probabilidades de sobrevivir</td></tr><tr><td>La negociación</td><td>Robert Trivers (1972, 1974)</td><td>Una entrega total</td><td>El reparto: cada hijo pide más, y el padre reparte entre todos</td></tr></tbody></table></div></div>
+<h4>El dolor viene de fábrica (Bowlby)</h4>
+<p>Si el amor es una herramienta, ¿por qué duele tanto? Llegué a pensar que el dolor de perder a un hijo era un descuido del diseño. Estaba equivocado. En los años cincuenta, el psiquiatra John Bowlby observó con James Robertson a niños pequeños separados de su madre en hospitales: todos pasaban por las mismas fases, protesta, desesperanza y desapego. Bowlby entendió que el apego es un sistema instintivo cuya meta es mantener cerca a quien cuida, y que el llanto, la búsqueda y el enojo sirven para que la madre regrese.</p>
+<p>En el adulto le corresponde otro sistema, el de cuidado: una alarma que se enciende cuando el hijo está en peligro y no se apaga hasta que vuelve a estar a salvo. Por eso el sufrimiento de un hijo pasa al padre amplificado, y el duelo es esa misma alarma sonando cuando ya no hay nada que hacer. Colin Murray Parkes, colega de Bowlby y uno de los grandes estudiosos del duelo, lo dijo en una frase: el dolor del duelo es tan parte de la vida como la alegría del amor; es, quizá, el precio que pagamos por amar. Si el amor no doliera al perderse, no habría sido lo bastante fuerte para sostener veinte años de crianza. Hasta el cuerpo lo registra: el embarazo reduce de forma medible la materia gris en regiones del cerebro ligadas a la cognición social, y en los hombres que se involucran en la crianza baja la testosterona.</p>
+<h4>El amor tiene condiciones (Hrdy)</h4>
+<p>La antropóloga Sarah Blaffer Hrdy reunió en <em>Mother Nature</em> (1999) la evidencia de primates y del registro histórico humano: el compromiso materno es real, pero condicional. Depende de los recursos, de la ayuda disponible y de las probabilidades de que la cría sobreviva; cuando eso falla, madres de muchas especies, la humana incluida, han abandonado o incluso matado a crías que no podían criar. No lo cito para escandalizar, sino porque es la prueba más dura de mi hipótesis: si el amor fuera un milagro desinteresado, no tendría condiciones. En <em>Mothers and Others</em> (2009) añadió que somos <em>criadores cooperativos</em>: ningún padre solo puede con la carga, y por eso necesitamos abuelas, tías y vecinos.</p>
+<h4>El amor negocia (Trivers)</h4>
+<p>El biólogo Robert Trivers puso la intuición en números. En 1972 definió la <em>inversión parental</em>: todo lo que un padre hace para que un hijo sobreviva, a costa de lo que podría invertir en otros. En 1974, con <em>El conflicto padre-hijo</em>, fue más lejos: padres e hijos no quieren exactamente lo mismo. Al padre le conviene repartir lo que tiene entre todos sus hijos, los que ya tiene y los que podría tener, porque todos llevan sus genes por igual. Cada hijo, en cambio, comparte con un hermano, en promedio, solo la mitad de sus genes, así que le conviene pedir un poco más de lo que al padre le conviene darle. El ejemplo clásico es el destete: a la madre le conviene dejar de amamantar para guardar fuerzas para el siguiente hijo, y a la cría, seguir mamando. Trivers recoge las observaciones del primatólogo Irven DeVore: entre los babuinos, una especie que la selección hizo silenciosa para no atraer depredadores, el pleito del destete dura semanas o meses y se oye a gritos.</p>
+<p>Esto corrige mi frase de que todo lo que uno tiene se lo prefiere dar a los hijos: es un dar calibrado. El desacuerdo sobre cuánto dar —la mesada, la libertad, la colegiatura de una universidad lejos— no es una falla del amor; viene inscrito en su diseño. Las discusiones de un adolescente con su padre son dos estrategias genéticas negociando.</p>
+<p>Tres muestras, un mismo patrón: el dolor que parecía un descuido es una alarma; el amor que parecía incondicional tiene condiciones; la entrega que parecía total se negocia. Ninguna de esas piezas sirve a nuestra felicidad. Todas sirven para que los hijos lleguen a adultos.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#herederos"><span>Tema siguiente →</span><b>Schopenhauer y sus herederos</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-herederos" data-ruta="herederos" data-titulo="Schopenhauer y sus herederos">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">3 de 5<span class="en-rec"></span></span><a class="ant" href="#pruebas" aria-label="Tema anterior: Las pruebas">←</a><a class="sig" href="#libertad" aria-label="Tema siguiente: Los que van dentro">→</a></nav>
+  <p class="eyebrow">Tema IV · 11 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="4.0">IV. Schopenhauer y sus herederos</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Voluntad, Inconsciente, plasma germinal, sistemas cerebrales: cambia el vocabulario y la sospecha sobrevive.</p>
+    <ul class="puntos"><li>Schopenhauer lo vio sin saber nada de genes: detrás del enamorado trabaja la <button type="button" class="gl" aria-expanded="false" data-termino="Voluntad de vivir" data-def="En Schopenhauer, la fuerza ciega, sin propósito ni conciencia, que late en todo lo vivo y solo quiere perpetuarse.">Voluntad de vivir</button>, y el amor es su astucia.</li><li>Hartmann llama cebo a esa ilusión, y la considera indispensable.</li><li>Nietzsche empieza dándoles la razón: hasta el hombre más dañino trabaja para la especie. Después se aparta: la vida no busca conservarse, sino crecer, y el padre no sería un vehículo, sino el autor de algo.</li><li>Freud encuentra la imagen que le cae como anillo al dedo a un economista: somos el poseedor temporal de un <button type="button" class="gl" aria-expanded="false" data-termino="fideicomiso" data-def="La imagen de Freud: un patrimonio que uno administra pero no posee. Eso seríamos frente a nuestros genes.">fideicomiso</button>.</li><li>Cioran saca la consecuencia que los demás esquivan: no caer en la trampa. El autor sí cayó, y la volvería a elegir.</li><li>Helen Fisher lleva la intuición al escáner: deseo, atracción y apego, tres sistemas hechos para la reproducción.</li></ul>
+  </div>
+  <div class="ix ix-duelo" data-ix="duelo" id="ix-herederos-1"><p class="k">Duelo</p><p class="ix-preg">Si el amor es una trampa de la vida, ¿qué se hace?</p><div class="lados"><div class="lado"><p class="lado-t">No caer</p><p class="quien">Emil Cioran</p><p>Engendrar es repetir en otro la catástrofe de haber nacido.</p><blockquote class="cita">Donde Schopenhauer veía una astucia de la especie, Cioran ve una complicidad: el padre es el cómplice que la vida necesita.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Donde Schopenhauer veía una astucia de la especie, Cioran ve una complicidad: el padre es el cómplice que la vida necesita.">Leer en contexto ↓</button></p></div><div class="vs" aria-hidden="true">vs</div><div class="lado"><p class="lado-t">Caer con los ojos abiertos</p><p class="quien">El autor</p><p>Reconoce la trampa, y no está seguro de que elegirla sea del todo suyo.</p><blockquote class="cita">Cioran me obliga a preguntarme si esa elección es mía o si es la herramienta funcionando.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Cioran me obliga a preguntarme si esa elección es mía o si es la herramienta funcionando.">Leer en contexto ↓</button></p></div></div><p class="k">¿Con quién te quedas?</p><div class="ops voto" role="group" aria-label="Tu voto"><button type="button" class="op" data-i="0" aria-pressed="false">No caer<span class="marca-op tu">· tu voto</span></button><button type="button" class="op" data-i="1" aria-pressed="false">Caer con los ojos abiertos<span class="marca-op tu">· tu voto</span></button></div><div class="veredicto" hidden aria-live="polite"><p class="k">Lo que dice el ensayo</p><blockquote class="cita">También me deja una sospecha sobre él: quizá su negativa era una libertad que solo puede ejercer quien nunca escuchó llorar a un hijo propio.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="También me deja una sospecha sobre él: quizá su negativa era una libertad que solo puede ejercer quien nunca escuchó llorar a un hijo propio.">Leer en contexto ↓</button></p></div></div>
+  <details class="original" id="texto-herederos">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">11 min<span class="pal"> · 2,109 palabras</span></span></summary>
+    <div class="texto" data-original="4.1">
+<p>Ciento treinta años antes que Trivers, y sin saber nada de genes, Arthur Schopenhauer ya lo había visto. En el capítulo que tituló “Metafísica del amor sexual”, dentro de <em>El mundo como voluntad y representación</em> (1844), sostuvo que detrás de todo lo vivo late una <em>Voluntad de vivir</em>: una fuerza ciega, sin propósito ni conciencia, que solo quiere perpetuarse. El amor es su astucia. Los amantes creen perseguir su propia felicidad, y en realidad trabajan para la generación siguiente. Por eso, decía, el amor satisfecho casi nunca entrega la felicidad que prometía: no estaba pensado para el individuo que lo siente.</p>
+<blockquote>«Lo que ahí se decide no es nada menos que la composición de la generación siguiente.»<span class="procedencia">— Arthur Schopenhauer, «Metafísica del amor sexual», <em>El mundo como voluntad y representación</em>, vol. II, cap. 44 (1844). Traducción propia.</span></blockquote>
+<p>Con esa frase Schopenhauer resuelve una pregunta que parece menor y no lo es: por qué el amor ocupa casi toda la poesía, el teatro y la novela, y por qué un desamor puede derrumbar a alguien como no lo hace una quiebra. Si lo que estuviera en juego fuera solo la felicidad de dos personas, tanto drama sería desproporcionado. Pero lo que está en juego es quién existirá después. Por eso habla del <em>genio de la especie</em>: una inteligencia que no es la nuestra y que elige por nosotros. Nos atrae lo que completaría al hijo —la salud, la juventud, aquello que compensa nuestros propios defectos— y lo vivimos como gusto personal. El enamorado cree que elige; en realidad firma lo que la especie ya decidió.</p>
+<p>Y Schopenhauer no se quedó en la pareja. Dos capítulos antes, en «Vida de la especie», pasa del enamoramiento a la crianza:</p>
+<blockquote>«A la procreación se une el cuidado de la cría, y al instinto sexual, el amor de los padres.»<span class="procedencia">— Arthur Schopenhauer, «Vida de la especie», <em>El mundo como voluntad y representación</em>, vol. II, cap. 42 (1844). Traducción propia.</span></blockquote>
+<p>Ese amor, dice, es la expresión de que el verdadero ser del animal está más en la especie que en él mismo; por eso, si hace falta, sacrifica su vida para que la especie se conserve en sus crías. Es la cuenta de este ensayo escrita en 1844: el padre que se desgasta no se equivoca de prioridades; obedece a algo que vive más en sus hijos que en él.</p>
+<p>Hoy diríamos “genes” donde él decía “Voluntad”, y la biología le ha dado la razón en lo esencial con más exactitud de la que él mismo podía imaginar. La fuerza que mueve la crianza no tiene ojos, no tiene planes y no tiene ningún interés en nuestra felicidad. Trivers le puso contabilidad; Hrdy le puso condiciones; Bowlby le puso el precio del dolor. Pero la intuición es suya: somos usados, y el instrumento con que nos usa es precisamente lo que sentimos como lo más nuestro.</p>
+<p>Schopenhauer no se quedó solo. Su idea tuvo herederos durante siglo y medio, y cada uno le dio un giro propio:</p>
+<div class="tabla"><div class="tabla-scroll"><table><thead><tr><th>Año</th><th>Pensador</th><th>Su giro</th></tr></thead><tbody><tr><td>1844</td><td>Arthur Schopenhauer</td><td>El amor es la astucia de la Voluntad de vivir</td></tr><tr><td>1869</td><td>Eduard von Hartmann</td><td>El placer del amor es real, pero nace de una ilusión</td></tr><tr><td>1882</td><td>Friedrich Nietzsche</td><td>Todos, buenos y malos, trabajan para conservar la especie; después dirá que la vida no busca conservarse, sino crecer</td></tr><tr><td>1914</td><td>Sigmund Freud</td><td>Somos el vehículo mortal de una sustancia quizá inmortal</td></tr><tr><td>1973</td><td>Emil Cioran</td><td>El único crimen que no cometió fue ser padre</td></tr><tr><td>2004</td><td>Helen Fisher</td><td>El amor son tres sistemas cerebrales hechos para reproducirnos</td></tr></tbody></table></div></div>
+<h4>Eduard von Hartmann: el cebo necesario</h4>
+<p>Veinticinco años después, Eduard von Hartmann publicó <em>Filosofía de lo inconsciente</em> (1869), uno de los libros más leídos de su tiempo. Donde Schopenhauer decía Voluntad, Hartmann dice lo Inconsciente: una fuerza que actúa en todo lo vivo sin pasar por la conciencia. Para él el amor no es una farsa romántica sino un poder muy real, un demonio que una y otra vez exige víctimas. Y describe su mecanismo con una imagen de pescador:</p>
+<blockquote>La dicha que se sueña junto al ser amado «no es más que el cebo engañoso con el que lo Inconsciente embauca al egoísmo consciente», y conduce «al sacrificio del amor propio en favor de la generación siguiente».<span class="procedencia">— Eduard von Hartmann, <em>Filosofía de lo inconsciente</em> (1869). Traducción propia a partir de la versión inglesa de W. C. Coupland.</span></blockquote>
+<p>El enamorado muerde creyendo que el anzuelo es comida. Hartmann añade una observación que podría firmar cualquier divorciado: ninguna pasión amorosa sobrevive mucho tiempo al goce. Pero aquí se separa de su maestro. Schopenhauer veía en esa ilusión un engaño que había que desenmascarar; Hartmann la llama <em>indispensable</em>, porque lo que importa es el bienestar de la generación que viene. Es la misma idea que este ensayo llama anestésico: el contrato de veinte años no se firmaría sin él. Para Hartmann, la ilusión no es un error del diseño; es el diseño.</p>
+<p>Admitía, además, algo que Schopenhauer negaba: que el placer del amor es real, aunque nazca de una ilusión. Su cuenta, sin embargo, salía igual: en el balance de la vida el dolor pesa más que el gozo. Y aun así no proponía huir de la vida ni dejar de tener hijos. Para él, la historia humana es la de tres ilusiones que caen una tras otra: buscar la felicidad en esta vida, después en otra vida tras la muerte, después en el progreso del mundo. El amor de un padre pertenece a la primera, y funciona justamente porque no la vemos.</p>
+<h4>Nietzsche: de la especie a la obra</h4>
+<p>Nietzsche leyó a Schopenhauer con veneración y después lo combatió, pero el aforismo que abre <em>La gaya ciencia</em> parece escrito para este ensayo:</p>
+<blockquote>«Mire yo a los hombres con buenos o con malos ojos, siempre los encuentro ocupados en una misma tarea, todos y cada uno: hacer lo que conviene a la conservación de la especie humana.»<span class="procedencia">— Friedrich Nietzsche, <em>La gaya ciencia</em> (1882), aforismo 1. Traducción propia.</span></blockquote>
+<p>Lo provocador viene después. Hasta el hombre más dañino, dice, quizá sea el más útil para la especie, porque mantiene vivas pasiones sin las cuales la humanidad hace tiempo se habría adormecido. La conservación de la especie no distingue entre buenos y malos: los usa a todos.</p>
+<p>Y Nietzsche agrega una sospecha sobre nosotros mismos. Como lo que ocurre por sí solo y sin propósito no nos basta, aparecen los maestros de la moral y de la religión para hacernos creer que detrás hay un designio y que la vida tiene un para qué. A la especie no le hace falta que creamos en un sentido; a nosotros sí. Ahí está la frontera exacta de mis dos puertas: no sé si hubo un creador, pero Nietzsche me advierte que la necesidad de que lo haya también puede ser parte del mecanismo.</p>
+<p>Pero ese es el Nietzsche de 1882. Cuatro años después apunta en otra dirección:</p>
+<blockquote>«Algo vivo quiere, ante todo, dar salida a su fuerza —la vida misma es voluntad de poder—: la conservación de sí es solo una de las consecuencias indirectas y más frecuentes de eso.»<span class="procedencia">— Friedrich Nietzsche, <em>Más allá del bien y del mal</em> (1886), §13.</span></blockquote>
+<p>Fuerza no es aquí músculo: es el impulso de todo lo vivo a gastarse, crecer y dar forma a lo que toca, aunque en ello arriesgue su conservación.</p>
+<p>De los padres habló poco, pero dejó una cuenta parecida a la mía: «La madre le da al hijo lo que se quita a sí misma: el sueño, la mejor comida y, según el caso, su salud y su patrimonio» (<em>Humano, demasiado humano</em>, §57). Para él no es desinterés. La madre sacrifica una parte de sí, la que duerme, come y ahorra, por otra que quiere más: el hijo, que siente como obra suya. Es el pintor que no duerme por terminar un cuadro. «En el fondo, uno solo ama a su hijo y a su obra», dice Zaratustra.</p>
+<p>Visto así, el padre no sería el vehículo de nadie, sino el autor de algo. Schopenhauer le contestaría que sentirse autor también es parte del engaño.</p>
+<h4>Freud: el fideicomiso</h4>
+<p>Freud llevó la idea al consultorio. En <em>Introducción del narcisismo</em> (1914) escribió que el individuo lleva una doble existencia: es un fin en sí mismo y, a la vez, el eslabón de una cadena a la que sirve sin quererlo. Y en ese mismo texto lo dijo con una imagen que a un economista le cae como anillo al dedo:</p>
+<blockquote>El individuo es «un apéndice efímero de un plasma germinal dotado de inmortalidad virtual», «algo así como el poseedor temporal de un fideicomiso que lo sobrevive».<span class="procedencia">— Sigmund Freud, <em>Introducción del narcisismo</em> (1914). Traducción propia.</span></blockquote>
+<p>Un fideicomiso: un patrimonio que uno administra pero no posee, que debe entregar al siguiente y del que no puede disponer a su antojo. Eso seríamos frente a nuestros genes. El padre que paga la universidad no gasta su dinero; administra el fideicomiso de otro. Freud añade que el yo, como individuo independiente, choca con su otra condición de eslabón en una serie de generaciones. Ahí está, dicho por un médico, el conflicto que este ensayo describe desde la crianza.</p>
+<p>Seis años después de aquel texto sobre el narcisismo, en <em>Más allá del principio del placer</em> (1920), llamó Eros a la fuerza que mantiene unido todo lo vivo: la definición del amor con que abre este ensayo, pero con bata de médico. En ese mismo libro, al describir la vida como una tensión entre las pulsiones sexuales, que encarnan la voluntad de vivir, y una pulsión de muerte, reconoció que sin proponérselo había llegado al puerto de la filosofía de Schopenhauer.</p>
+<h4>Cioran: la negativa</h4>
+<p>Cioran, que leyó a Schopenhauer desde la adolescencia, sacó la consecuencia que los demás esquivaron. Si el amor es la trampa con que la vida se perpetúa, la única libertad posible es no caer en ella. Lo dejó en una línea de <em>Del inconveniente de haber nacido</em>:</p>
+<blockquote>«Avoir commis tous les crimes, hormis celui d’être père.» (Haber cometido todos los crímenes, salvo el de ser padre.)<span class="procedencia">— Emil Cioran, <em>De l’inconvénient d’être né</em> (1973).</span></blockquote>
+<p>No es una broma. Para Cioran, el verdadero escándalo no es la muerte sino el nacimiento: no corremos hacia la muerte, huimos de la catástrofe de haber nacido. Engendrar sería repetir esa catástrofe en otro, que no pidió existir. Donde Schopenhauer veía una astucia de la especie, Cioran ve una complicidad: el padre es el cómplice que la vida necesita.</p>
+<p>Su lucidez es la más incómoda para este ensayo, porque yo sí caí en la trampa, y la volvería a elegir. Cioran me obliga a preguntarme si esa elección es mía o si es la herramienta funcionando. También me deja una sospecha sobre él: quizá su negativa era una libertad que solo puede ejercer quien nunca escuchó llorar a un hijo propio.</p>
+<h4>Helen Fisher: la ciencia le pone nombre</h4>
+<p>La antropóloga Helen Fisher llevó la intuición al escáner. Estudió con resonancia magnética el cerebro de personas recién enamoradas y, en <em>Por qué amamos</em> (2004), propuso que el amor no es un solo sistema, sino tres que evolucionaron para la reproducción: el deseo sexual, que empuja a buscar pareja; la atracción, que concentra toda la energía en una sola persona; y el apego, que mantiene a la pareja junta el tiempo suficiente para criar. Ella misma lo resumió sin poesía: el amor romántico es un mecanismo de supervivencia.</p>
+<blockquote>«El amor romántico es una adicción.»<span class="procedencia">— Helen Fisher, sobre su estudio de 2010 en el <em>Journal of Neurophysiology</em>. Traducción propia.</span></blockquote>
+<p>En ese estudio escaneó a quince personas que acababan de ser rechazadas y seguían intensamente enamoradas. Al ver la foto de quien las había dejado, se les activaban el sistema de recompensa y regiones asociadas con el ansia de la adicción a la cocaína. El desamor, visto así, es un síndrome de abstinencia, y la insistencia del que no puede soltar tiene un propósito: recuperar a la pareja perdida. Es Bowlby otra vez, ahora en una imagen del cerebro: el dolor no es un defecto, es la herramienta insistiendo.</p>
+<p>Visto así, el amor no sería un papá con muchos hijos, sino tres hermanos que se turnan: el deseo abre la puerta, el enamoramiento elige y el apego se queda a pagar la universidad. Su modelo ha recibido críticas por simplificar demasiado, pero confirma lo central: lo que sentimos como lo más íntimo tiene un diseño reproductivo.</p>
+<p>Ninguno de ellos ofrece consuelo, pero juntos dicen algo que Schopenhauer solo intuía: la idea sobrevivió a cada cambio de vocabulario. Voluntad, Inconsciente, conservación de la especie, plasma germinal, sistemas cerebrales. Cambia el nombre de la fuerza, no lo que nos hace.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#libertad"><span>Tema siguiente →</span><b>Los que van dentro</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-libertad" data-ruta="libertad" data-titulo="Los que van dentro">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">4 de 5<span class="en-rec"></span></span><a class="ant" href="#herederos" aria-label="Tema anterior: Schopenhauer y sus herederos">←</a><a class="sig" href="#cierre" aria-label="Tema siguiente: Desde dentro de la máquina">→</a></nav>
+  <p class="eyebrow">Tema V · 5 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="5.0">V. Los existencialistas y el amor</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">Los existencialistas no discuten el origen del amor; discuten a quién le pertenece su uso y quién paga su costo.</p>
+    <ul class="puntos"><li>Unamuno: perpetuarse es morir un poco. Los padres no solo dan su dinero y su tiempo, se dan a sí mismos.</li><li>Camus: la trampa no es amar, sino exigirle al amor que nos salve del absurdo.</li><li>Sartre: el amor es parte de nuestra <button type="button" class="gl" aria-expanded="false" data-termino="facticidad" data-def="En Sartre, lo que nos tocó sin elegirlo: el cuerpo, la época, los instintos.">facticidad</button>, pero lo que hacemos con ella no admite excusas. Las manos evolucionaron para trepar, y con ellas se toca el piano.</li><li>Beauvoir pregunta lo que los demás no miraron: quién paga. El costo de la herramienta no se reparte por igual.</li></ul>
+  </div>
+  <div class="ix ix-cita" id="ix-libertad-1"><p class="k">Cita</p><blockquote class="cita">Hay que imaginar a Sísifo feliz, y quizá también al padre que cada mes vuelve a subir la piedra de la colegiatura.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Hay que imaginar a Sísifo feliz, y quizá también al padre que cada mes vuelve a subir la piedra de la colegiatura.">Leer en contexto ↓</button></p></div>
+  <details class="original" id="texto-libertad">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">5 min<span class="pal"> · 937 palabras</span></span></summary>
+    <div class="texto" data-original="5.1">
+<p>Los existencialistas no niegan nada de lo anterior. No discuten si el amor es una herramienta; preguntan qué hace con ella un ser libre. Si Schopenhauer y sus herederos describen la máquina, ellos describen al que va dentro.</p>
+<h4>Unamuno: el amor, padre de todos los amores</h4>
+<p>Antes que los franceses, Miguel de Unamuno puso el amor en el centro de <em>Del sentimiento trágico de la vida</em> (1913), con unas líneas que este ensayo podría usar de epígrafe:</p>
+<blockquote>«El amor sexual es el tipo generador de todo otro amor. En el amor y por él buscamos perpetuarnos, y sólo nos perpetuamos sobre la tierra a condición de morir, de entregar a otros nuestra vida.»<span class="procedencia">— Miguel de Unamuno, <em>Del sentimiento trágico de la vida</em> (1913), cap. VII.</span></blockquote>
+<p>Es, casi palabra por palabra, la intuición de que el amor es el papá de todos los demás sentimientos. Pero Unamuno va más lejos: cada acto de engendrar es, para él, un dejar de ser lo que se era, una muerte parcial. Vivir es darse, y perpetuarse es morir un poco. Ahí está, escrito hace más de un siglo, el desgaste que este ensayo llama drenaje: los padres no solo dan su dinero y su tiempo, se dan a sí mismos, y en cada hijo se les va algo que no vuelve.</p>
+<p>Por eso, para Unamuno, el amor es «hijo del engaño y padre del desengaño». Y sin embargo no lo desprecia: lo llama el consuelo en el desconsuelo, la única medicina contra la muerte. Del dolor de amar nace la compasión, que es amar al otro porque también sufre. Unamuno llega por el camino cristiano al mismo lugar al que Schopenhauer llegó por el budista.</p>
+<h4>Camus: un amor sin promesa de eternidad</h4>
+<p>Camus, que se negaba a que lo llamaran existencialista, tampoco creía en el amor eterno. En <em>El mito de Sísifo</em> (1942) toma a Don Juan como figura del hombre absurdo: no un cínico que colecciona mujeres, sino alguien que ama sin pedirle al amor una eternidad que el universo no garantiza. De ahí una de sus frases más duras y más limpias: no hay amor generoso «sino el que se sabe a la vez pasajero y singular» (traducción propia).</p>
+<p>Para Camus, la trampa no es amar, sino exigirle al amor que nos salve del absurdo. En su lenguaje, pedirle eso sería una forma de suicidio filosófico: una manera de escapar del silencio del mundo. El amor lúcido sabe que se acabará y por eso no miente. Aplicado a este ensayo, Camus diría que el padre no necesita consolarse pensando que su amor tiene un sentido cósmico; basta con que sea suyo, aquí, mientras dure. Hay que imaginar a Sísifo feliz, y quizá también al padre que cada mes vuelve a subir la piedra de la colegiatura.</p>
+<h4>Sartre: la libertad dentro de la máquina</h4>
+<p>Sartre no negaría nada de lo anterior. Para él, <em>la existencia precede a la esencia</em>: no nacemos con un propósito escrito de antemano. Lo que nos tocó sin elegirlo —el cuerpo, la época, los instintos— es lo que llamaba <em>facticidad</em>. Pero lo que hacemos con eso es nuestro, y no admite excusas: estamos <em>condenados a ser libres</em>. En su conferencia de 1945, publicada al año siguiente como <em>El existencialismo es un humanismo</em>, sostuvo además que no hay más amor que el que se construye y se demuestra con actos.</p>
+<p>Por eso diría que juzgar el amor solo por su origen es una falacia genética. Las manos evolucionaron para trepar y agarrar alimento, y con ellas también se toca el piano. El amor se desborda de su función: queremos a amigos, a hijos que no son nuestros, a los gatos con los que vivimos, a una idea. Nada de eso hace cruzar un solo gen.</p>
+<p>Pero Sartre no era un romántico. En <em>El ser y la nada</em> (1943) analizó el amor de pareja como un proyecto condenado a la inestabilidad, y lo resumió en una frase:</p>
+<blockquote>«El conflicto es el sentido originario del ser-para-otro.»<span class="procedencia">— Jean-Paul Sartre, <em>El ser y la nada</em> (1943). Traducción propia.</span></blockquote>
+<p>Amar, para Sartre, es querer ser amado: querer que la libertad del otro me elija y me sostenga, querer serlo todo para él sin que deje de ser libre. Es una exigencia imposible, porque una libertad capturada deja de ser libertad. De ahí los celos, la inseguridad, la necesidad de confirmación constante. Sartre llega por otro camino a lo que Fisher mide en el escáner: el amor nunca descansa. Su aporte no es refutar la herramienta, sino recordar que, aunque las piezas nos fueron dadas, el uso que les damos nos pertenece.</p>
+<h4>Simone de Beauvoir: quien paga el costo</h4>
+<p>Simone de Beauvoir llevó la pregunta a donde los demás no miraron: a quién paga el costo. En <em>El segundo sexo</em> (1949) describe a la mujer enamorada que hace del amor su religión y se anula en él, y le opone otro amor posible, el de quien sabe «amar en su fuerza, no en su debilidad» (traducción propia).</p>
+<p>Su provocación mayor para este ensayo está en el capítulo sobre la madre. Beauvoir sostuvo que no existe un instinto materno: la actitud de una madre depende de su situación entera, de cómo vive su cuerpo, su pareja, su dinero y su propia historia. Parece contradecir a Bowlby, pero coincide, por el camino opuesto, con Hrdy: el amor materno es real, pero condicional, y cambia con las circunstancias. Donde la bióloga ve estrategia, la filósofa ve situación. Las dos desmontan el mito del amor maternal como milagro automático, y las dos recuerdan que el costo de la herramienta no se reparte por igual.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#cierre"><span>Tema siguiente →</span><b>Desde dentro de la máquina</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-cierre" data-ruta="cierre" data-titulo="Desde dentro de la máquina">
+  <nav class="tema-nav" aria-label="Navegación entre temas"><a href="#inicio">← Temas</a><span class="cuenta">5 de 5<span class="en-rec"></span></span><a class="ant" href="#libertad" aria-label="Tema anterior: Los que van dentro">←</a><a class="sig" href="#referencias" aria-label="Referencias">→</a></nav>
+  <p class="eyebrow">Tema VI · 2 min de lectura íntegra</p>
+  <h2 class="titulo" data-original="6.0">VI. Cierre</h2>
+  <div class="capa">
+    <p class="k">La idea</p>
+    <p class="idea">La libertad no refuta a Schopenhauer, porque también la ejerce un ser que la Voluntad fabricó. Saberlo no hace que el amor pese.</p>
+    <ul class="puntos"><li>Querer a un gato, a un amigo o a una idea quizá no sea escapar de la herramienta, sino la herramienta funcionando de más.</li><li>La compasión, que Schopenhauer ponía en la base de toda moral, la vive cualquier padre cuando un hijo se enferma. No por santidad: viene instalada.</li><li>El universo sigue callado. No hay manual para el dolor que el amor deja cuando falla.</li><li>El final no resuelve la sospecha. La lleva consigo, sin pesar, a las preocupaciones de mañana.</li></ul>
+  </div>
+  <div class="ix ix-opina" data-ix="opina" id="ix-cierre-1"><p class="k">¿Tú qué piensas?</p><p class="ix-preg">Cuando quieres algo que no sirve para perpetuar nada, ¿qué está pasando?</p><div class="ops" role="group" aria-label="Opciones"><button type="button" class="op" data-i="0" aria-pressed="false">Me escapé de la herramienta<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="1" aria-pressed="false">La herramienta funciona de más<span class="marca-op tu">· tu respuesta</span></button><button type="button" class="op" data-i="2" aria-pressed="false">Da igual: lo quiero<span class="marca-op tu">· tu respuesta</span></button></div><div class="resp" hidden aria-live="polite"><div class="r" data-i="0" hidden><p>Es lo que respondería Sartre. En su sección, el ensayo le da la palabra:</p><blockquote class="cita">El amor se desborda de su función: queremos a amigos, a hijos que no son nuestros, a los gatos con los que vivimos, a una idea.</blockquote><p class="cita-pie"><span>— del ensayo</span></p></div><div class="r" data-i="1" hidden><p>Es la sospecha con la que se queda el autor:</p><blockquote class="cita">quizá solo sea la herramienta funcionando de más, como una alarma que suena en un cuarto vacío.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="quizá solo sea la herramienta funcionando de más, como una alarma que suena en un cuarto vacío.">Leer en contexto ↓</button></p></div><div class="r" data-i="2" hidden><p>Se parece a donde termina el ensayo:</p><blockquote class="cita">Pero sin pesar, porque el amor es más fuerte que cualquier cosa y amo a mis hijos y no me pesa, solo cuestiono y analizo.</blockquote><p class="cita-pie"><span>— del ensayo</span><button type="button" class="en-contexto" data-cita="Pero sin pesar, porque el amor es más fuerte que cualquier cosa y amo a mis hijos y no me pesa, solo cuestiono y analizo.">Leer en contexto ↓</button></p></div></div></div>
+  <details class="original" id="texto-cierre">
+    <summary><span class="fl" aria-hidden="true">▸</span><span class="abrir">Leer este tramo íntegro</span><span class="plegar">Plegar el tramo</span><span class="min">2 min<span class="pal"> · 358 palabras</span></span></summary>
+    <div class="texto" data-original="6.1">
+<p>La libertad de los existencialistas no refuta a Schopenhauer; lo confirma. Porque esa libertad que reclamamos para “darle otro sentido” al amor también la ejerce un ser que la Voluntad fabricó, en un cuerpo que la Voluntad moldeó, con un cariño que la Voluntad instaló. Elegimos, sí, pero desde dentro de la máquina. Cuando quiero a mis gatos, a un amigo o a una idea, quizá no esté escapando de la herramienta: quizá solo sea la herramienta funcionando de más, como una alarma que suena en un cuarto vacío.</p>
+<p>Schopenhauer no ofrecía consuelo, y no voy a fingirlo aquí. Su salida tenía dos escalones. El primero era la compasión: el momento en que el sufrimiento de otro se siente como propio y se rompe por un instante la ilusión de estar separados; sobre ella fundaba toda la moral. El segundo, más radical, era dejar de querer: la negación de la voluntad de vivir, la renuncia del asceta. Pero fíjense en lo que el primer escalón significa para un padre. Eso que Schopenhauer ponía en la base de toda moral, sentir el dolor ajeno como si fuera el propio, cualquier padre lo vive cada vez que un hijo se enferma. Y lo vive no por santidad, sino porque así lo instaló la misma fuerza ciega que lo usa.</p>
+<p>El universo, mientras tanto, calladito, sigue sin decir nada. Camus llamó a esto el silencio irrazonable del mundo. No hay manual para el dolor que el amor deja cuando falla, porque nadie lo escribió: no hubo nadie que considerara que iba a doler. Hubo solo una fuerza que necesitaba que doliera. Y si alguien sí estuvo detrás —un dios, un experimentador, alguien que juega—, a mi parecer no midió las consecuencias al ponernos sentimientos encima.</p>
+<p>Aun así, mañana volveré a las preocupaciones y a pagar la universidad, y lo haré con todo esto en la cabeza. Pero sin pesar, porque el amor es más fuerte que cualquier cosa y amo a mis hijos y no me pesa, solo cuestiono y analizo. Tal vez sea lo único que me queda: saber que los amo, seguir dando todo aunque sacrifique mi propio ser.</p>
+</div>
+  </details>
+  <nav class="tema-pie" aria-label="Seguir">
+    <a class="sig-rec" href="#inicio"><span></span><b></b></a>
+    <a class="sig-tema" href="#referencias"><span>Al final →</span><b>Fuentes</b></a>
+    <a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a>
+  </nav>
+</section>
+<section class="pantalla tema" id="p-referencias" data-ruta="referencias" data-titulo="Fuentes">
+  <nav class="tema-nav" aria-label="Navegación"><a href="#inicio">← Temas</a><span class="cuenta"></span><a class="ant" href="#cierre" aria-label="Último tema">←</a></nav>
+  <h2 class="titulo" data-original="7.0">Fuentes</h2>
+  <div class="texto" data-original="7.1">
+<ul><li>Beauvoir, S. de. <em>El segundo sexo</em> (1949).</li><li>Bowlby, J. <em>Attachment and Loss</em>, vols. I–III (1969, 1973, 1980). Robertson, J. y Bowlby, J. “Responses of young children to separation from their mothers”, <em>Courrier du Centre International de l’Enfance</em> 2 (1952).</li><li>Camus, A. <em>El mito de Sísifo</em> (1942).</li><li>Cioran, E. <em>Del inconveniente de haber nacido</em> (1973).</li><li>Dawkins, R. <em>El gen egoísta</em> (1976).</li><li>Fisher, H. <em>Por qué amamos</em> (2004); Fisher, H. E. et al., “Reward, addiction, and emotion regulation systems associated with rejection in love”, <em>Journal of Neurophysiology</em> 104 (2010).</li><li>Freud, S. <em>Introducción del narcisismo</em> (1914); <em>Más allá del principio del placer</em> (1920).</li><li>Gettler, L. et al. “Longitudinal evidence that fatherhood decreases testosterone in human males”, <em>PNAS</em> (2011).</li><li>Hamilton, W. D. “The genetical evolution of social behaviour”, <em>Journal of Theoretical Biology</em> (1964).</li><li>Hartmann, E. von. <em>Filosofía de lo inconsciente</em> (1869); trad. inglesa de W. C. Coupland, <em>Philosophy of the Unconscious</em> (1884).</li><li>Hoekzema, E. et al. “Pregnancy leads to long-lasting changes in human brain structure”, <em>Nature Neuroscience</em> (2017).</li><li>Hrdy, S. B. <em>Mother Nature</em> (1999); <em>Mothers and Others</em> (2009).</li><li>Nietzsche, F. <em>La gaya ciencia</em>, aforismo 1 (1882); <em>Más allá del bien y del mal</em>, §13 (1886); <em>Humano, demasiado humano</em>, vol. I, §57 (1878); <em>Así habló Zaratustra</em>, tercera parte, “De la bienaventuranza no querida” (1884).</li><li>Parkes, C. M. <em>Bereavement: Studies of Grief in Adult Life</em> (1972).</li><li>Sartre, J.-P. <em>El ser y la nada</em> (1943); <em>El existencialismo es un humanismo</em> (conferencia de 1945, publicada en 1946).</li><li>Schopenhauer, A. “Vida de la especie”, cap. 42, y “Metafísica del amor sexual”, cap. 44, <em>El mundo como voluntad y representación</em>, vol. II (1844).</li><li>Trivers, R. L. “Parental Investment and Sexual Selection”, en B. Campbell (ed.), <em>Sexual Selection and the Descent of Man</em> (1972); “Parent-Offspring Conflict”, <em>American Zoologist</em> 14 (1974), que cita las observaciones de babuinos de I. DeVore (1963).</li><li>Unamuno, M. de. <em>Del sentimiento trágico de la vida</em> (1913), cap. VII.</li><li>Williams, G. C. <em>Adaptation and Natural Selection</em> (1966).</li></ul>
+</div>
+  <nav class="tema-pie" aria-label="Seguir"><a href="#inicio"><span>← Volver</span><b>Todos los temas</b></a></nav>
+</section>
+</main>
+
+<div class="gl-pop" id="gl-pop" role="dialog" aria-modal="false" hidden></div>
+<script type="application/json" id="datos-app">{"pieza": "amor-no-es-para-nosotros", "titulo": "El amor no es para nosotros", "orden": ["cuenta", "pruebas", "herederos", "libertad", "cierre"], "recorrido": ["cuenta", "pruebas", "herederos", "cierre"], "nombres": {"cuenta": "La cuenta", "pruebas": "Las pruebas", "herederos": "Schopenhauer y sus herederos", "libertad": "Los que van dentro", "cierre": "Desde dentro de la máquina"}, "alias": {"i-una-pregunta-que-se-hace-en-frio-y-en-el-frio": {"r": "cuenta", "texto": true}, "ii-la-cuenta": {"r": "cuenta", "texto": true, "ancla": "ii-la-cuenta"}, "iii-las-pruebas-el-amor-y-su-familia": {"r": "pruebas", "texto": true}, "iv-schopenhauer-y-sus-herederos": {"r": "herederos", "texto": true}, "v-los-existencialistas-y-el-amor": {"r": "libertad", "texto": true}, "vi-cierre": {"r": "cierre", "texto": true}, "fuentes": {"r": "referencias"}, "temas": {"r": "inicio", "ancla": "temas"}, "introduccion": {"r": "inicio"}}}</script>
+<script>
+(function(){
+'use strict';
+var D=JSON.parse(document.getElementById('datos-app').textContent);
+var raiz=document.documentElement, app=document.getElementById('app');
+var LS='av-app-'+D.pieza+':';
+function lee(k,d){try{var v=localStorage.getItem(LS+k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function guarda(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}}
+function sesion(k,v){try{if(v===undefined)return sessionStorage.getItem(LS+k);if(v===null)sessionStorage.removeItem(LS+k);else sessionStorage.setItem(LS+k,v);}catch(e){}}
+function cada(sel,fn,base){[].forEach.call((base||document).querySelectorAll(sel),fn);}
+
+/* ── tema claro / oscuro: el mismo interruptor que las páginas del archivo ── */
+try{var sv=localStorage.getItem('av-tema');if(sv)raiz.setAttribute('data-theme',sv);}catch(e){}
+document.getElementById('toggle').addEventListener('click',function(){
+  var cur=raiz.getAttribute('data-theme');
+  if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  var nx=cur==='dark'?'light':'dark';raiz.setAttribute('data-theme',nx);
+  try{localStorage.setItem('av-tema',nx);}catch(e){}
+});
+
+/* ── barra de avance de la pantalla y barra flotante que se esconde al bajar (móvil) ── */
+var bar=document.getElementById('bar');
+function prog(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.width=(m>0?(h.scrollTop/m)*100:0)+'%';}
+addEventListener('scroll',prog,{passive:true});
+var tb=document.querySelector('.topbar'),ult=0,mv=matchMedia('(max-width:640px)');
+addEventListener('scroll',function(){
+  var y=scrollY>0?scrollY:0;
+  if(mv.matches&&y>ult+6&&y>240)tb.classList.add('oculta');else if(!mv.matches||y<ult-6)tb.classList.remove('oculta');
+  ult=y;
+},{passive:true});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){tb.classList.remove('oculta');}});
+
+/* ── los interactivos: se enganchan antes de despegar las pantallas ── */
+function marcaOps(el,i){cada('.op',function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-i')===String(i)));},el.querySelector('.ops'));}
+var IX={
+  opina:function(el){
+    var resp=el.querySelector('.resp');
+    function elige(i,guardar){marcaOps(el,i);resp.hidden=false;
+      cada('.r',function(r){r.hidden=r.getAttribute('data-i')!==String(i);},resp);
+      if(guardar)guarda(el.id,i);}
+    cada('.op',function(b){b.addEventListener('click',function(){elige(b.getAttribute('data-i'),true);});},el);
+    var g=lee(el.id,null);if(g!==null)elige(g,false);
+  },
+  pregunta:function(el){IX.opina(el);
+    function marca(){if(el.querySelector('.op[aria-pressed="true"]'))el.classList.add('respondida');}
+    cada('.op',function(b){b.addEventListener('click',marca);},el);marca();
+  },
+  duelo:function(el){
+    var ver=el.querySelector('.veredicto'),ops=el.querySelector('.ops.voto');if(!ops)return;
+    function elige(i,guardar){marcaOps(el,i);ver.hidden=false;if(guardar)guarda(el.id,i);}
+    cada('.op',function(b){b.addEventListener('click',function(){elige(b.getAttribute('data-i'),true);});},ops);
+    var g=lee(el.id,null);if(g!==null)elige(g,false);
+  },
+  desliz:function(el){
+    var r=el.querySelector('input[type=range]'),pasos=el.querySelectorAll('.paso'),ms=el.querySelectorAll('.marcas button');
+    function ve(i){i=+i;r.value=i;
+      [].forEach.call(pasos,function(p,k){p.hidden=k!==i;});
+      [].forEach.call(ms,function(m,k){m.setAttribute('aria-current',String(k===i));});
+      r.setAttribute('aria-valuetext',ms[i]?ms[i].textContent:'');}
+    r.addEventListener('input',function(){ve(r.value);});
+    [].forEach.call(ms,function(m,k){m.addEventListener('click',function(){ve(k);});});
+    ve(0);
+  }
+};
+cada('[data-ix]',function(el){var f=IX[el.getAttribute('data-ix')];if(f)f(el);},app);
+
+/* ── las pantallas: solo la activa vive en <main> ── */
+var P={};cada('.pantalla',function(s){P[s.getAttribute('data-ruta')]=s;},app);
+raiz.classList.add('js');
+Object.keys(P).forEach(function(k){if(P[k].parentNode)P[k].parentNode.removeChild(P[k]);});
+var vistos=lee('vistos',{});
+
+function rutaDe(h){
+  h=(h||'').replace(/^#/,'');try{h=decodeURIComponent(h);}catch(e){}
+  if(!h||h==='inicio'||h==='portada')return {r:'inicio'};
+  if(h==='recorrido')return {r:'recorrido'};
+  if(P[h])return {r:h};
+  if(D.alias[h])return D.alias[h];
+  return {r:'inicio'};
+}
+function pintaVistos(){
+  var n=0;
+  cada('.tema-btn',function(a){var v=!!vistos[a.getAttribute('data-tema')];a.classList.toggle('visto',v);if(v)n++;},P.inicio);
+  var pr=P.inicio.querySelector('.progreso');
+  if(pr){pr.hidden=!n;var t=pr.querySelector('.cuantos');if(t)t.textContent='Has visto '+n+' de '+D.orden.length+' temas';}
+}
+function pintaRecorrido(r){
+  var en=sesion('modo')==='recorrido',k=D.recorrido.indexOf(r);
+  raiz.classList.toggle('recorriendo',en&&k>=0);
+  if(!(en&&k>=0))return;
+  var s=P[r],sig=D.recorrido[k+1],a=s.querySelector('.sig-rec'),c=s.querySelector('.en-rec');
+  if(c)c.textContent='Recorrido '+(k+1)+' de '+D.recorrido.length;
+  if(a){if(sig){a.href='#'+sig;a.querySelector('b').textContent=D.nombres[sig];a.querySelector('span').textContent='Sigue en el recorrido →';}
+        else{a.href='#inicio';a.querySelector('b').textContent='Volver a los temas';a.querySelector('span').textContent='Fin del recorrido';}}
+}
+var actual=null,primera=true;
+function muestra(){
+  var x=rutaDe(location.hash);
+  if(x.r==='recorrido'){sesion('modo','recorrido');location.replace('#'+D.recorrido[0]);return;}
+  var s=P[x.r]||P.inicio;
+  if(actual!==s){while(app.firstChild)app.removeChild(app.firstChild);app.appendChild(s);actual=s;}
+  if(window.Figuras)Figuras.engancha(app);
+  if(s.classList.contains('tema')){vistos[x.r]=1;guarda('vistos',vistos);
+    /* para «Sigue donde ibas», en la portada del archivo (2026-12-22) */
+    if(D.orden.indexOf(x.r)>=0)guarda('ultimo',{r:x.r,t:Date.now()});}
+  pintaVistos();pintaRecorrido(x.r);
+  document.title=(s.getAttribute('data-titulo')?s.getAttribute('data-titulo')+' · ':'')+D.titulo;
+  var destino=null;
+  if(x.texto){var d=s.querySelector('details.original');if(d){d.open=true;destino=d;}}
+  if(x.ancla){destino=s.querySelector('[id="'+x.ancla+'"]');if(destino&&destino.tagName==='DETAILS')destino.open=true;}
+  /* cambiar de pantalla es instantáneo: el scroll suave de «la madrugada»
+     haría que la pantalla nueva aparezca a media altura y luego suba */
+  if(destino)destino.scrollIntoView({behavior:'instant'});else scrollTo({top:0,left:0,behavior:'instant'});
+  if(!primera){var h=s.querySelector('h2.titulo')||s.querySelector('h1');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}
+  primera=false;tb.classList.remove('oculta');prog();
+}
+addEventListener('hashchange',muestra);
+/* elegir un tema desde la entrada saca del recorrido; el botón del recorrido lo arma */
+app.addEventListener('click',function(e){
+  var a=e.target.closest('a.tema-btn');if(a)sesion('modo',null);
+});
+var reinicio=P.inicio.querySelector('.reiniciar');
+if(reinicio)reinicio.addEventListener('click',function(){vistos={};guarda('vistos',vistos);guarda('ultimo',null);pintaVistos();});
+
+/* ← → entre temas, salvo si el foco está en un control */
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.key==='Escape'){cierraGl();var z=document.querySelector('.zoom');if(z)z.remove();return;}
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  var t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+  if(!actual||!actual.classList.contains('tema'))return;
+  var a=actual.querySelector(e.key==='ArrowRight'?'.tema-nav .sig':'.tema-nav .ant');
+  if(a&&a.getAttribute('aria-disabled')!=='true'){e.preventDefault();location.hash=a.getAttribute('href');}
+});
+
+/* ── glosario emergente ── */
+var pop=document.getElementById('gl-pop'),popDe=null;
+function cierraGl(){pop.hidden=true;if(popDe){popDe.setAttribute('aria-expanded','false');popDe=null;}}
+function abreGl(b){
+  if(popDe===b){cierraGl();return;}cierraGl();
+  pop.innerHTML='';var t=document.createElement('b');t.textContent=b.getAttribute('data-termino');
+  var p=document.createElement('span');p.textContent=b.getAttribute('data-def');pop.appendChild(t);pop.appendChild(p);
+  pop.hidden=false;popDe=b;b.setAttribute('aria-expanded','true');
+  var r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+  var x=Math.max(12,Math.min(r.left,innerWidth-w-12)),y=r.bottom+8;
+  if(y+h>innerHeight-12)y=Math.max(12,r.top-h-8);
+  pop.style.left=x+'px';pop.style.top=y+'px';
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.gl');
+  if(b){e.preventDefault();abreGl(b);return;}
+  if(!e.target.closest('.gl-pop'))cierraGl();
+  /* «leer en contexto»: abre el tramo íntegro y señala el pasaje */
+  var c=e.target.closest('.en-contexto');
+  if(c){var s=c.closest('.pantalla'),d=s&&s.querySelector('details.original');if(!d)return;
+    d.open=true;var q=norm(c.getAttribute('data-cita')).slice(0,60),hit=null;
+    cada('p,li,td,blockquote,h4',function(n){if(!hit&&norm(n.textContent).indexOf(q)>=0)hit=n;},d);
+    if(hit){hit.classList.add('resalta');hit.scrollIntoView({block:'center'});setTimeout(function(){hit.classList.remove('resalta');},2600);}
+    else d.scrollIntoView();
+    return;}
+  /* figuras del texto íntegro: un toque las amplía */
+  var im=e.target.closest('.texto figure.fig img');
+  if(im){var z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Figura ampliada');
+    var c2=im.cloneNode();c2.removeAttribute('loading');z.appendChild(c2);z.addEventListener('click',function(){z.remove();});document.body.appendChild(z);}
+});
+addEventListener('scroll',function(){if(!pop.hidden)cierraGl();},{passive:true});
+function norm(t){return (t||'').replace(/[*\s ]+/g,' ').trim().toLowerCase();}
+
+muestra();
+})();
+</script>
+<script src="/figuras.js" defer></script>
+<script src="/comentarios.js" data-pieza="amor-no-es-para-nosotros" data-modo="app" data-endpoint="https://script.google.com/macros/s/AKfycbydAFZU9gQbTbA8Hx9k6OV9UeA_-c_7EbmQmuE9abYVbe0bLyEaxjbovTrZqA4tmyX3vw/exec" defer></script>
+</html>

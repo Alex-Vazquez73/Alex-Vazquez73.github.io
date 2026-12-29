@@ -54,6 +54,11 @@
      for(let i=0;i<1100;i++){const t=i/1100*T,s=sin(t*11),q=.42+.075*max(-1,min(1,s*3.2));o.push([c[0]+q*cos(t)*1.12,c[1]+q*sin(t)*1.12])}aro(o,0,.38,.17,260);aro(o,0,.38,.33,230)},
    'inteligencia-animal'(o){const r=azar(5),rama=(x,y,a,l,d)=>{const u=x+l*cos(a),v=y+l*sin(a);linea(o,x,y,u,v,round(l*62)+3);if(d){const s=.36+r()*.22;rama(u,v,a-s,l*(.72+r()*.14),d-1);rama(u,v,a+s,l*(.72+r()*.14),d-1)}};
      for(let k=0;k<3;k++)rama(0,0,k*T/3-T/4,.29,5)},
+   'amor-no-es-para-nosotros'(o){const x=.6,q=.48,y=.42,p=x-2*q;for(let k=0;k<3;k++){const g=k*.02;linea(o,x+g,-.8,x+g,y,115);
+     for(let i=0;i<150;i++){const t=i/149*Math.PI;o.push([x-q+(q+g)*cos(t),y+(q+g)*sin(t)])}
+     linea(o,p-g,y,p,-.2,52);linea(o,p,-.2+g*1.6,p+.27,.17+g*1.2,32)}
+     aro(o,x+.02,-.885,.08,75);
+     const r=azar(9);while(o.length<N){const u=(r()*2-1)*1.25,v=(r()*2-1)*1.25,w=u*u+v*v-1;if(w*w*w-u*u*v*v*v>0||(abs(u)<.1&&v<-.12))continue;o.push([p+u*.35,-.32-v*.35])}},
    'incomodidad-despertar'(o){const r=azar(3);while(o.length<N){const u=r(),s=round(r()*15)/15;if(u>.55&&r()<(u-.55)*1.7)continue;const t=-1.15+u*5.75,w=.05+.25*sin(Math.min(1,u*1.25)*2.6)*(1-u*.45),q=.78+(s-.5)*w+.03*sin(t);o.push([q*cos(t),q*sin(t)])}},
    'carta-natal'(o){aro(o,0,0,.98,520);aro(o,0,0,.78,420);aro(o,0,0,.26,140);for(let i=0;i<12;i++){const t=i/12*T+.2;linea(o,.78*cos(t),.78*sin(t),.98*cos(t),.98*sin(t),24)}
      const A=[.3,.9,1.35,2.2,2.9,3.6,4.1,4.75,5.6,5.95];A.forEach(t=>disco(o,.88*cos(t),.88*sin(t),.035,26));
